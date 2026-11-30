@@ -585,12 +585,13 @@ def dashboard() -> Response:
         "20261127-5",
         "20261130-4",
         "20261130-5",
+        "20261130-6",
     ):
-        html = html.replace(f"vmest-motion.css?v={old_version}", "vmest-motion.css?v=20261130-6")
-    html = html.replace('href="assets/vmest-motion.css"', 'href="assets/vmest-motion.css?v=20261130-6"')
-    html = html.replace('href="/assets/vmest-motion.css"', 'href="/assets/vmest-motion.css?v=20261130-6"')
+        html = html.replace(f"vmest-motion.css?v={old_version}", "vmest-motion.css?v=20261130-7")
+    html = html.replace('href="assets/vmest-motion.css"', 'href="assets/vmest-motion.css?v=20261130-7"')
+    html = html.replace('href="/assets/vmest-motion.css"', 'href="/assets/vmest-motion.css?v=20261130-7"')
     if "assets/vmest-motion.css" not in html:
-        html = html.replace("</head>", '<link rel="stylesheet" href="/assets/vmest-motion.css?v=20261130-6">\n</head>', 1)
+        html = html.replace("</head>", '<link rel="stylesheet" href="/assets/vmest-motion.css?v=20261130-7">\n</head>', 1)
     if "assets/vmest-motion.js" not in html:
         html = html.replace("</body>", '<script src="/assets/vmest-motion.js" defer></script>\n</body>', 1)
     html = html.replace('src="assets/chart-depth.js"', 'src="assets/chart-depth.js?v=20261126-3"')
