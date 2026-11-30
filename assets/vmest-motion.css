@@ -1280,3 +1280,87 @@ small { font-size: 12px; }
 .dark .sector-pie-side { stroke:rgba(0,0,0,.28); }
 .dark .sector-pie-slice { stroke:#172638; filter:drop-shadow(0 1px 1px rgba(0,0,0,.26)); }
 .dark .sector-pie-chart { filter:drop-shadow(0 3px 2px rgba(0,0,0,.24)); }
+
+.sector-pie-chart .sector-pie-slice {
+  transform-box: view-box;
+  transform-origin: center;
+}
+/* Keep the existing dashboard chrome in place while the active content changes. */
+.content.page-transitioning {
+  position: relative;
+  isolation: isolate;
+}
+.page.is-exiting {
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  pointer-events: none;
+  transform-origin: center top;
+}
+.page.active {
+  animation: none !important;
+}
+.page.active .panel,
+.page.active .kpi,
+.page.active .chart-wrap,
+.page.active .chart-wrap::before,
+.page.active .chart-wrap::after,
+.page.active .panel::before,
+.page.active .kpi::after {
+  animation: none !important;
+}
+.page.active .chart-wrap canvas,
+.page.active .arena-chart-wrap canvas {
+  transform-origin: center;
+}
+.sector-pie-chart .sector-pie-slice {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+/* The active marker follows the selected link without changing the sidebar layout. */
+.nav {
+  position: relative;
+}
+.nav-active-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ee6570 0%, #2dc39a 100%);
+  box-shadow: 0 0 12px rgba(45, 195, 154, .28);
+  opacity: 0;
+  pointer-events: none;
+  transition: top 240ms cubic-bezier(.22, 1, .36, 1),
+    height 240ms cubic-bezier(.22, 1, .36, 1), opacity 140ms ease;
+}
+.nav .nav-link {
+  transition-property: transform, background-color, border-color, box-shadow;
+  transition-duration: 170ms;
+  transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+}
+.nav .nav-link:hover {
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content.page-transitioning,
+  .page.is-exiting {
+    transform: none !important;
+    filter: none !important;
+  }
+  .nav-active-marker {
+    transition: none !important;
+  }
+  .nav .nav-link {
+    transition: none !important;
+  }
+  .nav .nav-link:hover {
+    transform: none !important;
+  }
+}
+
