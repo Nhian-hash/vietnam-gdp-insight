@@ -559,7 +559,7 @@ body{color:#43516a}
 </style>
 <link rel="stylesheet" href="assets/backtest-arena.css">
 <link rel="stylesheet" href="assets/vmest-motion.css?v=20261130-11">
-<link rel="stylesheet" href="assets/vmest-intro-transition.css?v=20261130-1">
+<link rel="stylesheet" href="assets/vmest-intro-transition.css?v=20261130-2">
 <link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261130-7">
 <link rel="stylesheet" href="assets/vmest-brand.css?v=20261130-1">
 </head>
@@ -567,7 +567,7 @@ body{color:#43516a}
 <a class="skip-link" href="#main-content">Bỏ qua điều hướng, đến nội dung</a>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><img class="vmest-shared-logo" src="assets/v-mest-logo.svg" alt="V-MEST"><div class="brand-copy"><span class="brand-name">V-MEST</span><span class="brand-subtitle">Hệ thống phân tích và dự báo GDP Việt Nam</span></div></div>
+    <a class="brand brand-home-link" href="/index.html" aria-label="V-MEST — Về trang giới thiệu" title="Về trang giới thiệu"><img class="vmest-shared-logo" src="assets/v-mest-logo.svg" alt="" aria-hidden="true"><span class="brand-copy"><span class="brand-name">V-MEST</span><span class="brand-subtitle">Hệ thống phân tích và dự báo GDP Việt Nam</span></span></a>
     <div class="nav-label">WORKSPACE</div>
     <nav class="nav" aria-label="Điều hướng chính">
       <button type="button" class="nav-link active" data-page="overview"><span class="nav-icon">⌂</span>Tổng quan</button>
@@ -583,13 +583,12 @@ body{color:#43516a}
       <button type="button" class="nav-link" data-page="models"><span class="nav-icon">▥</span>Training Lab</button>
       <button type="button" class="nav-link" data-page="data-status"><span class="nav-icon">▤</span>Quản lý dữ liệu</button>
       <button type="button" class="nav-link" data-page="project-info"><span class="nav-icon">ⓘ</span>Thông tin đề tài</button>
-      <a class="nav-link nav-intro-link" href="index.html"><span class="nav-icon" aria-hidden="true">◂</span>Giới thiệu</a>
     </nav>
      <div class="side-bottom"><span class="student-name">Bùi Nhĩ Ân</span><span class="student-id">MSSV 2311553345</span></div>
   </aside>
   <main class="main" id="main-content" tabindex="-1">
     <header class="topbar">
-      <div><div><div id="top-title" class="top-title">Tổng quan GDP Việt Nam</div><div id="top-subtitle" class="top-sub">Vietnam · End-to-End Macro Analytics</div></div></div>
+      <div class="topbar-leading"><a class="dashboard-home-link" href="/index.html" aria-label="Về trang giới thiệu" title="Về trang giới thiệu"><span class="dashboard-home-arrow" aria-hidden="true">←</span><span class="dashboard-home-label">Trang giới thiệu</span></a><div class="topbar-title-group"><div id="top-title" class="top-title">Tổng quan GDP Việt Nam</div><div id="top-subtitle" class="top-sub">Vietnam · End-to-End Macro Analytics</div></div></div>
       <div class="top-actions"><span class="pill">Dataset: Việt Nam</span><span class="pill">GDP chi tiết · 25/10/2026</span><span id="version-pill" class="pill">Version —</span><span id="data-sync-status" class="data-sync-status" data-state="checking" role="status" aria-live="polite" title="Kiểm tra định kỳ mỗi 5 phút"><span class="sync-dot" aria-hidden="true"></span><span class="sync-label">Đang kiểm tra dữ liệu…</span><span class="sync-time"></span><button class="sync-retry" type="button" aria-label="Thử kết nối lại">↻</button><span class="sync-progress" aria-hidden="true"><i></i></span></span><button id="theme" class="theme-btn" aria-label="Đổi giao diện sáng tối">◐</button></div>
     </header>
     <div class="content">
