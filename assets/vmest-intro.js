@@ -4,6 +4,18 @@
   const root = document.getElementById("vmest-intro");
   if (!root) return;
 
+  const sourceBand = root.querySelector(".vmi-source-band");
+  const sourcePause = root.querySelector(".vmi-source-pause");
+  sourcePause?.addEventListener("click", () => {
+    if (!sourceBand) return;
+    const paused = sourceBand.classList.toggle("is-paused");
+    sourcePause.setAttribute("aria-pressed", String(paused));
+    sourcePause.setAttribute("aria-label", paused ? "Tiếp tục chuyển động nguồn dữ liệu" : "Tạm dừng chuyển động nguồn dữ liệu");
+    const label = sourcePause.querySelector("span");
+    if (label) label.textContent = paused ? "Tiếp tục" : "Tạm dừng";
+    sourcePause.firstChild.textContent = paused ? "▶ " : "Ⅱ ";
+  });
+
   document.body.classList.add("vmi-js");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const reveals = [...root.querySelectorAll(".vmi-reveal")];
