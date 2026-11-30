@@ -1011,7 +1011,7 @@ def dashboard() -> Response:
   }
 })();
 </script>"""
-    all_scripts = export_script + operations_script + insight_ui_script + chart_motion_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-1"></script>'
+    all_scripts = export_script + operations_script + insight_ui_script + chart_motion_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-2"></script>'
     html, inserted = re.subn(r"</body\s*>", lambda match: all_scripts + match.group(0), html, count=1, flags=re.IGNORECASE)
     if not inserted:
         html += export_script

@@ -4,7 +4,6 @@
 
   var numberFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
   var cardByCanvas = typeof WeakMap === 'function' ? new WeakMap() : null;
-  var refreshQueued = false;
   var reduceMotion = false;
 
   function finite(value) {
@@ -298,7 +297,8 @@
     var panel = canvas.closest ? canvas.closest('.panel') : null;
     var titleNode = panel && panel.querySelector ? panel.querySelector('.panel-title') : null;
     var title = titleNode ? titleNode.textContent.trim() : '';
-    snapshot.title = title || snapshot.title || canvas.getAttribute('aria-label') || canvas.id;
+    snapshot.panelTitle = title;
+    snapshot.title = snapshot.title || title || canvas.getAttribute('aria-label') || canvas.id;
     var statements = analyzeChartData(snapshot);
     var body = card.__body;
     body.replaceChildren();
@@ -525,17 +525,6 @@
     renderQualityInsight();
   }
 
-  function queueRefresh() {
-    if (refreshQueued) return;
-    refreshQueued = true;
-    var run = function () {
-      refreshQueued = false;
-      refreshAll();
-    };
-    if (typeof root.requestAnimationFrame === 'function') root.requestAnimationFrame(run);
-    else setTimeout(run, 0);
-  }
-
   function installHooks() {
     if (typeof document === 'undefined') return;
     wrapChart('lineChart', 'line');
@@ -549,8 +538,6 @@
     if (typeof document === 'undefined') return;
     reduceMotion = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
     refreshAll();
-    root.addEventListener('hashchange', queueRefresh);
-    root.addEventListener('vmest:pagechange', queueRefresh);
   }
 
   root.VmestAutomatedInsightEngine = Object.freeze({
