@@ -818,27 +818,27 @@ def dashboard() -> Response:
 })();
 </script>"""
     insight_ui_script = r'''<style id="vmest-automated-insights-style">
-.vmest-insight-card{display:block;margin:12px 0 18px;padding:14px 16px;border:1px solid var(--line,#dbe3ee);border-left:4px solid #16866f;border-radius:13px;background:linear-gradient(120deg,rgba(22,134,111,.075),rgba(50,133,223,.045) 60%,var(--surface,#fff));box-shadow:0 7px 19px rgba(31,55,88,.075);color:var(--text,#263445);overflow:visible;max-height:none}
+.vmest-insight-card{display:block;box-sizing:border-box;width:100%;min-width:0;flex:1 0 100%;grid-column:1/-1;margin:12px 0 18px;padding:14px 16px;border:1px solid var(--line,#dbe3ee);border-left:4px solid #16866f;border-radius:13px;background:linear-gradient(120deg,#f1f7fc 0%,#fff 100%);box-shadow:0 7px 19px rgba(31,55,88,.075);color:#29445f;overflow:visible;max-height:none}
 .vmest-insight-heading{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .vmest-insight-icon{display:inline-grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:rgba(22,134,111,.12);color:#16866f;font-size:16px;font-weight:800}
-.vmest-insight-title{margin:0;color:var(--text,#182334);font-size:15px;font-weight:750;line-height:1.35}
-.vmest-insight-content{padding:0;color:var(--text,#263445);line-height:1.68;overflow:visible;max-height:none}
+.vmest-insight-title{margin:0;color:#18324f;font-size:15px;font-weight:750;line-height:1.35}
+.vmest-insight-content{padding:0;color:#29445f;line-height:1.68;overflow:visible;max-height:none}
 .vmest-insight-content ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
 .vmest-insight-content li{position:relative;padding-left:17px;animation:vmest-insight-enter .3s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--vmest-insight-delay,0ms)}
 .vmest-insight-content li::before{position:absolute;top:.69em;left:1px;width:6px;height:6px;border-radius:50%;background:#16866f;content:""}
-.vmest-insight-content li strong{color:var(--text,#182334);font-weight:750}
-.vmest-insight-source{margin:11px 0 0;padding-top:9px;border-top:1px solid var(--line,#dbe3ee);color:var(--muted,#697789);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
-.vmest-insight-source strong{color:var(--text,#425166);font-weight:650}
+.vmest-insight-content li strong{color:#18324f;font-weight:750}
+.vmest-insight-source{margin:11px 0 0;padding-top:9px;border-top:1px solid var(--line,#dbe3ee);color:#536a80;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.vmest-insight-source strong{color:#29445f;font-weight:700}
 .vmest-insight-status{margin:0;color:var(--muted,#697789);font-size:13px}
 .vmest-insight-error{color:#a6333d}
 .vmest-insight-retry{margin:8px 0 0;border:1px solid var(--line,#dbe3ee);border-radius:8px;padding:7px 12px;background:var(--surface,#fff);color:var(--text,#182334);cursor:pointer}
 .vmest-insight-retry:focus-visible{outline:3px solid rgba(50,133,223,.42);outline-offset:2px}
-.dark .vmest-insight-card{border-color:#344b61;border-left-color:#46c7a5;background:linear-gradient(120deg,rgba(38,145,123,.16),rgba(50,133,223,.12) 62%,#18273b);box-shadow:0 8px 22px rgba(0,0,0,.2);color:#e7edf5}
+.dark .vmest-insight-card{border-color:#344b61;border-left-color:#46c7a5;background:linear-gradient(120deg,#17283c 0%,#1c3249 100%);box-shadow:0 8px 22px rgba(0,0,0,.2);color:#e7edf5}
 .dark .vmest-insight-title,.dark .vmest-insight-content li strong{color:#f2f6fb}
 .dark .vmest-insight-icon{background:rgba(70,199,165,.16);color:#73dec0}
-.dark .vmest-insight-content,.dark .vmest-insight-source{color:#c1ccda}
+.dark .vmest-insight-content,.dark .vmest-insight-source{color:#c6d2df}
 .dark .vmest-insight-source{border-top-color:#344b61}
-.dark .vmest-insight-source strong{color:#e1e9f2}
+.dark .vmest-insight-source strong{color:#f0f5fa}
 .dark .vmest-insight-status{color:#c1ccda}
 .dark .vmest-insight-error{color:#ff9a9f}
 .dark .vmest-insight-retry{border-color:#43566c;background:#203249;color:#f2f6fb}
@@ -854,6 +854,7 @@ def dashboard() -> Response:
   function mount(id) {
     const page=document.getElementById(id), heading=page&&page.querySelector('h1,h2');
     if(!page||!heading||page.querySelector('.vmest-insight-card')) return;
+    const anchor=heading.closest('.section-head')||heading.closest('.welcome')||heading;
     const card=document.createElement('section'), header=document.createElement('div'), icon=document.createElement('span'), title=document.createElement('h3'), content=document.createElement('div');
     card.className='vmest-insight-card';
     card.setAttribute('aria-labelledby','vmest-insight-title-'+id);
@@ -861,7 +862,7 @@ def dashboard() -> Response:
     icon.className='vmest-insight-icon'; icon.textContent='✦'; icon.setAttribute('aria-hidden','true');
     title.className='vmest-insight-title'; title.id='vmest-insight-title-'+id; title.textContent='Nhận định nhanh';
     content.className='vmest-insight-content'; content.setAttribute('aria-live','polite'); content.setAttribute('aria-busy','false');
-    header.append(icon,title); card.append(header,content); heading.insertAdjacentElement('afterend',card);
+    header.append(icon,title); card.append(header,content); anchor.insertAdjacentElement('afterend',card);
     state.set(page,{content,loading:false,loaded:false});
   }
   function status(content,text,error){
