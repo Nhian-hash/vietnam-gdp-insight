@@ -366,6 +366,7 @@ body.dark:not(.vmi-page) .page.active .arena-toggle { border-color: #34495e; bac
 #vmest-intro .vmi-lab[data-category="model"] .vmi-button--light { border-color:color-mix(in srgb,var(--model-accent) 42%,white); background:color-mix(in srgb,var(--model-surface) 66%,white); color:var(--model-accent)!important; }
 #vmest-intro .vmi-final-cta[data-category="forecast"] { border-color:color-mix(in srgb,var(--forecast-accent) 34%,white); background:var(--forecast-surface); box-shadow:0 12px 30px rgba(15,27,45,.08); }
 #vmest-intro .vmi-final-cta[data-category="forecast"] h2 { color:var(--forecast-accent); }
+#vmest-intro .vmi-final-cta[data-category="forecast"] .vmi-kicker { color:var(--forecast-accent); }
 #vmest-intro .vmi-final-cta[data-category="forecast"]>div>p:last-child { color:#51303a; }
 
 /* Intro dark mode keeps category hues, surfaces and readable foregrounds paired. */
@@ -384,7 +385,7 @@ body.vmi-page.dark #vmest-intro .vmi-final-cta[data-category="forecast"] { borde
 body.vmi-page.dark #vmest-intro .vmi-stat strong,
 body.vmi-page.dark #vmest-intro .vmi-stat small,
 body.vmi-page.dark #vmest-intro .vmi-module small,
-body.vmi-page.dark #vmest-intro .vmi-source-heading span:last-child { color:#e5edf6; }
+body.vmi-page.dark #vmest-intro .vmi-source-heading span:nth-child(2) { color:#e5edf6; }
 body.vmi-page.dark #vmest-intro .vmi-source-heading #vmi-source-title,
 body.vmi-page.dark #vmest-intro .vmi-marquee-track { color:#e5edf6; }
   body.vmi-page.dark #vmest-intro .vmi-stat[data-category] .vmi-stat-icon,

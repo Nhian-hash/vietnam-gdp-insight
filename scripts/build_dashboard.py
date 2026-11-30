@@ -560,7 +560,7 @@ body{color:#43516a}
 <link rel="stylesheet" href="assets/backtest-arena.css">
 <link rel="stylesheet" href="assets/vmest-motion.css?v=20261130-10">
 <link rel="stylesheet" href="assets/vmest-intro-transition.css?v=20261130-1">
-<link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261130-6">
+<link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261130-7">
 <link rel="stylesheet" href="assets/vmest-brand.css?v=20261130-1">
 </head>
 <body>
