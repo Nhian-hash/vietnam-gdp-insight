@@ -86,4 +86,7 @@
   .brand-home-link,
   .dashboard-home-link,
   .dashboard-home-arrow { transition: none !important; }
-  ::view-transition-old(
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
+}
+
