@@ -557,7 +557,7 @@ body{color:#43516a}
 .dark .kpi-value,.dark .region-value,.dark .rank,.dark b,.dark strong,.dark .welcome-note b,.dark .model-callout strong{color:#75d69e}
 </style>
 <link rel="stylesheet" href="assets/backtest-arena.css">
-<link rel="stylesheet" href="assets/vmest-motion.css?v=20261130-5">
+<link rel="stylesheet" href="assets/vmest-motion.css?v=20261130-6">
 </head>
 <body>
 <div class="app">

@@ -1240,3 +1240,36 @@ small { font-size: 12px; }
   .sector-pie-value { grid-column:2; }
   .sector-pie-total { grid-column:1/-1; }
 }
+/* Subtle 3D edge and soft shadow for the GDP structure pie. */
+.sector-pie-visual {
+  padding: 5px;
+  border: 1px solid #d5e0e9;
+  border-bottom: 3px solid #bdcbd8;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff 0%, #f0f4f7 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.96), 0 3px 7px rgba(25,48,70,.11);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.sector-pie-visual:hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.98), 0 5px 10px rgba(25,48,70,.14);
+}
+.sector-pie-chart { filter: drop-shadow(0 1px 1px rgba(25,48,70,.12)); }
+.sector-pie-slice { filter: drop-shadow(0 1px 1px rgba(25,48,70,.10)); }
+.sector-pie-item {
+  border: 1px solid #e0e7ed;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(25,48,70,.045);
+}
+.dark .sector-pie-visual {
+  border-color: #40566b;
+  border-bottom-color: #526a80;
+  background: linear-gradient(145deg, #21354a, #17283a);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 3px 8px rgba(0,0,0,.24);
+}
+.dark .sector-pie-visual:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 5px 11px rgba(0,0,0,.3); }
+.dark .sector-pie-chart, .dark .sector-pie-slice { filter: drop-shadow(0 1px 1px rgba(0,0,0,.24)); }
+.dark .sector-pie-item { border-color: #33495e; box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 1px 2px rgba(0,0,0,.12); }
+@media (prefers-reduced-motion: reduce) {
+  .sector-pie-visual { transition: none; }
+  .sector-pie-visual:hover { transform: none; }
+}
