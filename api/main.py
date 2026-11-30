@@ -848,7 +848,7 @@ def dashboard() -> Response:
 </style>
 <script id="vmest-automated-insights">
 (() => {
-  const pages = {overview:'overview',macro:'gdp-real-structure','macro-compare':'macro','growth-drivers':'growth-drivers',agriculture:'agriculture',industry:'industry',services:'services',trade:'trade','retail-fdi':'retail-fdi',regional:'regional',models:'models'};
+  const pages = {overview:'overview',macro:'gdp-real-structure','macro-compare':'macro','growth-drivers':'growth-drivers','sector-agriculture':'agriculture','sector-industry':'industry','sector-services':'services',trade:'trade','retail-fdi':'retail-fdi',regional:'regional',models:'models'};
   const state = new WeakMap();
   let activeInsightPage=null;
   function mount(id) {
