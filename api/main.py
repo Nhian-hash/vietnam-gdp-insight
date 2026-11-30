@@ -818,13 +818,33 @@ def dashboard() -> Response:
 })();
 </script>"""
     insight_ui_script = r'''<style id="vmest-automated-insights-style">
-.vmest-insight-card{margin:12px 0 18px;padding:0 14px;border:1px solid var(--line,#dbe3ee);border-left:4px solid #16866f;border-radius:12px;background:var(--surface,#fff);box-shadow:0 5px 16px rgba(31,55,88,.06)}
-.vmest-insight-card>summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 0;cursor:pointer;list-style:none}.vmest-insight-card>summary::-webkit-details-marker{display:none}
-.vmest-insight-title{font-weight:750;color:var(--text,#182334)}.vmest-insight-label,.vmest-insight-status{font-size:13px;color:var(--muted,#697789)}
-.vmest-insight-content{padding:0 0 12px;color:var(--text,#263445);line-height:1.65}.vmest-insight-content ul{margin:0;padding-left:20px}.vmest-insight-content li+li{margin-top:7px}
-.vmest-insight-error{color:#a6333d}.vmest-insight-retry{margin:8px 0 2px;border:1px solid var(--line,#dbe3ee);border-radius:8px;padding:7px 12px;background:var(--surface,#fff);color:var(--text,#182334);cursor:pointer}
-.dark .vmest-insight-card{background:#1b2939;border-color:#34465a}
-@media(max-width:740px){.vmest-insight-card{margin:10px 0 15px;padding:0 12px}}
+.vmest-insight-card{display:block;margin:12px 0 18px;padding:14px 16px;border:1px solid var(--line,#dbe3ee);border-left:4px solid #16866f;border-radius:13px;background:linear-gradient(120deg,rgba(22,134,111,.075),rgba(50,133,223,.045) 60%,var(--surface,#fff));box-shadow:0 7px 19px rgba(31,55,88,.075);color:var(--text,#263445);overflow:visible;max-height:none}
+.vmest-insight-heading{display:flex;align-items:center;gap:10px;margin:0 0 10px;animation:vmest-insight-enter .3s cubic-bezier(.22,1,.36,1) both}
+.vmest-insight-icon{display:inline-grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:rgba(22,134,111,.12);color:#16866f;font-size:16px;font-weight:800}
+.vmest-insight-title{margin:0;color:var(--text,#182334);font-size:15px;font-weight:750;line-height:1.35}
+.vmest-insight-content{padding:0;color:var(--text,#263445);line-height:1.68;overflow:visible;max-height:none}
+.vmest-insight-content ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.vmest-insight-content li{position:relative;padding-left:17px;animation:vmest-insight-enter .3s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--vmest-insight-delay,0ms)}
+.vmest-insight-content li::before{position:absolute;top:.69em;left:1px;width:6px;height:6px;border-radius:50%;background:#16866f;content:""}
+.vmest-insight-content li strong{color:var(--text,#182334);font-weight:750}
+.vmest-insight-source{margin:11px 0 0;padding-top:9px;border-top:1px solid var(--line,#dbe3ee);color:var(--muted,#697789);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.vmest-insight-source strong{color:var(--text,#425166);font-weight:650}
+.vmest-insight-status{margin:0;color:var(--muted,#697789);font-size:13px}
+.vmest-insight-error{color:#a6333d}
+.vmest-insight-retry{margin:8px 0 0;border:1px solid var(--line,#dbe3ee);border-radius:8px;padding:7px 12px;background:var(--surface,#fff);color:var(--text,#182334);cursor:pointer}
+.vmest-insight-retry:focus-visible{outline:3px solid rgba(50,133,223,.42);outline-offset:2px}
+.dark .vmest-insight-card{border-color:#344b61;border-left-color:#46c7a5;background:linear-gradient(120deg,rgba(38,145,123,.16),rgba(50,133,223,.12) 62%,#18273b);box-shadow:0 8px 22px rgba(0,0,0,.2);color:#e7edf5}
+.dark .vmest-insight-title,.dark .vmest-insight-content li strong{color:#f2f6fb}
+.dark .vmest-insight-icon{background:rgba(70,199,165,.16);color:#73dec0}
+.dark .vmest-insight-content,.dark .vmest-insight-source{color:#c1ccda}
+.dark .vmest-insight-source{border-top-color:#344b61}
+.dark .vmest-insight-source strong{color:#e1e9f2}
+.dark .vmest-insight-status{color:#c1ccda}
+.dark .vmest-insight-error{color:#ff9a9f}
+.dark .vmest-insight-retry{border-color:#43566c;background:#203249;color:#f2f6fb}
+@keyframes vmest-insight-enter{from{opacity:0;transform:translateY(7px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.vmest-insight-heading,.vmest-insight-content li{animation:none!important;filter:none!important;transform:none!important}}
+@media(max-width:740px){.vmest-insight-card{margin:10px 0 15px;padding:12px 13px}.vmest-insight-content{line-height:1.62}}
 </style>
 <script id="vmest-automated-insights">
 (() => {
@@ -833,30 +853,61 @@ def dashboard() -> Response:
   function mount(id) {
     const page=document.getElementById(id), heading=page&&page.querySelector('h1,h2');
     if(!page||!heading||page.querySelector('.vmest-insight-card')) return;
-    const card=document.createElement('details'); card.className='vmest-insight-card';
-    const summary=document.createElement('summary'), title=document.createElement('strong'), content=document.createElement('div');
-    title.className='vmest-insight-title'; title.textContent='Nhận định nhanh';
-    content.className='vmest-insight-content'; content.setAttribute('aria-live','polite');
-    summary.append(title); card.append(summary,content); heading.insertAdjacentElement('afterend',card);
+    const card=document.createElement('section'), header=document.createElement('div'), icon=document.createElement('span'), title=document.createElement('h3'), content=document.createElement('div');
+    card.className='vmest-insight-card';
+    card.setAttribute('aria-labelledby','vmest-insight-title-'+id);
+    header.className='vmest-insight-heading';
+    icon.className='vmest-insight-icon'; icon.textContent='✦'; icon.setAttribute('aria-hidden','true');
+    title.className='vmest-insight-title'; title.id='vmest-insight-title-'+id; title.textContent='Nhận định nhanh';
+    content.className='vmest-insight-content'; content.setAttribute('aria-live','polite'); content.setAttribute('aria-busy','false');
+    header.append(icon,title); card.append(header,content); heading.insertAdjacentElement('afterend',card);
     state.set(page,{content,loading:false,loaded:false});
   }
-  function status(content,text,error){content.replaceChildren();const p=document.createElement('p');p.className='vmest-insight-status'+(error?' vmest-insight-error':'');p.textContent=text;content.appendChild(p);}
+  function status(content,text,error){
+    content.replaceChildren();
+    const p=document.createElement('p'); p.className='vmest-insight-status'+(error?' vmest-insight-error':''); p.textContent=text; content.appendChild(p);
+  }
+  function appendStatements(content,statements){
+    const list=document.createElement('ul');
+    statements.forEach((value,index)=>{
+      const text=String(value), item=document.createElement('li');
+      item.style.setProperty('--vmest-insight-delay',Math.min(index,4)*55+'ms');
+      const numberPattern=/[+-]?\d+(?:[.,]\d+)*/g;
+      let cursor=0, match;
+      while((match=numberPattern.exec(text))!==null){
+        if(match.index>cursor)item.appendChild(document.createTextNode(text.slice(cursor,match.index)));
+        const strong=document.createElement('strong'); strong.textContent=match[0]; item.appendChild(strong);
+        cursor=numberPattern.lastIndex;
+      }
+      if(cursor<text.length)item.appendChild(document.createTextNode(text.slice(cursor)));
+      if(!text.length)item.appendChild(document.createTextNode(''));
+      list.appendChild(item);
+    });
+    content.appendChild(list);
+  }
+  function appendSources(content,files){
+    if(!Array.isArray(files)||!files.length)return;
+    const source=document.createElement('p'); source.className='vmest-insight-source';
+    const label=document.createElement('strong'); label.textContent='Tệp dữ liệu tham chiếu: ';
+    source.appendChild(label); source.appendChild(document.createTextNode(files.map(String).join(', ')));
+    content.appendChild(source);
+  }
   async function load(id,force){
     const page=document.getElementById(id), api=pages[id]; if(!page||!api)return; mount(id);
     const entry=state.get(page); if(!entry||entry.loading||(entry.loaded&&!force))return;
-    entry.loading=true; status(entry.content,'Đang tải nhận định…',false);
+    entry.loading=true; entry.content.setAttribute('aria-busy','true'); status(entry.content,'Đang tải nhận định…',false);
     const controller=new AbortController(), slow=setTimeout(()=>{if(entry.loading)status(entry.content,'Máy chủ đang khởi động, vui lòng chờ…',false);},5000), timeout=setTimeout(()=>controller.abort(),30000);
     try{
       const response=await fetch('/api/v1/insights/'+encodeURIComponent(api),{cache:'no-store',signal:controller.signal});
       if(!response.ok)throw new Error('Máy chủ trả về lỗi '+response.status+'.');
       const payload=await response.json(); entry.content.replaceChildren();
       if(payload.insight_status!=='ready'||!Array.isArray(payload.statements)||!payload.statements.length){status(entry.content,'Chưa đủ dữ liệu để tạo nhận định cho mục này.',false);}
-      else{const list=document.createElement('ul');for(const text of payload.statements){const item=document.createElement('li');item.textContent=String(text);list.appendChild(item);}entry.content.appendChild(list);}
+      else{appendStatements(entry.content,payload.statements);appendSources(entry.content,payload.source_files);}
       entry.loaded=true;
     }catch(error){
       status(entry.content,error&&error.name==='AbortError'?'Yêu cầu nhận định quá thời gian chờ.':'Không tải được nhận định. '+String(error&&error.message||'Lỗi kết nối.'),true);
       const button=document.createElement('button');button.type='button';button.className='vmest-insight-retry';button.textContent='Thử lại';button.addEventListener('click',()=>load(id,true));entry.content.appendChild(button);
-    }finally{clearTimeout(slow);clearTimeout(timeout);entry.loading=false;}
+    }finally{clearTimeout(slow);clearTimeout(timeout);entry.loading=false;entry.content.setAttribute('aria-busy','false');}
   }
   function loadActive(){for(const id of Object.keys(pages)){const page=document.getElementById(id);if(page&&getComputedStyle(page).display!=='none'&&page.getBoundingClientRect().height>0)load(id,false);}}
   for(const id of Object.keys(pages))mount(id);
