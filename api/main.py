@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from data_paths import data_path
 from api.insights import (
     REAL_GDP_SOURCE,
@@ -33,6 +33,7 @@ DATA_ROOT = ROOT / "data"
 API_PREFIX = "/api/v1"
 VERSION_FILE = ROOT / "data_version_manifest.json"
 ANALYSIS_FILE = ROOT / "analysis_manifest.json"
+_DASHBOARD_DATA_CACHE: tuple[tuple[int, int], dict[str, Any]] | None = None
 
 DATASET_INFO: dict[str, dict[str, str]] = {
     "du_lieu_gdp_tong_hop.csv": {
@@ -587,22 +588,27 @@ def dashboard() -> Response:
         "20261130-5",
         "20261130-6",
         "20261130-7",
+        "20261130-8",
     ):
-        html = html.replace(f"vmest-motion.css?v={old_version}", "vmest-motion.css?v=20261130-8")
-    html = html.replace('href="assets/vmest-motion.css"', 'href="assets/vmest-motion.css?v=20261130-7"')
-    html = html.replace('href="/assets/vmest-motion.css"', 'href="/assets/vmest-motion.css?v=20261130-7"')
+        html = html.replace(f"vmest-motion.css?v={old_version}", "vmest-motion.css?v=20261130-9")
+    html = html.replace('href="assets/vmest-motion.css?v=20261130-9"', 'href="assets/vmest-motion.css?v=20261130-9"')
+    html = html.replace('href="/assets/vmest-motion.css?v=20261130-9"', 'href="/assets/vmest-motion.css?v=20261130-9"')
     if "assets/vmest-motion.css" not in html:
-        html = html.replace("</head>", '<link rel="stylesheet" href="/assets/vmest-motion.css?v=20261130-7">\n</head>', 1)
-    for old_version in ("20261126-2", "20261126-3", "20261126-4", "20261126-5", "20261126-6", "20261127-1", "20261127-2", "20261127-3", "20261127-4", "20261130-4", "20261130-5", "20261130-6", "20261130-7"):
-        html = html.replace(f"vmest-motion.js?v={old_version}", "vmest-motion.js?v=20261130-8")
-    html = html.replace('src="assets/vmest-motion.js"', 'src="assets/vmest-motion.js?v=20261130-8"')
-    html = html.replace('src="/assets/vmest-motion.js"', 'src="/assets/vmest-motion.js?v=20261130-8"')
+        html = html.replace("</head>", '<link rel="stylesheet" href="/assets/vmest-motion.css?v=20261130-9">\n</head>', 1)
+    for old_version in ("20261126-2", "20261126-3", "20261126-4", "20261126-5", "20261126-6", "20261127-1", "20261127-2", "20261127-3", "20261127-4", "20261130-4", "20261130-5", "20261130-6", "20261130-7", "20261130-8"):
+        html = html.replace(f"vmest-motion.js?v={old_version}", "vmest-motion.js?v=20261130-9")
+    html = html.replace('src="assets/vmest-motion.js?v=20261130-9"', 'src="assets/vmest-motion.js?v=20261130-9"')
+    html = html.replace('src="/assets/vmest-motion.js?v=20261130-9"', 'src="/assets/vmest-motion.js?v=20261130-9"')
     if "assets/vmest-motion.js" not in html:
-        html = html.replace("</body>", '<script src="/assets/vmest-motion.js" defer></script>\n</body>', 1)
-    html = html.replace('src="assets/chart-depth.js"', 'src="assets/chart-depth.js?v=20261126-3"')
-    html = html.replace('src="/assets/chart-depth.js"', 'src="/assets/chart-depth.js?v=20261126-3"')
+        html = html.replace("</body>", '<script src="/assets/vmest-motion.js?v=20261130-9" defer></script>\n</body>', 1)
+    html = html.replace('src="assets/chart-depth.js"', 'src="assets/chart-depth.js?v=20261130-9"')
+    html = html.replace('src="/assets/chart-depth.js"', 'src="/assets/chart-depth.js?v=20261130-9"')
     if "assets/chart-depth.js" not in html:
-        html = html.replace("</body>", '<script src="/assets/chart-depth.js?v=20261126-3" defer></script>\n</body>', 1)
+        html = html.replace("</body>", '<script src="/assets/chart-depth.js?v=20261130-9" defer></script>\n</body>', 1)
+    if "assets/chart-interactions.js" not in html:
+        html = html.replace("</body>", '<script src="/assets/chart-interactions.js?v=20261130-9" defer></script>\n</body>', 1)
+    if "assets/vmest-live.js" not in html:
+        html = html.replace("</body>", '<script src="/assets/vmest-live.js?v=20261130-9" defer></script>\n</body>', 1)
     if 'id="project-info"' not in html:
         nav_item, info_section = _project_info_markup()
         html = html.replace("</nav>", nav_item + "</nav>", 1)
@@ -978,7 +984,8 @@ async def export_download(request: Request) -> Response:
 
 
 @app.get(f"{API_PREFIX}/health", tags=["Hệ thống"])
-def health() -> dict[str, Any]:
+def health(response: Response) -> dict[str, Any]:
+    response.headers["Cache-Control"] = "no-store"
     version = read_manifest(VERSION_FILE)
     return {
         "status": "ok",
@@ -987,6 +994,37 @@ def health() -> dict[str, Any]:
         "data_version": version.get("version_id"),
         "data_cutoff": version.get("data_cutoff", {}),
     }
+
+
+@app.get(f"{API_PREFIX}/dashboard-data", tags=["Dữ liệu"])
+def dashboard_data() -> Response:
+    """Return the exact data snapshot embedded in the dashboard for no-reload refreshes."""
+    global _DASHBOARD_DATA_CACHE
+    page = ROOT / "dashboard.html"
+    try:
+        stat = page.stat()
+        signature = (stat.st_mtime_ns, stat.st_size)
+        if _DASHBOARD_DATA_CACHE and _DASHBOARD_DATA_CACHE[0] == signature:
+            payload = _DASHBOARD_DATA_CACHE[1]
+        else:
+            html = page.read_text(encoding="utf-8")
+            match = re.search(r"(?:const|let)\s+D\s*=\s*(.*?)\s*;\s*const\s+\$\s*=", html, flags=re.DOTALL)
+            if not match:
+                raise HTTPException(status_code=503, detail="Dashboard chưa có snapshot dữ liệu hợp lệ.")
+            try:
+                payload = json.loads(match.group(1))
+            except json.JSONDecodeError as error:
+                raise HTTPException(status_code=503, detail="Snapshot dữ liệu trên dashboard không hợp lệ.") from error
+            if not isinstance(payload, dict) or not isinstance(payload.get("latest"), dict):
+                raise HTTPException(status_code=503, detail="Snapshot dữ liệu trên dashboard chưa đầy đủ.")
+            _DASHBOARD_DATA_CACHE = (signature, payload)
+    except OSError as error:
+        raise HTTPException(status_code=503, detail="Chưa đọc được snapshot dữ liệu của dashboard.") from error
+    manifest = read_manifest(VERSION_FILE)
+    return JSONResponse(
+        content={"data_version": payload.get("version", {}).get("id") or manifest.get("version_id"), "data": payload},
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get(f"{API_PREFIX}/metadata", tags=["Hệ thống"])
