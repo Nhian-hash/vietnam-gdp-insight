@@ -332,3 +332,327 @@ body.dark:not(.vmi-page) .page.active .arena-toggle { border-color: #34495e; bac
   #vmest-intro .vmi-step:hover,
   #vmest-intro .vmi-module:hover { transform:none !important; }
 }
+
+/* Shared five-level heading hierarchy: page, section, group, card, KPI. */
+:root {
+  --vmest-heading-ease: cubic-bezier(.22, 1, .36, 1);
+  --vmest-heading-ink: #20334b;
+  --vmest-heading-muted: #62768d;
+}
+
+/* Page Header: the current page gets its own label, icon, accent and underline. */
+body:not(.vmi-page) #overview { --page-label:"TỔNG QUAN"; --page-mark:"⌂"; }
+body:not(.vmi-page) #macro { --page-label:"EDA & PHÂN TÍCH"; --page-mark:"◷"; }
+body:not(.vmi-page) #macro-compare { --page-label:"VĨ MÔ & TƯƠNG QUAN"; --page-mark:"⌁"; }
+body:not(.vmi-page) #growth-drivers { --page-label:"ĐỘNG LỰC GDP"; --page-mark:"↗"; }
+body:not(.vmi-page) #sector-agriculture { --page-label:"NÔNG, LÂM, THỦY SẢN"; --page-mark:"♧"; }
+body:not(.vmi-page) #sector-industry { --page-label:"CÔNG NGHIỆP & XÂY DỰNG"; --page-mark:"▦"; }
+body:not(.vmi-page) #sector-services { --page-label:"DỊCH VỤ"; --page-mark:"▤"; }
+body:not(.vmi-page) #trade { --page-label:"THƯƠNG MẠI & IIP"; --page-mark:"⇄"; }
+body:not(.vmi-page) #retail-fdi { --page-label:"BÁN LẺ & FDI"; --page-mark:"◩"; }
+body:not(.vmi-page) #regional { --page-label:"GRDP ĐỊA PHƯƠNG"; --page-mark:"⌖"; }
+body:not(.vmi-page) #models { --page-label:"MÔ HÌNH & KIỂM ĐỊNH"; --page-mark:"▥"; }
+body:not(.vmi-page) #data-status { --page-label:"QUẢN LÝ DỮ LIỆU"; --page-mark:"▣"; }
+body:not(.vmi-page) #project-info { --page-label:"THÔNG TIN ĐỀ TÀI"; --page-mark:"ⓘ"; }
+
+body:not(.vmi-page) .page.active > .section-head {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(190px,auto);
+  align-items:center;
+  gap:5px 18px;
+  border-left-color:var(--page-accent,#2563eb);
+  background:linear-gradient(112deg,var(--page-soft,#eff6ff),rgba(255,255,255,.97) 73%);
+  animation:vmest-header-arrive .38s var(--vmest-heading-ease) backwards;
+}
+body:not(.vmi-page) .page.active > .section-head::before {
+  background:linear-gradient(180deg,var(--page-accent,#2563eb),color-mix(in srgb,var(--page-accent,#2563eb) 50%,white));
+}
+body:not(.vmi-page) .page.active > .section-head::after {
+  border-color:color-mix(in srgb,var(--page-accent,#2563eb) 24%,transparent);
+  box-shadow:0 0 0 12px color-mix(in srgb,var(--page-accent,#2563eb) 6%,transparent),0 0 0 26px color-mix(in srgb,var(--page-accent,#2563eb) 4%,transparent);
+}
+body:not(.vmi-page) .page.active > .section-head h2 {
+  color:var(--page-deep,var(--vmest-heading-ink));
+  font-family:"Aptos Display","Segoe UI Variable Display",system-ui,"Segoe UI",sans-serif;
+  font-size:clamp(23px,2.1vw,30px);
+  line-height:1.22;
+  text-wrap:balance;
+  animation:vmest-heading-rise .4s var(--vmest-heading-ease) 55ms backwards;
+}
+body:not(.vmi-page) .page.active > .section-head h2::before {
+  content:var(--page-mark,"◈");
+  display:inline-grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  margin-right:10px;
+  vertical-align:middle;
+  border:1px solid color-mix(in srgb,var(--page-accent,#2563eb) 24%,white);
+  border-radius:10px;
+  background:color-mix(in srgb,var(--page-accent,#2563eb) 10%,white);
+  color:var(--page-accent,#2563eb);
+  font-family:inherit;
+  font-size:.62em;
+  font-weight:800;
+  box-shadow:inset 0 1px rgba(255,255,255,.85);
+  animation:vmest-icon-arrive .32s var(--vmest-heading-ease) backwards;
+}
+body:not(.vmi-page) .page.active > .section-head h2::after {
+  width:68px;
+  height:3px;
+  margin-top:8px;
+  background:linear-gradient(90deg,var(--page-accent,#2563eb),color-mix(in srgb,var(--page-accent,#2563eb) 36%,#f2b447));
+  box-shadow:0 1px 5px color-mix(in srgb,var(--page-accent,#2563eb) 22%,transparent);
+  transform-origin:left center;
+  animation:vmest-underline-draw .56s var(--vmest-heading-ease) 140ms backwards;
+}
+body:not(.vmi-page) .page.active > .section-head > .sub,
+body:not(.vmi-page) .page.active > .section-head > div:first-child > .sub {
+  display:block;
+  max-width:440px;
+  color:#566d84;
+  font-size:12px;
+  line-height:1.55;
+  text-wrap:pretty;
+  animation:vmest-heading-rise .36s var(--vmest-heading-ease) 210ms backwards;
+}
+body:not(.vmi-page) .page.active > .section-head > .sub::before,
+body:not(.vmi-page) .page.active > .section-head > div:first-child > .sub::before {
+  content:var(--page-label,"V-MEST");
+  display:block;
+  width:fit-content;
+  margin-bottom:5px;
+  color:var(--page-accent,#2563eb);
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.13em;
+  line-height:1.3;
+}
+body:not(.vmi-page) .page.active > .section-head > .controls { flex-wrap:wrap; justify-content:flex-end; }
+
+/* Welcome area is the Page Header for the dashboard Overview. */
+body:not(.vmi-page) .welcome h1 {
+  text-wrap:balance;
+  animation:vmest-heading-rise .45s var(--vmest-heading-ease) 55ms backwards;
+}
+body:not(.vmi-page) .welcome h1::before {
+  content:"TỔNG QUAN · GDP VIỆT NAM";
+  display:block;
+  margin-bottom:9px;
+  color:#9bc9ff;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.15em;
+  line-height:1.4;
+}
+body:not(.vmi-page) .welcome h1::after {
+  content:"";
+  display:block;
+  width:72px;
+  height:3px;
+  margin-top:9px;
+  border-radius:99px;
+  background:linear-gradient(90deg,#60a5fa,#2dd4bf,#f3b44c);
+  transform-origin:left center;
+  animation:vmest-underline-draw .58s var(--vmest-heading-ease) 160ms backwards;
+}
+
+/* Group Header: panel subgroups use a restrained vertical accent and tinted band. */
+body:not(.vmi-page) .page.active .panel > .section-head:first-child {
+  border-bottom-color:color-mix(in srgb,var(--page-accent,#2563eb) 22%,#dfe7ee);
+  background:linear-gradient(105deg,color-mix(in srgb,var(--page-accent,#2563eb) 9%,white),#f8fafc 74%);
+}
+body:not(.vmi-page) .page.active .panel > .section-head:first-child::before,
+body:not(.vmi-page) .page.active .panel > .panel-title:first-child::before {
+  width:4px;
+  background:linear-gradient(180deg,var(--page-accent,#2563eb),color-mix(in srgb,var(--page-accent,#2563eb) 44%,white));
+}
+body:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title,
+body:not(.vmi-page) .page.active .panel > .panel-title:first-child { color:var(--page-deep,var(--vmest-heading-ink)); }
+
+/* Card Header: concise title, aligned controls, and a short accent rule. */
+body:not(.vmi-page) .page.active .panel-title {
+  color:var(--page-deep,var(--vmest-heading-ink));
+  line-height:1.4;
+  text-wrap:balance;
+}
+body:not(.vmi-page) .page.active .panel-title:not(:first-child)::after {
+  content:"";
+  display:block;
+  width:28px;
+  height:2px;
+  margin-top:5px;
+  border-radius:99px;
+  background:linear-gradient(90deg,var(--page-accent,#2563eb),color-mix(in srgb,var(--page-accent,#2563eb) 14%,white));
+}
+body:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title::after,
+body:not(.vmi-page) .page.active .panel > .panel-title:first-child::after { display:none; }
+body:not(.vmi-page) .page.active .panel-sub { color:#5f7287; line-height:1.55; }
+
+/* KPI Header: name, value and source/time stay visually distinct and aligned. */
+body:not(.vmi-page) .page.active .kpi-head {
+  align-items:flex-start;
+  gap:10px;
+  color:#52677e;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.4;
+}
+body:not(.vmi-page) .page.active .kpi-head > span:first-child { text-wrap:balance; }
+body:not(.vmi-page) .page.active .kpi-value { font-variant-numeric:tabular-nums; }
+body:not(.vmi-page) .page.active .kpi-foot { color:#5c7187; font-size:11px; line-height:1.45; }
+
+/* Reveal nested headers in order when a dashboard section becomes active. */
+body:not(.vmi-page) .page.active .panel > .section-head:first-child {
+  animation:vmest-header-arrive .38s var(--vmest-heading-ease) 90ms backwards;
+}
+body:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title,
+body:not(.vmi-page) .page.active .panel > .panel-title:first-child {
+  animation:vmest-heading-rise .36s var(--vmest-heading-ease) 140ms backwards;
+}
+body:not(.vmi-page) .page.active .panel-title:not(:first-child) {
+  animation:vmest-heading-rise .34s var(--vmest-heading-ease) 180ms backwards;
+}
+body:not(.vmi-page) .page.active .kpis > .kpi {
+  animation:vmest-card-arrive .38s var(--vmest-heading-ease) backwards;
+}
+body:not(.vmi-page) .page.active .kpis > .kpi:nth-child(1) { animation-delay:100ms; }
+body:not(.vmi-page) .page.active .kpis > .kpi:nth-child(2) { animation-delay:160ms; }
+body:not(.vmi-page) .page.active .kpis > .kpi:nth-child(3) { animation-delay:220ms; }
+body:not(.vmi-page) .page.active .kpis > .kpi:nth-child(4) { animation-delay:280ms; }
+body:not(.vmi-page) .page.active .kpis > .kpi:nth-child(n+5) { animation-delay:340ms; }
+
+/* The palette and hierarchy follow the active section in both themes. */
+body.dark:not(.vmi-page) .page.active > .section-head {
+  border-left-color:var(--page-accent,#60a5fa);
+  background:linear-gradient(112deg,color-mix(in srgb,var(--page-accent,#2563eb) 20%,#142337),rgba(20,35,55,.96) 75%);
+}
+body.dark:not(.vmi-page) .page.active > .section-head::before { background:linear-gradient(180deg,var(--page-accent,#60a5fa),color-mix(in srgb,var(--page-accent,#60a5fa) 45%,#142337)); }
+body.dark:not(.vmi-page) .page.active > .section-head h2 { color:#f0f5fb; }
+body.dark:not(.vmi-page) .page.active > .section-head > .sub,
+body.dark:not(.vmi-page) .page.active > .section-head > div:first-child > .sub { color:#bdc9d7; }
+body.dark:not(.vmi-page) .page.active .panel > .section-head:first-child { background:linear-gradient(105deg,color-mix(in srgb,var(--page-accent,#60a5fa) 16%,#1a3043),#1b2a3b 74%); }
+body.dark:not(.vmi-page) .page.active .panel-sub { color:#aebfd0; }
+body.dark:not(.vmi-page) .page.active .kpi-head,
+body.dark:not(.vmi-page) .page.active .kpi-foot { color:#b6c5d5; }
+
+/* Intro Section Headers reuse the same hierarchy and reveal order on scroll. */
+#vmest-intro .vmi-section-heading .vmi-kicker {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  width:fit-content;
+  padding:6px 10px;
+  border:1px solid rgba(34,108,153,.16);
+  border-radius:999px;
+  background:linear-gradient(105deg,rgba(37,99,235,.08),rgba(20,163,139,.08));
+  color:#35627d;
+}
+#vmest-intro .vmi-section-heading .vmi-kicker::before {
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#3478f6,#14a38b);
+  box-shadow:0 0 0 3px rgba(52,120,246,.1);
+}
+#vmest-intro .vmi-section-heading h2 {
+  position:relative;
+  width:fit-content;
+  max-width:100%;
+  padding-bottom:12px;
+  color:#20334b;
+  text-wrap:balance;
+}
+#vmest-intro .vmi-section-heading h2::after {
+  content:"";
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:76px;
+  height:3px;
+  border-radius:99px;
+  background:linear-gradient(90deg,#3478f6,#14a38b,#f2b134);
+  transform-origin:left center;
+}
+#vmest-intro .vmi-section-heading.vmi-visible .vmi-kicker { animation:vmest-icon-arrive .3s var(--vmest-heading-ease) backwards; }
+#vmest-intro .vmi-section-heading.vmi-visible h2 { animation:vmest-heading-rise .42s var(--vmest-heading-ease) 70ms backwards; }
+#vmest-intro .vmi-section-heading.vmi-visible h2::after { animation:vmest-underline-draw .58s var(--vmest-heading-ease) 150ms backwards; }
+#vmest-intro .vmi-section-heading.vmi-visible > p { animation:vmest-heading-rise .36s var(--vmest-heading-ease) 220ms backwards; }
+#vmest-intro .vmi-source-heading { position:relative; padding-left:13px; }
+#vmest-intro .vmi-source-heading::before {
+  content:"";
+  position:absolute;
+  top:2px;
+  bottom:2px;
+  left:0;
+  width:3px;
+  border-radius:99px;
+  background:linear-gradient(180deg,#3478f6,#14a38b);
+}
+#vmest-intro #vmi-source-title { position:relative; }
+#vmest-intro #vmi-source-title::after {
+  content:"";
+  display:block;
+  width:38px;
+  height:2px;
+  margin-top:5px;
+  border-radius:99px;
+  background:linear-gradient(90deg,#3478f6,#14a38b);
+}
+#vmest-intro .vmi-process-card.vmi-visible .vmi-step { animation:vmest-heading-rise .38s var(--vmest-heading-ease) backwards; }
+#vmest-intro .vmi-process-card.vmi-visible .vmi-step:nth-of-type(1) { animation-delay:80ms; }
+#vmest-intro .vmi-process-card.vmi-visible .vmi-step:nth-of-type(2) { animation-delay:150ms; }
+#vmest-intro .vmi-process-card.vmi-visible .vmi-step:nth-of-type(3) { animation-delay:220ms; }
+#vmest-intro .vmi-process-card.vmi-visible .vmi-step:nth-of-type(4) { animation-delay:290ms; }
+#vmest-intro .vmi-module { position:relative; }
+#vmest-intro .vmi-module h3,
+#vmest-intro .vmi-step h3 { text-wrap:balance; }
+#vmest-intro .vmi-module h3::after,
+#vmest-intro .vmi-step h3::after {
+  content:"";
+  display:block;
+  width:26px;
+  height:2px;
+  margin-top:5px;
+  border-radius:99px;
+  background:linear-gradient(90deg,var(--step-accent,#3478f6),color-mix(in srgb,var(--step-accent,#3478f6) 12%,white));
+}
+#vmest-intro .vmi-lab h2,
+#vmest-intro .vmi-final-cta h2 { text-wrap:balance; }
+
+@keyframes vmest-header-arrive { from { opacity:.75; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+@keyframes vmest-heading-rise { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+@keyframes vmest-icon-arrive { from { opacity:0; transform:scale(.78); } to { opacity:1; transform:scale(1); } }
+@keyframes vmest-underline-draw { from { opacity:.55; transform:scaleX(0); } to { opacity:1; transform:scaleX(1); } }
+@keyframes vmest-card-arrive { from { opacity:0; transform:translateY(12px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+
+@media (max-width: 740px) {
+  body:not(.vmi-page) .page.active > .section-head { grid-template-columns:minmax(0,1fr); gap:7px; }
+  body:not(.vmi-page) .page.active > .section-head > .sub,
+  body:not(.vmi-page) .page.active > .section-head > div:first-child > .sub { max-width:none; }
+  body:not(.vmi-page) .page.active > .section-head > .controls { justify-content:flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.vmi-page) .page.active > .section-head,
+  body:not(.vmi-page) .page.active > .section-head h2,
+  body:not(.vmi-page) .page.active > .section-head h2::before,
+  body:not(.vmi-page) .page.active > .section-head h2::after,
+  body:not(.vmi-page) .page.active > .section-head > .sub,
+  body:not(.vmi-page) .page.active > .section-head > div:first-child > .sub,
+  body:not(.vmi-page) .welcome h1,
+  body:not(.vmi-page) .welcome h1::before,
+  body:not(.vmi-page) .welcome h1::after,
+  body:not(.vmi-page) .page.active .panel > .section-head:first-child,
+  body:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title,
+  body:not(.vmi-page) .page.active .panel > .panel-title:first-child,
+  body:not(.vmi-page) .page.active .panel-title:not(:first-child),
+  body:not(.vmi-page) .page.active .kpis > .kpi,
+  #vmest-intro .vmi-section-heading.vmi-visible .vmi-kicker,
+  #vmest-intro .vmi-section-heading.vmi-visible h2,
+  #vmest-intro .vmi-section-heading.vmi-visible h2::after,
+  #vmest-intro .vmi-section-heading.vmi-visible > p,
+  #vmest-intro .vmi-process-card.vmi-visible .vmi-step { animation:none !important; }
+}
+

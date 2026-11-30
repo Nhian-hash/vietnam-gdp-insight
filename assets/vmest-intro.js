@@ -16,21 +16,29 @@
     sourcePause.firstChild.textContent = paused ? "▶ " : "Ⅱ ";
   });
 
-  document.body.classList.add("vmi-js");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const reveals = [...root.querySelectorAll(".vmi-reveal")];
 
   if (reduceMotion.matches || !("IntersectionObserver" in window)) {
     reveals.forEach((element) => element.classList.add("vmi-visible"));
   } else {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add("vmi-visible");
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
-    reveals.forEach((element) => observer.observe(element));
+    let observer;
+    try {
+      observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("vmi-visible");
+          observer.unobserve(entry.target);
+        }
+      }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
+      reveals.forEach((element) => observer.observe(element));
+      // Hide unrevealed sections only after the observer is ready. If setup
+      // fails, the default state keeps every section readable.
+      document.body.classList.add("vmi-js");
+    } catch (error) {
+      observer?.disconnect();
+      reveals.forEach((element) => element.classList.add("vmi-visible"));
+    }
   }
 
   const counts = [...root.querySelectorAll("[data-vmi-count]")];
@@ -66,4 +74,5 @@
     link.addEventListener("click", () => link.classList.add("vmi-pressed"), { once: true });
   });
 })();
+
 
