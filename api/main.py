@@ -512,9 +512,11 @@ def dashboard() -> Response:
         flags=re.DOTALL,
     )
     # Keep the brand image as a cached static asset instead of a large base64 blob.
+    # Match only valid base64 characters so a malformed/truncated attribute can
+    # never consume the rest of the dashboard HTML.
     html = re.sub(
-        r'<img src="data:image/png;base64,[^"]+"',
-        '<img src="/assets/v-mest-logo.svg"',
+        r'(<img\s+src=")data:image/png;base64,[A-Za-z0-9+/=\r\n]+(")',
+        r'\1/assets/v-mest-logo.svg\2',
         html,
         count=1,
     )
