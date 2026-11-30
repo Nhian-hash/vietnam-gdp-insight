@@ -47,6 +47,8 @@ body:not(.vmi-page) .page.active .panel-title { font-size: 15px; }
 body:not(.vmi-page) .page.active .panel-sub,
 body:not(.vmi-page) .page.active .section-head .sub { font-size: 12px; line-height: 1.55; }
 body:not(.vmi-page) .page.active .table { font-size: 12px; }
+/* The overview welcome card is dark even when the dashboard uses light mode. */
+body:not(.vmi-page) .welcome p { color: #c8d8e8; }
 
 /* Compact pastel KPIs make related information easier to scan. */
 body:not(.vmi-page) .page.active .kpi {
