@@ -965,6 +965,8 @@ body {
   box-shadow: none !important;
 }
 .brand img { animation: none; filter: none; }
+.brand::after { display: none !important; }
+.brand img.vmest-shared-logo { width: 42px; height: 42px; flex: 0 0 42px; object-fit: contain; border: 0; box-shadow: none; }
 .welcome {
   border: 1px solid #29445b;
   background: linear-gradient(115deg, #142b43 0%, #1a3a55 58%, #153b3b 100%);

@@ -1,0 +1,49 @@
+/* V-MEST brand tokens and shared logo rules. Logo artwork always comes from one SVG asset. */
+:root {
+  --vmest-brand-accent: #B4232F;
+  --vmest-brand-contrast-on-navy: #FF7A84;
+  --vmest-logo-sidebar-size: 42px;
+  --vmest-logo-intro-header-size: 48px;
+  --vmest-logo-intro-footer-size: 42px;
+}
+:root[data-vmest-theme="dark"],
+body.dark:not(.vmi-page) {
+  --vmest-brand-accent: #FF7A84;
+  --vmest-brand-contrast-on-navy: #FF7A84;
+}
+
+body:not(.vmi-page) .brand-name { color: var(--vmest-brand-accent); }
+body:not(.vmi-page) .brand img.vmest-shared-logo {
+  display: block;
+  width: var(--vmest-logo-sidebar-size);
+  height: var(--vmest-logo-sidebar-size);
+  flex: 0 0 var(--vmest-logo-sidebar-size);
+  object-fit: contain;
+  border: 0;
+  box-shadow: none;
+  filter: none;
+  animation: none;
+}
+body:not(.vmi-page) .brand::after { display: none !important; }
+
+#vmest-intro .vmi-brand img.vmest-shared-logo {
+  width: var(--vmest-logo-intro-header-size);
+  height: var(--vmest-logo-intro-header-size);
+  object-fit: contain;
+  border: 0;
+  box-shadow: none;
+  filter: none;
+  animation: none;
+}
+#vmest-intro .vmi-footer-brand .vmi-brand img.vmest-shared-logo {
+  width: var(--vmest-logo-intro-footer-size);
+  height: var(--vmest-logo-intro-footer-size);
+}
+#vmest-intro .vmi-brand b { color: var(--vmest-brand-contrast-on-navy); }
+#vmest-intro .vmi-brand small { color: #C5D2E6; }
+@media (max-width: 640px) {
+  #vmest-intro .vmi-brand img.vmest-shared-logo {
+    width: var(--vmest-logo-intro-footer-size);
+    height: var(--vmest-logo-intro-footer-size);
+  }
+}
