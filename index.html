@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/vmest-intro.css?v=20261130-3">
   <script src="./assets/vmest-theme.js?v=20261130-1"></script>
-  <link rel="stylesheet" href="./assets/vmest-ui-system.css?v=20261130-5">
+  <link rel="stylesheet" href="./assets/vmest-ui-system.css?v=20261130-6">
   <link rel="stylesheet" href="./assets/vmest-brand.css?v=20261130-1">
 </head>
 <body class="vmi-page">
@@ -82,13 +82,13 @@
 
     <div id="vmi-main" class="vmi-container vmi-body">
       <section class="vmi-stats" aria-label="Quy mô dữ liệu và mô hình">
-        <article class="vmi-stat vmi-reveal"><span class="vmi-stat-icon" aria-hidden="true">↗</span><div><b data-vmi-count="41" aria-label="41 năm">41</b><strong>năm dữ liệu GDP thực</strong><small>1985–2025 · 41 quan sát năm</small></div></article>
-        <article class="vmi-stat vmi-reveal"><span class="vmi-stat-icon" aria-hidden="true">⌖</span><div><b data-vmi-count="63" aria-label="63 tỉnh thành theo dữ liệu lịch sử">63</b><strong>đơn vị địa phương</strong><small>GRDP · cấu trúc dữ liệu lịch sử</small></div></article>
-        <article class="vmi-stat vmi-reveal"><span class="vmi-stat-icon" aria-hidden="true">▥</span><div><b data-vmi-count="5" aria-label="5 mô hình dự báo GDP năm">5</b><strong>mô hình dự báo GDP năm</strong><small>Naive, Drift, xu hướng log, GRU, LSTM</small></div></article>
-        <article class="vmi-stat vmi-reveal"><span class="vmi-stat-icon" aria-hidden="true">⟳</span><div><b data-vmi-count="21" aria-label="21 origin kiểm định ở chân trời một năm">21</b><strong>origin kiểm định</strong><small>Backtest năm · chân trời 1 năm</small></div></article>
+        <article class="vmi-stat vmi-reveal" data-category="analysis"><span class="vmi-stat-icon" aria-hidden="true">↗</span><div><b data-vmi-count="41" aria-label="41 năm">41</b><strong>năm dữ liệu GDP thực</strong><small>1985–2025 · 41 quan sát năm</small></div></article>
+        <article class="vmi-stat vmi-reveal" data-category="data"><span class="vmi-stat-icon" aria-hidden="true">⌖</span><div><b data-vmi-count="63" aria-label="63 tỉnh thành theo dữ liệu lịch sử">63</b><strong>đơn vị địa phương</strong><small>GRDP · cấu trúc dữ liệu lịch sử</small></div></article>
+        <article class="vmi-stat vmi-reveal" data-category="model"><span class="vmi-stat-icon" aria-hidden="true">▥</span><div><b data-vmi-count="5" aria-label="5 mô hình dự báo GDP năm">5</b><strong>mô hình dự báo GDP năm</strong><small>Naive, Drift, xu hướng log, GRU, LSTM</small></div></article>
+        <article class="vmi-stat vmi-reveal" data-category="model"><span class="vmi-stat-icon" aria-hidden="true">⟳</span><div><b data-vmi-count="21" aria-label="21 origin kiểm định ở chân trời một năm">21</b><strong>origin kiểm định</strong><small>Backtest năm · chân trời 1 năm</small></div></article>
       </section>
 
-      <section class="vmi-source-band" aria-labelledby="vmi-source-title">
+      <section class="vmi-source-band" data-category="data" aria-labelledby="vmi-source-title">
         <div class="vmi-source-heading"><span id="vmi-source-title">Nguồn dữ liệu sử dụng</span><span>Dữ liệu được lưu kèm thông tin nguồn và thời điểm cập nhật</span><button class="vmi-source-pause" type="button" aria-pressed="false" aria-label="Tạm dừng chuyển động nguồn dữ liệu">Ⅱ <span>Tạm dừng</span></button></div>
         <div class="vmi-marquee" aria-hidden="true"><div class="vmi-marquee-track"><span>World Bank</span><i>✦</i><span>Cục Thống kê (NSO/GSO)</span><i>✦</i><span>IMF</span><i>✦</i><span>NSDP</span><i>✦</i><span>World Bank</span><i>✦</i><span>Cục Thống kê (NSO/GSO)</span><i>✦</i><span>IMF</span><i>✦</i><span>NSDP</span><i>✦</i></div></div>
         <ul class="vmi-sr-only"><li>World Bank</li><li>Cục Thống kê Việt Nam</li><li>IMF</li><li>NSDP</li></ul>
@@ -98,38 +98,38 @@
         <div class="vmi-section-heading vmi-reveal"><div><p class="vmi-kicker">QUY TRÌNH ĐẦU CUỐI</p><h2 id="vmi-process-title">Từ dữ liệu đến góc nhìn kinh tế</h2></div><p>Quy trình tích hợp từ thu thập, chuẩn hóa dữ liệu đến phân tích, kiểm định và dự báo, hỗ trợ khám phá toàn diện nền kinh tế Việt Nam.</p></div>
         <div class="vmi-process-card vmi-reveal">
           <div class="vmi-process-line" aria-hidden="true"><span></span></div>
-          <article class="vmi-step"><span class="vmi-step-no">01</span><div class="vmi-step-icon" aria-hidden="true">▤</div><h3>Dữ liệu có nguồn</h3><p>GDP, CPI, tỷ giá, thương mại, IIP, FDI và GRDP từ các bộ dữ liệu đã tích hợp.</p></article>
-          <article class="vmi-step"><span class="vmi-step-no">02</span><div class="vmi-step-icon" aria-hidden="true">⌕</div><h3>Chuẩn hóa & kiểm tra</h3><p>Phân loại theo nguồn, tần suất, đơn vị và trạng thái; theo dõi danh mục và phiên bản.</p></article>
-          <article class="vmi-step"><span class="vmi-step-no">03</span><div class="vmi-step-icon" aria-hidden="true">⟳</div><h3>Phân tích & backtest</h3><p>Trình bày xu hướng, cơ cấu và kiểm định dự báo cuốn chiếu trên dữ liệu lịch sử.</p></article>
-          <article class="vmi-step"><span class="vmi-step-no">04</span><div class="vmi-step-icon" aria-hidden="true">⌁</div><h3>Trực quan & dự báo</h3><p>Tra cứu bằng biểu đồ, bộ lọc, bảng dữ liệu và tải kết quả từ giao diện web.</p></article>
+          <article class="vmi-step" data-category="data"><span class="vmi-step-no">01</span><div class="vmi-step-icon" aria-hidden="true">▤</div><h3>Dữ liệu có nguồn</h3><p>GDP, CPI, tỷ giá, thương mại, IIP, FDI và GRDP từ các bộ dữ liệu đã tích hợp.</p></article>
+          <article class="vmi-step" data-category="data"><span class="vmi-step-no">02</span><div class="vmi-step-icon" aria-hidden="true">⌕</div><h3>Chuẩn hóa & kiểm tra</h3><p>Phân loại theo nguồn, tần suất, đơn vị và trạng thái; theo dõi danh mục và phiên bản.</p></article>
+          <article class="vmi-step" data-category="model"><span class="vmi-step-no">03</span><div class="vmi-step-icon" aria-hidden="true">⟳</div><h3>Phân tích & backtest</h3><p>Trình bày xu hướng, cơ cấu và kiểm định dự báo cuốn chiếu trên dữ liệu lịch sử.</p></article>
+          <article class="vmi-step" data-category="forecast"><span class="vmi-step-no">04</span><div class="vmi-step-icon" aria-hidden="true">⌁</div><h3>Trực quan & dự báo</h3><p>Tra cứu bằng biểu đồ, bộ lọc, bảng dữ liệu và tải kết quả từ giao diện web.</p></article>
         </div>
       </section>
 
       <section id="vmi-explore" class="vmi-section" aria-labelledby="vmi-explore-title">
         <div class="vmi-section-heading vmi-reveal"><div><p class="vmi-kicker">KHÁM PHÁ V-MEST</p><h2 id="vmi-explore-title">Các phân hệ trong hệ thống</h2></div><p>Chọn một thẻ để mở đúng mục trong Dashboard. Các trang nội bộ có thể chia sẻ đường dẫn và dùng Back/Forward.</p></div>
         <div class="vmi-modules">
-          <a class="vmi-module vmi-reveal" href="./dashboard.html#macro"><span class="vmi-module-icon vmi-blue">◷</span><span><b>EDA & Phân tích</b><small>GDP thực, tăng trưởng và cơ cấu ngành</small></span><i aria-hidden="true">↗</i></a>
-          <a class="vmi-module vmi-reveal" href="./dashboard.html#macro-compare"><span class="vmi-module-icon vmi-teal">⌁</span><span><b>Vĩ mô & tương quan</b><small>CPI, tỷ giá và các chỉ báo liên quan</small></span><i aria-hidden="true">↗</i></a>
-          <a class="vmi-module vmi-reveal" href="./dashboard.html#growth-drivers"><span class="vmi-module-icon vmi-gold">↗</span><span><b>Động lực GDP</b><small>Các thành phần và đóng góp tăng trưởng</small></span><i aria-hidden="true">↗</i></a>
-          <a class="vmi-module vmi-reveal" href="./dashboard.html#trade"><span class="vmi-module-icon vmi-red">⇄</span><span><b>Thương mại & IIP</b><small>Ngoại thương và sản xuất công nghiệp</small></span><i aria-hidden="true">↗</i></a>
-          <a class="vmi-module vmi-reveal" href="./dashboard.html#retail-fdi"><span class="vmi-module-icon vmi-teal">▤</span><span><b>Bán lẻ & FDI</b><small>Tiêu dùng và vốn đầu tư trực tiếp nước ngoài</small></span><i aria-hidden="true">↗</i></a>
-          <a class="vmi-module vmi-reveal" href="./dashboard.html#regional"><span class="vmi-module-icon vmi-blue">⌖</span><span><b>GRDP địa phương</b><small>So sánh quy mô và chỉ tiêu địa phương</small></span><i aria-hidden="true">↗</i></a>
-          <a class="vmi-module vmi-reveal" href="./dashboard.html#sector-agriculture"><span class="vmi-module-icon vmi-green">♧</span><span><b>Nông, lâm, thủy sản</b><small>Phân tích khu vực kinh tế thứ nhất</small></span><i aria-hidden="true">↗</i></a>
-          <a class="vmi-module vmi-reveal" href="./dashboard.html#sector-industry"><span class="vmi-module-icon vmi-gold">▦</span><span><b>Công nghiệp, xây dựng</b><small>Các hoạt động và tăng trưởng thực</small></span><i aria-hidden="true">↗</i></a>
-          <a class="vmi-module vmi-reveal" href="./dashboard.html#sector-services"><span class="vmi-module-icon vmi-red">▧</span><span><b>Dịch vụ</b><small>So sánh các hoạt động dịch vụ</small></span><i aria-hidden="true">↗</i></a>
-          <a class="vmi-module vmi-reveal" href="./dashboard.html#models"><span class="vmi-module-icon vmi-blue">▥</span><span><b>Training Lab</b><small>Backtest và so sánh mô hình theo chân trời</small></span><i aria-hidden="true">↗</i></a>
-          <a class="vmi-module vmi-reveal" href="./dashboard.html#models"><span class="vmi-module-icon vmi-purple">⌁</span><span><b>Dự báo GDP</b><small>Kết quả mô hình đến 2030 và dải P80</small></span><i aria-hidden="true">↗</i></a>
-          <a class="vmi-module vmi-reveal" href="./dashboard.html#data-status"><span class="vmi-module-icon vmi-teal">▣</span><span><b>Quản lý dữ liệu</b><small>Danh mục, phiên bản và kiểm tra chất lượng</small></span><i aria-hidden="true">↗</i></a>
+          <a class="vmi-module vmi-reveal" data-category="analysis" href="./dashboard.html#macro"><span class="vmi-module-icon">◷</span><span><b>EDA & Phân tích</b><small>GDP thực, tăng trưởng và cơ cấu ngành</small></span><i aria-hidden="true">↗</i></a>
+          <a class="vmi-module vmi-reveal" data-category="analysis" href="./dashboard.html#macro-compare"><span class="vmi-module-icon">⌁</span><span><b>Vĩ mô & tương quan</b><small>CPI, tỷ giá và các chỉ báo liên quan</small></span><i aria-hidden="true">↗</i></a>
+          <a class="vmi-module vmi-reveal" data-category="analysis" href="./dashboard.html#growth-drivers"><span class="vmi-module-icon">↗</span><span><b>Động lực GDP</b><small>Các thành phần và đóng góp tăng trưởng</small></span><i aria-hidden="true">↗</i></a>
+          <a class="vmi-module vmi-reveal" data-category="analysis" href="./dashboard.html#trade"><span class="vmi-module-icon">⇄</span><span><b>Thương mại & IIP</b><small>Ngoại thương và sản xuất công nghiệp</small></span><i aria-hidden="true">↗</i></a>
+          <a class="vmi-module vmi-reveal" data-category="analysis" href="./dashboard.html#retail-fdi"><span class="vmi-module-icon">▤</span><span><b>Bán lẻ & FDI</b><small>Tiêu dùng và vốn đầu tư trực tiếp nước ngoài</small></span><i aria-hidden="true">↗</i></a>
+          <a class="vmi-module vmi-reveal" data-category="data" href="./dashboard.html#regional"><span class="vmi-module-icon">⌖</span><span><b>GRDP địa phương</b><small>So sánh quy mô và chỉ tiêu địa phương</small></span><i aria-hidden="true">↗</i></a>
+          <a class="vmi-module vmi-reveal" data-category="data" href="./dashboard.html#sector-agriculture"><span class="vmi-module-icon">♧</span><span><b>Nông, lâm, thủy sản</b><small>Phân tích khu vực kinh tế thứ nhất</small></span><i aria-hidden="true">↗</i></a>
+          <a class="vmi-module vmi-reveal" data-category="data" href="./dashboard.html#sector-industry"><span class="vmi-module-icon">▦</span><span><b>Công nghiệp, xây dựng</b><small>Các hoạt động và tăng trưởng thực</small></span><i aria-hidden="true">↗</i></a>
+          <a class="vmi-module vmi-reveal" data-category="data" href="./dashboard.html#sector-services"><span class="vmi-module-icon">▧</span><span><b>Dịch vụ</b><small>So sánh các hoạt động dịch vụ</small></span><i aria-hidden="true">↗</i></a>
+          <a class="vmi-module vmi-reveal" data-category="model" href="./dashboard.html#models"><span class="vmi-module-icon">▥</span><span><b>Training Lab</b><small>Backtest và so sánh mô hình theo chân trời</small></span><i aria-hidden="true">↗</i></a>
+          <a class="vmi-module vmi-reveal" data-category="forecast" href="./dashboard.html#models"><span class="vmi-module-icon">⌁</span><span><b>Dự báo GDP</b><small>Kết quả mô hình đến 2030 và dải P80</small></span><i aria-hidden="true">↗</i></a>
+          <a class="vmi-module vmi-reveal" data-category="data" href="./dashboard.html#data-status"><span class="vmi-module-icon">▣</span><span><b>Quản lý dữ liệu</b><small>Danh mục, phiên bản và kiểm tra chất lượng</small></span><i aria-hidden="true">↗</i></a>
         </div>
       </section>
 
-      <section class="vmi-lab vmi-reveal" aria-labelledby="vmi-lab-title">
+      <section class="vmi-lab vmi-reveal" data-category="model" aria-labelledby="vmi-lab-title">
         <div class="vmi-lab-mark" aria-hidden="true">V</div>
         <div class="vmi-lab-copy"><p class="vmi-kicker">MÔ HÌNH & ĐÁNH GIÁ</p><h2 id="vmi-lab-title">Training Lab đặt kết quả vào bối cảnh kiểm định</h2><p>So sánh các phương pháp dự báo GDP năm và GDP quý bằng quy trình kiểm định phù hợp với chuỗi thời gian. Mạng GRU/LSTM được giữ đúng vai trò thử nghiệm trên chuỗi năm ngắn.</p></div>
         <div class="vmi-lab-notes"><p><span>✓</span> Backtest rolling-origin và các mốc lịch sử đã tích hợp.</p><p><span>✓</span> Xem sai số theo chân trời dự báo.</p><p><span>!</span> Kết quả dự báo là kịch bản mô hình, không phải số liệu chính thức.</p><a class="vmi-button vmi-button--light" href="./dashboard.html#models">Khám phá Training Lab <span aria-hidden="true">→</span></a></div>
       </section>
 
-      <section class="vmi-final-cta vmi-reveal" aria-label="Mở hệ thống">
+      <section class="vmi-final-cta vmi-reveal" data-category="forecast" aria-label="Mở hệ thống">
         <div><p class="vmi-kicker">BẮT ĐẦU KHÁM PHÁ</p><h2>Dữ liệu rõ nguồn. Phân tích có ngữ cảnh.</h2><p>Mở Dashboard để xem các chỉ tiêu, bộ lọc, biểu đồ và kết quả đã được tích hợp.</p></div>
         <a class="vmi-button" data-vmi-enter href="./dashboard.html#overview">Vào hệ thống <span aria-hidden="true">→</span></a>
       </section>
