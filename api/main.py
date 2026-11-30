@@ -591,14 +591,14 @@ def dashboard() -> Response:
         "20261130-8",
     ):
         html = html.replace(f"vmest-motion.css?v={old_version}", "vmest-motion.css?v=20261130-9")
-    html = html.replace('href="assets/vmest-motion.css?v=20261130-9"', 'href="assets/vmest-motion.css?v=20261130-9"')
-    html = html.replace('href="/assets/vmest-motion.css?v=20261130-9"', 'href="/assets/vmest-motion.css?v=20261130-9"')
+    html = html.replace('href="assets/vmest-motion.css"', 'href="assets/vmest-motion.css?v=20261130-9"')
+    html = html.replace('href="/assets/vmest-motion.css"', 'href="/assets/vmest-motion.css?v=20261130-9"')
     if "assets/vmest-motion.css" not in html:
         html = html.replace("</head>", '<link rel="stylesheet" href="/assets/vmest-motion.css?v=20261130-9">\n</head>', 1)
     for old_version in ("20261126-2", "20261126-3", "20261126-4", "20261126-5", "20261126-6", "20261127-1", "20261127-2", "20261127-3", "20261127-4", "20261130-4", "20261130-5", "20261130-6", "20261130-7", "20261130-8"):
         html = html.replace(f"vmest-motion.js?v={old_version}", "vmest-motion.js?v=20261130-9")
-    html = html.replace('src="assets/vmest-motion.js?v=20261130-9"', 'src="assets/vmest-motion.js?v=20261130-9"')
-    html = html.replace('src="/assets/vmest-motion.js?v=20261130-9"', 'src="/assets/vmest-motion.js?v=20261130-9"')
+    html = html.replace('src="assets/vmest-motion.js"', 'src="assets/vmest-motion.js?v=20261130-9"')
+    html = html.replace('src="/assets/vmest-motion.js"', 'src="/assets/vmest-motion.js?v=20261130-9"')
     if "assets/vmest-motion.js" not in html:
         html = html.replace("</body>", '<script src="/assets/vmest-motion.js?v=20261130-9" defer></script>\n</body>', 1)
     html = html.replace('src="assets/chart-depth.js"', 'src="assets/chart-depth.js?v=20261130-9"')

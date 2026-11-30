@@ -154,6 +154,12 @@ Pipeline `refresh_system.ps1` nay tải thêm PXWeb và World Bank Pink Sheet b�
 - **Giới hạn độ sâu của nguồn:** Bảng GDP năm chỉ công bố nông-lâm-thủy sản như một nhóm gộp; không có giá trị GDP năm riêng cho trồng trọt, chăn nuôi, lâm nghiệp và thủy sản. Bảng cũng không tách GDP chế biến chế tạo thành các ngành nhỏ hơn. Dashboard chỉ hiển thị mức chi tiết NSO thực sự công bố; các bảng IIP hoặc sản lượng vật chất có thể mở rộng phân tích ngành con nhưng là chỉ số sản lượng, không thay cho GDP/giá trị tăng thêm.
 - Báo cáo phân tích mới: `docs/analysis/phan_tich_gdp_chi_tiet_hoat_dong.md`. Hai CSV GDP chi tiết được thêm vào `scripts/snapshot_data.py` và phiên bản ZIP.
 
+## Tương tác biểu đồ và cập nhật dữ liệu
+
+- Dùng **+ / −** để phóng to hoặc thu nhỏ biểu đồ; **↺** đưa biểu đồ về mức ban đầu. Khi đã phóng, kéo biểu đồ để xem vùng khác; trên điện thoại có thể chụm hai ngón tay. Di chuột hoặc chạm vào điểm dữ liệu để xem giá trị; khi biểu đồ được chọn bằng bàn phím, dùng phím mũi tên trái/phải để đọc lần lượt các điểm.
+- Dashboard kiểm tra phiên bản dữ liệu trên API Render mỗi 5 phút khi trang đang mở. Khi API công bố phiên bản mới, trang tải snapshot và vẽ lại phần đang xem mà không tải lại toàn bộ trang. Việc này phản ánh dữ liệu sau khi quy trình cập nhật nguồn hoàn tất và phát hành snapshot; không có nghĩa nguồn bên ngoài được đồng bộ tức thời ngay khi vừa thay đổi.
+- Nếu API đang khởi động hoặc mất kết nối, trạng thái sẽ hiện trên thanh đầu trang và có nút **Thử lại**; dữ liệu đang xem vẫn được giữ cho đến khi snapshot mới tải thành công.
+
 ## API FastAPI
 
 - `api/main.py` phục vụ toàn bộ dashboard tại một địa chỉ gốc `/`; các mục Tổng quan, EDA, ba khu vực, dữ liệu và dự báo là điều hướng bên trong cùng dashboard. REST API dùng `/api/v1/...`; Swagger UI dùng `/docs`.
