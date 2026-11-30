@@ -457,13 +457,22 @@ def _project_info_markup() -> tuple[str, str]:
 
 
 @app.get("/", include_in_schema=False)
+@app.get("/index.html", include_in_schema=False)
+def introduction() -> FileResponse:
+    """Serve the standalone V-MEST introduction page."""
+    page = ROOT / "index.html"
+    if not page.is_file():
+        raise HTTPException(status_code=404, detail="Chưa có trang giới thiệu V-MEST.")
+    return FileResponse(page, media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/dashboard", include_in_schema=False)
+@app.get("/dashboard.html", include_in_schema=False)
 def dashboard() -> Response:
-    """Serve the refreshed dashboard, falling back to a legacy index file."""
+    """Serve the dashboard while retaining direct file and route access."""
     page = ROOT / "dashboard.html"
     if not page.is_file():
-        page = ROOT / "index.html"
-    if not page.is_file():
-        raise HTTPException(status_code=404, detail="Chưa có tệp dashboard.html hoặc index.html.")
+        raise HTTPException(status_code=404, detail="Chưa có tệp dashboard.html.")
 
     html = page.read_text(encoding="utf-8")
     html = re.sub(r'<span id="version-pill" class="pill">.*?</span>', "", html, count=1)
@@ -1532,4 +1541,5 @@ def sector_detail(
         "note": "Không cộng hoạt động cấp cha với hoạt động cấp con. Bản ghi 2026 là tăng trưởng/cơ cấu theo quý hoặc 9 tháng, không phải mức GDP năm.",
         "data_cutoff": data_cutoff(),
     }
+
 

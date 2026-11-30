@@ -1,0 +1,26 @@
+/* Shared transition is limited to supported same-origin navigation. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) {
+  animation: vmi-document-out 220ms ease both;
+}
+::view-transition-new(root) {
+  animation: vmi-document-in 400ms cubic-bezier(.22, 1, .36, 1) both;
+}
+::view-transition-group(vmest-brandmark) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes vmi-document-out {
+  to { opacity: 0; filter: blur(5px); transform: scale(.99); }
+}
+@keyframes vmi-document-in {
+  from { opacity: 0; filter: blur(5px); transform: scale(.99); }
+  to { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+.sidebar .brand img.vmest-shared-logo { view-transition-name: vmest-brandmark; }
+.nav .nav-link.nav-intro-link { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
+}
+

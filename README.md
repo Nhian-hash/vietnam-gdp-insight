@@ -13,6 +13,15 @@ Gói này chuẩn bị các tệp thay thế cho dữ liệu mà notebook hiện
 - `notebooks/` — notebook làm việc cục bộ; nội dung cá nhân không được đưa lên GitHub.
 - `outputs/design_previews/` — ảnh xem trước thiết kế cục bộ, không dùng khi chạy ứng dụng.
 
+
+## Trang giới thiệu và truy cập dashboard
+
+- `index.html` là trang giới thiệu độc lập, dùng logo V-MEST hiện có và các số liệu phạm vi đã xác nhận trong manifest.
+- `dashboard.html` giữ nguyên các phân hệ hiện có; trên Render có thể mở bằng `/dashboard` hoặc `/dashboard.html`.
+- Các liên kết chức năng dùng fragment như `dashboard.html#macro`; Dashboard đọc fragment khi mở, làm mới và khi dùng Back/Forward.
+- Trang giới thiệu dùng `assets/vmest-intro.css` và `assets/vmest-intro.js`; hiệu ứng chuyển tài liệu dùng được ở trình duyệt hỗ trợ View Transition API, còn lại điều hướng liên kết thông thường vẫn hoạt động.
+- `Intro.dc.html` từ thư mục tham khảo là mẫu thiết kế. Runtime export (`support.js`, `vendor/react*.js`, `x-dc`, `DCLogic`) không được đưa vào ứng dụng.
+
 ## Đã cập nhật
 
 - GDP danh nghĩa Việt Nam theo USD hiện hành đến **2025** từ World Bank. Giá trị 2025 mới nhất trong API là khoảng **514,70 tỷ USD**; 2024 là **476,32 tỷ USD**.
@@ -179,4 +188,5 @@ python scripts/build_dashboard.py
 ```
 
 Artifact `data/derived/forecast/backtest_arena.json` được FastAPI phục vụ qua `GET /api/v1/backtest-arena?cutoff_year=2019&horizon=3`. Script dùng GDP thực World Bank WDI (`NY.GDP.MKTP.KD`, USD cố định 2015, năm 1985–2025), kiểm định tại cutoff 2008/2019/2021 và dự báo tương lai tại `LATEST`. Xem `docs/guides/DOU_TRUONG_KIEM_DINH.md` để biết chi tiết phương pháp và giới hạn.
+
 
