@@ -1413,3 +1413,17 @@ small { font-size: 12px; }
 }
 
 .chart-wrap,.arena-chart-wrap,.sector-pie-visual{touch-action:pan-y}
+.chart-wrap.vmest-chart-zoomed canvas,
+.arena-chart-wrap.vmest-chart-zoomed canvas,
+.sector-pie-visual.vmest-chart-zoomed .sector-pie-chart{touch-action:none;cursor:grab}
+.chart-wrap.vmest-chart-panning canvas,
+.arena-chart-wrap.vmest-chart-panning canvas,
+.sector-pie-visual.vmest-chart-panning .sector-pie-chart{cursor:grabbing}
+
+/* Strengthen small-label contrast while preserving the existing color system. */
+:root{--muted:#566579}
+.topbar .top-sub,.panel .panel-sub,.content .kpi-foot,
+.content .footnote,.data-footer .data-box span,.legend{color:#5b6b80}
+.dark .topbar .top-sub,.dark .panel .panel-sub,.dark .content .kpi-foot,
+.dark .content .footnote,.dark .data-footer .data-box span,.dark .legend{color:#bdcbdc}
+

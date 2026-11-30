@@ -131,13 +131,16 @@
       });
     }
     target.addEventListener("pointerdown", event => {
-      if (event.pointerType !== "mouse" || event.button !== 0 || state.scale <= 1.001) return;
+      if (state.scale <= 1.001 || state.pinch) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (event.pointerType === "touch" && !event.isPrimary) return;
+      if (event.pointerType !== "mouse" && event.pointerType !== "touch") return;
       state.pointer = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: state.x, y: state.y };
       try { target.setPointerCapture(event.pointerId); } catch {}
       container.classList.add("vmest-chart-panning");
     });
     target.addEventListener("pointermove", event => {
-      if (!state.pointer || state.pointer.id !== event.pointerId) return;
+      if (!state.pointer || state.pinch || state.pointer.id !== event.pointerId) return;
       state.x = state.pointer.x + event.clientX - state.pointer.startX;
       state.y = state.pointer.y + event.clientY - state.pointer.startY;
       clamp(state, target);
@@ -161,6 +164,8 @@
     }, { passive: false });
     container.addEventListener("touchstart", event => {
       if (event.touches.length !== 2) return;
+      state.pointer = null;
+      container.classList.remove("vmest-chart-panning");
       state.pinch = { distance: distance(event.touches), scale: state.scale, x: state.x, y: state.y,
         center: midpoint(event.touches, container.getBoundingClientRect()) };
     }, { passive: true });
@@ -202,6 +207,7 @@
     target.style.transform = `translate3d(${state.x}px,${state.y}px,0) scale(${state.scale})`;
     target.dataset.vmestScale = String(state.scale);
     target.style.willChange = state.scale > 1.001 ? "transform" : "";
+    state.container.classList.toggle("vmest-chart-zoomed", state.scale > 1.001);
     const percent = state.container.querySelector(".vmest-chart-zoom");
     if (percent) percent.textContent = `${Math.round(state.scale * 100)}%`;
   }
@@ -260,3 +266,4 @@
   // Dashboard sections are rendered on demand; wrap chart creators so later pages get controls.
   if (!reducedMotion) document.documentElement.classList.add("vmest-interactions-ready");
 })();
+
