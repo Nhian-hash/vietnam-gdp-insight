@@ -1212,3 +1212,31 @@ small { font-size: 12px; }
   .chart-wrap.depth-scatter-ready canvas { animation: none !important; transition: none !important; }
 }
 
+/* GDP structure pie chart: data-driven slices with a compact, readable legend. */
+.sector-pie-layout { display:grid; grid-template-columns:minmax(150px,190px) minmax(0,1fr); gap:22px; align-items:center; min-height:205px; }
+.sector-pie-visual { width:100%; max-width:190px; margin:auto; aspect-ratio:1; }
+.sector-pie-chart { display:block; width:100%; height:auto; overflow:visible; }
+.sector-pie-slice { stroke:#fff; stroke-width:2.5; stroke-linejoin:round; transition:filter .18s ease, opacity .18s ease; }
+.sector-pie-slice:hover { filter:brightness(1.08) drop-shadow(0 2px 3px rgba(24,45,68,.2)); opacity:.96; }
+.sector-pie-legend { display:grid; gap:7px; min-width:0; }
+.sector-pie-item { display:grid; grid-template-columns:11px minmax(0,1fr) auto; gap:9px; align-items:center; padding:7px 9px; border-radius:8px; background:#f4f7f9; }
+.sector-pie-key { width:10px; height:10px; border-radius:50%; background:var(--sector-color); }
+.sector-pie-label { min-width:0; color:#43586d; font-size:13px; line-height:1.35; }
+.sector-pie-value { color:#167847; font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sector-pie-total { display:flex; justify-content:space-between; gap:12px; margin-top:3px; padding:9px 9px 0; border-top:1px solid #dfe6ed; color:#53677b; font-size:12px; }
+.sector-pie-total strong { color:#213246; font-size:13px; font-variant-numeric:tabular-nums; }
+.sector-pie-empty { padding:18px; border-radius:9px; background:#f4f7f9; color:#53677b; font-size:13px; }
+.dark .sector-pie-slice { stroke:#172638; }
+.dark .sector-pie-item, .dark .sector-pie-empty { background:#1c3045; }
+.dark .sector-pie-label, .dark .sector-pie-total { color:#bac7d5; }
+.dark .sector-pie-value { color:#78d99f; }
+.dark .sector-pie-total { border-top-color:#394d62; }
+.dark .sector-pie-total strong { color:#edf2f7; }
+@media (max-width:520px) {
+  .sector-pie-layout { grid-template-columns:1fr; gap:12px; }
+  .sector-pie-visual { max-width:175px; }
+  .sector-pie-legend { grid-template-columns:1fr 1fr; gap:6px; }
+  .sector-pie-item { grid-template-columns:9px minmax(0,1fr); gap:6px; padding:7px; }
+  .sector-pie-value { grid-column:2; }
+  .sector-pie-total { grid-column:1/-1; }
+}
