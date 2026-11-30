@@ -845,6 +845,12 @@ def dashboard() -> Response:
 @keyframes vmest-insight-enter{from{opacity:0;transform:translateY(7px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.vmest-insight-heading,.vmest-insight-content li{animation:none!important;filter:none!important;transform:none!important}}
 @media(max-width:740px){.vmest-insight-card{margin:10px 0 15px;padding:12px 13px}.vmest-insight-content{line-height:1.62}}
+.vmest-chart-insight-card{margin:9px 0 15px;padding:12px 14px;border-left-width:3px}
+.vmest-chart-insight-card .vmest-insight-heading{margin-bottom:7px}
+.vmest-chart-insight-card .vmest-insight-title{font-size:14px}
+.vmest-chart-insight-card .vmest-insight-source{margin-top:8px;padding-top:7px}
+.dark .vmest-chart-insight-card{background:linear-gradient(120deg,#182b40 0%,#20364c 100%);box-shadow:0 7px 20px rgba(0,0,0,.18)}
+@media(max-width:740px){.vmest-chart-insight-card{margin:8px 0 12px;padding:11px 12px}}
 </style>
 <script id="vmest-automated-insights">
 (() => {
@@ -1005,7 +1011,7 @@ def dashboard() -> Response:
   }
 })();
 </script>"""
-    all_scripts = export_script + operations_script + insight_ui_script + chart_motion_script
+    all_scripts = export_script + operations_script + insight_ui_script + chart_motion_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-1"></script>'
     html, inserted = re.subn(r"</body\s*>", lambda match: all_scripts + match.group(0), html, count=1, flags=re.IGNORECASE)
     if not inserted:
         html += export_script
