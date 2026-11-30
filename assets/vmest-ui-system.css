@@ -398,6 +398,7 @@ body:not(.vmi-page) .page.active > .section-head h2::before {
   animation:vmest-icon-arrive .32s var(--vmest-heading-ease) backwards;
 }
 body:not(.vmi-page) .page.active > .section-head h2::after {
+  display:block;
   width:68px;
   height:3px;
   margin-top:8px;
@@ -459,6 +460,8 @@ body:not(.vmi-page) .welcome h1::after {
 
 /* Group Header: panel subgroups use a restrained vertical accent and tinted band. */
 body:not(.vmi-page) .page.active .panel > .section-head:first-child {
+  border-left:3px solid var(--page-accent,#2563eb);
+  padding-left:12px;
   border-bottom-color:color-mix(in srgb,var(--page-accent,#2563eb) 22%,#dfe7ee);
   background:linear-gradient(105deg,color-mix(in srgb,var(--page-accent,#2563eb) 9%,white),#f8fafc 74%);
 }
@@ -469,6 +472,7 @@ body:not(.vmi-page) .page.active .panel > .panel-title:first-child::before {
 }
 body:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title,
 body:not(.vmi-page) .page.active .panel > .panel-title:first-child { color:var(--page-deep,var(--vmest-heading-ink)); }
+body:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title::after { display:block; }
 
 /* Card Header: concise title, aligned controls, and a short accent rule. */
 body:not(.vmi-page) .page.active .panel-title {
@@ -485,8 +489,15 @@ body:not(.vmi-page) .page.active .panel-title:not(:first-child)::after {
   border-radius:99px;
   background:linear-gradient(90deg,var(--page-accent,#2563eb),color-mix(in srgb,var(--page-accent,#2563eb) 14%,white));
 }
-body:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title::after,
-body:not(.vmi-page) .page.active .panel > .panel-title:first-child::after { display:none; }
+body:not(.vmi-page) .page.active .panel > .panel-title:first-child::after {
+  content:"";
+  display:block;
+  width:30px;
+  height:2px;
+  margin-top:5px;
+  border-radius:99px;
+  background:linear-gradient(90deg,var(--page-accent,#2563eb),color-mix(in srgb,var(--page-accent,#2563eb) 14%,white));
+}
 body:not(.vmi-page) .page.active .panel-sub { color:#5f7287; line-height:1.55; }
 
 /* KPI Header: name, value and source/time stay visually distinct and aligned. */
@@ -498,7 +509,11 @@ body:not(.vmi-page) .page.active .kpi-head {
   font-weight:700;
   line-height:1.4;
 }
-body:not(.vmi-page) .page.active .kpi-head > span:first-child { text-wrap:balance; }
+body:not(.vmi-page) .page.active .kpi-head > span:first-child {
+  padding-left:9px;
+  border-left:2px solid var(--kpi-accent,var(--page-accent,#2563eb));
+  text-wrap:balance;
+}
 body:not(.vmi-page) .page.active .kpi-value { font-variant-numeric:tabular-nums; }
 body:not(.vmi-page) .page.active .kpi-foot { color:#5c7187; font-size:11px; line-height:1.45; }
 
@@ -531,7 +546,10 @@ body.dark:not(.vmi-page) .page.active > .section-head::before { background:linea
 body.dark:not(.vmi-page) .page.active > .section-head h2 { color:#f0f5fb; }
 body.dark:not(.vmi-page) .page.active > .section-head > .sub,
 body.dark:not(.vmi-page) .page.active > .section-head > div:first-child > .sub { color:#bdc9d7; }
-body.dark:not(.vmi-page) .page.active .panel > .section-head:first-child { background:linear-gradient(105deg,color-mix(in srgb,var(--page-accent,#60a5fa) 16%,#1a3043),#1b2a3b 74%); }
+body.dark:not(.vmi-page) .page.active .panel > .section-head:first-child {
+  border-left-color:var(--page-accent,#60a5fa);
+  background:linear-gradient(105deg,color-mix(in srgb,var(--page-accent,#60a5fa) 16%,#1a3043),#1b2a3b 74%);
+}
 body.dark:not(.vmi-page) .page.active .panel-sub { color:#aebfd0; }
 body.dark:not(.vmi-page) .page.active .kpi-head,
 body.dark:not(.vmi-page) .page.active .kpi-foot { color:#b6c5d5; }
