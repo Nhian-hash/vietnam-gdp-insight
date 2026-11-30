@@ -1366,6 +1366,59 @@ small { font-size: 12px; }
   }
 }
 
+/* Keep dashboard page-entry motion centralized in vmest-motion.js. */
+.page.active,
+.page .welcome,
+.page .welcome h1,
+.page .welcome-note,
+.page .section-head,
+.page .section-head h2,
+.page .kpi,
+.page .kpi::after,
+.page .panel,
+.page .panel::before,
+.page .chart-wrap,
+.page .chart-wrap::before,
+.page .chart-wrap::after,
+.page .chart-wrap canvas,
+.page .arena-chart-wrap canvas,
+.page .table-wrap {
+  animation: none !important;
+}
+
+/* Translate the active marker with compositor-friendly transforms. */
+.nav .nav-active-marker {
+  top: 0;
+  height: 3px;
+  transform: translate3d(0, var(--vmest-active-y, 0px), 0)
+    scaleY(var(--vmest-active-scale, 0));
+  transform-origin: top left;
+  transition: transform 200ms cubic-bezier(.22, 1, .36, 1), opacity 140ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page.active,
+  .page .welcome,
+  .page .welcome h1,
+  .page .welcome-note,
+  .page .section-head,
+  .page .section-head h2,
+  .page .kpi,
+  .page .kpi::after,
+  .page .panel,
+  .page .panel::before,
+  .page .chart-wrap,
+  .page .chart-wrap::before,
+  .page .chart-wrap::after,
+  .page .chart-wrap canvas,
+  .page .arena-chart-wrap canvas,
+  .page .table-wrap,
+  .nav .nav-active-marker {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 
 /* Accessible live-data state and compact chart controls. */
 .skip-link{position:fixed;z-index:1000;left:12px;top:-60px;padding:10px 14px;border-radius:9px;background:#112740;color:#fff;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.2);transition:top .18s ease}

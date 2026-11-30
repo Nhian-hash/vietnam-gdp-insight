@@ -8,6 +8,22 @@
 
   const colors = { positive: "#3288e8", negative: "#e45a65" };
 
+  function cancelPendingFrame(canvas) {
+    if (!canvas.__vmestDepthFrame) return;
+    cancelAnimationFrame(canvas.__vmestDepthFrame);
+    canvas.__vmestDepthFrame = 0;
+  }
+
+  function shouldAnimate(canvas) {
+    if (document.hidden || !window.VmestChartMotion?.navigationRender) return false;
+    const page = canvas.closest(".page");
+    if (page && !page.classList.contains("active")) return false;
+    const rect = canvas.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0
+      && rect.bottom > 0 && rect.top < window.innerHeight
+      && rect.right > 0 && rect.left < window.innerWidth;
+  }
+
   function shade(color, amount) {
     const match = /^#([\da-f]{6})$/i.exec(color || "");
     if (!match) return color;
@@ -267,10 +283,10 @@
     if (!canvas || !Array.isArray(values) || values.length === 0) {
       return originalBarChart.call(this, id, labels, values, opts);
     }
-    if (canvas.__vmestDepthFrame) cancelAnimationFrame(canvas.__vmestDepthFrame);
+    cancelPendingFrame(canvas);
 
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const duration = 520;
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const duration = 400;
     const start = performance.now();
 
     const paint = progress => {
@@ -279,13 +295,23 @@
       drawExtrusion(canvas, labels, values, opts, progress);
     };
 
-    if (reducedMotion) {
+    if (reducedMotion || !shouldAnimate(canvas)) {
       paint(1);
       canvas.__vmestDepthFrame = 0;
       return;
     }
 
     const animate = now => {
+      const page = canvas.closest(".page");
+      if (document.hidden) {
+        paint(1);
+        canvas.__vmestDepthFrame = 0;
+        return;
+      }
+      if (page && !page.classList.contains("active")) {
+        canvas.__vmestDepthFrame = 0;
+        return;
+      }
       const elapsed = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - elapsed, 3);
       paint(eased);
@@ -299,20 +325,30 @@
     window.lineChart = function drawDepthLineChart(id, labels, series, opts = {}) {
       const canvas = document.getElementById(id);
       if (!canvas) return originalLineChart.call(this, id, labels, series, opts);
-      if (canvas.__vmestDepthFrame) cancelAnimationFrame(canvas.__vmestDepthFrame);
-      const duration = 680;
+      cancelPendingFrame(canvas);
+      const duration = 430;
       const start = performance.now();
-      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
       const paint = progress => {
         originalLineChart.call(this, id, labels, series, opts);
         drawLineRelief(canvas, labels, series, opts, progress);
       };
-      if (reducedMotion) {
+      if (reducedMotion || !shouldAnimate(canvas)) {
         paint(1);
         canvas.__vmestDepthFrame = 0;
         return;
       }
       const animate = now => {
+        const page = canvas.closest(".page");
+        if (document.hidden) {
+          paint(1);
+          canvas.__vmestDepthFrame = 0;
+          return;
+        }
+        if (page && !page.classList.contains("active")) {
+          canvas.__vmestDepthFrame = 0;
+          return;
+        }
         const progress = Math.min(1, (now - start) / duration);
         paint(1 - Math.pow(1 - progress, 3));
         if (progress < 1) canvas.__vmestDepthFrame = requestAnimationFrame(animate);
@@ -326,20 +362,30 @@
     window.scatterChart = function drawDepthScatterChart(id, pair) {
       const canvas = document.getElementById(id);
       if (!canvas) return originalScatterChart.call(this, id, pair);
-      if (canvas.__vmestDepthFrame) cancelAnimationFrame(canvas.__vmestDepthFrame);
-      const duration = 560;
+      cancelPendingFrame(canvas);
+      const duration = 360;
       const start = performance.now();
-      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
       const paint = progress => {
         originalScatterChart.call(this, id, pair);
         drawScatterRelief(canvas, pair, progress);
       };
-      if (reducedMotion) {
+      if (reducedMotion || !shouldAnimate(canvas)) {
         paint(1);
         canvas.__vmestDepthFrame = 0;
         return;
       }
       const animate = now => {
+        const page = canvas.closest(".page");
+        if (document.hidden) {
+          paint(1);
+          canvas.__vmestDepthFrame = 0;
+          return;
+        }
+        if (page && !page.classList.contains("active")) {
+          canvas.__vmestDepthFrame = 0;
+          return;
+        }
         const progress = Math.min(1, (now - start) / duration);
         paint(1 - Math.pow(1 - progress, 3));
         if (progress < 1) canvas.__vmestDepthFrame = requestAnimationFrame(animate);
@@ -349,10 +395,5 @@
     };
   }
 
-  // Re-render the active screen once the wrapper is ready, so the first chart also gets depth.
-  requestAnimationFrame(() => {
-    if (typeof window.renderCurrentPage === "function") window.renderCurrentPage();
-    else window.dispatchEvent(new Event("resize"));
-  });
 })();
 
