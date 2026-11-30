@@ -35,12 +35,11 @@
     var delta = last.value - first.value;
     var direction = Math.abs(delta) < 1e-10 ? 'không đổi' : delta > 0 ? 'tăng' : 'giảm';
     var amount = number(Math.abs(delta));
-    var unit = isRateSeries(seriesName, title) ? 'điểm phần trăm' : 'đơn vị hiển thị';
-    var fromTo = (first.label ? ' từ kỳ ' + first.label : '') + ' đến ' + (last.label || 'kỳ cuối');
-    if (direction === 'không đổi') {
-      return String(seriesName || 'Chuỗi dữ liệu') + ' ' + direction + fromTo + ' (giá trị ' + number(last.value) + ').';
-    }
-    return String(seriesName || 'Chuỗi dữ liệu') + ' ' + direction + fromTo + ', chênh ' + amount + ' ' + unit + '.';
+    var unit = isRateSeries(seriesName, title) ? 'điểm phần trăm' : 'đơn vị';
+    var range = (first.label ? ' từ ' + first.label : '') + ' đến ' + (last.label || 'kỳ cuối');
+    var name = String(seriesName || 'Chuỗi dữ liệu');
+    if (direction === 'không đổi') return name + ' không đổi' + range + ', ở mức ' + number(last.value) + '.';
+    return name + ' ' + direction + range + ', chênh ' + amount + ' ' + unit + '.';
   }
 
   function quartile(sorted, fraction) {
@@ -109,17 +108,18 @@
     });
     if (points.length < 3) return [];
     var r = finite(snapshot.pearson) ? snapshot.pearson : pearson(points);
-    var lines = [];
-    if (finite(r)) {
-      lines.push('Trong ' + points.length + ' cặp quan sát' + (title ? ' của phép so sánh “' + title + '”' : '') + ', Pearson r = ' + number(r) + ', mức liên hệ tuyến tính mô tả ' + correlationStrength(r) + '.');
-    } else {
-      lines.push('Có ' + points.length + ' cặp quan sát hợp lệ' + (title ? ' cho “' + title + '”' : '') + '; hệ số Pearson không xác định khi một biến không có độ biến thiên.');
-    }
-    if (finite(snapshot.spearman)) lines.push('Spearman ρ = ' + number(snapshot.spearman) + ' trên cùng mẫu; các hệ số chỉ mô tả liên hệ, không kết luận quan hệ nhân quả.');
     var years = points.map(function (p) { return finite(p.year) ? p.year : null; }).filter(finite);
-    if (years.length) lines.push('Khoảng thời gian được thể hiện: ' + Math.min.apply(null, years) + '–' + Math.max.apply(null, years) + '.');
-    else lines.push('Kết quả được tính từ các điểm đang hiển thị; đây là mô tả trong mẫu.');
-    return lines.slice(0, 3);
+    var period = years.length
+      ? ', ' + Math.min.apply(null, years) + '–' + Math.max.apply(null, years)
+      : '';
+    var titleText = title ? String(title) + ': ' : '';
+    if (!finite(r)) {
+      return [titleText + points.length + ' cặp quan sát' + period + '; Pearson không xác định vì một biến không đổi.'];
+    }
+    var result = titleText + points.length + ' cặp quan sát: Pearson r = ' + number(r) + ', liên hệ ' + correlationStrength(r);
+    if (finite(snapshot.spearman)) result += '; Spearman ρ = ' + number(snapshot.spearman);
+    result += period + '.';
+    return [result, 'Tương quan chỉ mô tả liên hệ trong mẫu, không kết luận quan hệ nhân quả.'];
   }
 
   function analyzeBar(snapshot, title) {
@@ -131,29 +131,30 @@
       if (finite(values[i])) rows.push({ label: chartLabel(labels[i]) || 'Mục ' + (i + 1), value: values[i] });
     }
     if (!rows.length) return [];
-    var metricName = String(series.name || title || '');
+    var metricName = String(series.name || title || '').replace(/\s*\(([^)]+)\)/g, ', $1');
     var isErrorMetric = /MAPE|sMAPE|MAE|RMSE|MASE|sai số/i.test(metricName + ' ' + String(title || ''));
     var sorted = rows.slice().sort(function (a, b) { return isErrorMetric ? a.value - b.value : b.value - a.value; });
     var best = sorted[0];
     var tied = sorted.filter(function (row) { return Math.abs(row.value - best.value) < 1e-10; });
-    var result = [];
-    if (isErrorMetric) {
-      result.push('Theo ' + metricName + (title ? ' đang chọn ở “' + title + '”' : '') + ', giá trị thấp nhất là ' + number(best.value) + ' tại ' + tied.map(function (x) { return x.label; }).join(', ') + '.');
-      if (sorted.length > tied.length) {
-        var next = sorted[tied.length];
-        result.push('Mức kế tiếp là ' + number(next.value) + ' tại ' + next.label + '; chênh lệch với mức thấp nhất ' + number(Math.abs(next.value - best.value)) + ' đơn vị chỉ số.');
-      }
-    } else {
-      var maxValue = Math.max.apply(null, rows.map(function (row) { return row.value; }));
+    var prefix = isErrorMetric ? metricName + ' thấp nhất' : 'Cao nhất';
+    var result = [prefix + ': ' + number(best.value) + ' tại ' + tied.map(function (row) {
+      return row.label;
+    }).join(', ') + '.'];
+    if (isErrorMetric && sorted.length > tied.length) {
+      var next = sorted[tied.length];
+      result.push('Kế tiếp: ' + next.label + ', ' + number(next.value) +
+        '; chênh ' + number(Math.abs(next.value - best.value)) + ' đơn vị.');
+    } else if (!isErrorMetric) {
       var minValue = Math.min.apply(null, rows.map(function (row) { return row.value; }));
-      var maxRows = rows.filter(function (row) { return Math.abs(row.value - maxValue) < 1e-10; });
       var minRows = rows.filter(function (row) { return Math.abs(row.value - minValue) < 1e-10; });
-      result.push('Mức cao nhất là ' + number(maxValue) + ' tại ' + maxRows.map(function (x) { return x.label; }).join(', ') + '; mức thấp nhất là ' + number(minValue) + ' tại ' + minRows.map(function (x) { return x.label; }).join(', ') + '.');
-      result.push('Biên độ giữa hai mức là ' + number(maxValue - minValue) + ' đơn vị hiển thị' + (rows.some(function (row) { return row.value < 0; }) ? '; biểu đồ có giá trị âm.' : '.'));
+      var maxValue = Math.max.apply(null, rows.map(function (row) { return row.value; }));
+      result[0] = 'Cao nhất: ' + number(maxValue) + ' tại ' + tied.map(function (row) { return row.label; }).join(', ') +
+        '. Thấp nhất: ' + number(minValue) + ' tại ' + minRows.map(function (row) { return row.label; }).join(', ') + '.';
+      if (rows.some(function (row) { return row.value < 0; })) result.push('Có giá trị âm.');
+      else if (rows.length > 1) result.push('Biên độ: ' + number(maxValue - minValue) +
+        (isRateSeries(metricName, title) ? ' điểm phần trăm.' : ' đơn vị.'));
     }
-    var outlier = iqrOutlier(rows);
-    if (outlier && result.length < 3) result.push('Giá trị tại ' + outlier.label + ' nằm ngoài ngưỡng 1,5×IQR của mẫu; đây là cờ thống kê mô tả, không phải kết luận dữ liệu sai.');
-    return result.slice(0, 3);
+    return result.slice(0, 2);
   }
 
   function analyzeLine(snapshot, title) {
@@ -163,17 +164,16 @@
       return !/cận dưới p80|cận trên p80/i.test(String(item && item.name || ''));
     });
     var lines = [];
-    var hasForecastBand = snapshot.band && Array.isArray(snapshot.band.lower) && Array.isArray(snapshot.band.upper);
-    var capacity = hasForecastBand ? 3 : 3;
-
-    series.slice(0, capacity).forEach(function (item) {
+    series.slice(0, 3).forEach(function (item) {
       var points = validPoints(item, labels);
       if (!points.length) return;
       if (points.length >= 2) lines.push(changeText(item.name, title, points[0], points[points.length - 1]));
-      else lines.push(String(item.name || 'Chuỗi dữ liệu') + ' có một quan sát hợp lệ: ' + number(points[0].value) + (points[0].label ? ' tại ' + points[0].label : '') + '.');
+      else lines.push(String(item.name || 'Chuỗi dữ liệu') + ': ' + number(points[0].value) +
+        (points[0].label ? ' tại ' + points[0].label : '') + '.');
     });
 
-    if (hasForecastBand && lines.length < 4) {
+    var hasForecastBand = snapshot.band && Array.isArray(snapshot.band.lower) && Array.isArray(snapshot.band.upper);
+    if (hasForecastBand && lines.length < 3) {
       var lower = snapshot.band.lower, upper = snapshot.band.upper, latest = null;
       for (var i = Math.min(lower.length, upper.length, labels.length) - 1; i >= 0; i -= 1) {
         if (finite(lower[i]) && finite(upper[i]) && upper[i] >= lower[i]) {
@@ -181,21 +181,10 @@
           break;
         }
       }
-      if (latest) lines.push('Tại ' + (latest.label || 'kỳ cuối') + ', dải dự báo P80 đang hiển thị rộng ' + number(latest.width) + ' đơn vị GDP; đây là độ rộng dải, không phải kiểm định độ bao phủ.');
+      if (latest) lines.push('Dải P80 tại ' + (latest.label || 'kỳ cuối') + ' rộng ' +
+        number(latest.width) + ' đơn vị GDP; độ rộng không thể hiện độ bao phủ thực tế.');
     }
-
-    if (lines.length < 3) {
-      var flagged = null;
-      for (var s = 0; s < series.length && !flagged; s += 1) flagged = iqrOutlier(validPoints(series[s], labels));
-      if (flagged) lines.push('Quan sát tại ' + (flagged.label || 'một kỳ trong chuỗi') + ' nằm ngoài ngưỡng 1,5×IQR; chỉ nhận diện vị trí thống kê mô tả, không xác định nguyên nhân.');
-    }
-    if (!lines.length) return [];
-    if (lines.length === 1) {
-      var points = validPoints(series[0], labels);
-      var values = points.map(function (point) { return point.value; });
-      if (values.length) lines.push('Khoảng giá trị quan sát: ' + number(Math.min.apply(null, values)) + ' đến ' + number(Math.max.apply(null, values)) + '.');
-    }
-    return lines.slice(0, 4);
+    return lines.slice(0, 3);
   }
 
   function analyzePie(items) {
@@ -203,17 +192,19 @@
       return item && typeof item.label === 'string' && finite(item.value) && item.value >= 0;
     });
     if (!valid.length) return [];
-    var total = valid.reduce(function (sum, item) { return sum + item.value; }, 0);
     var max = Math.max.apply(null, valid.map(function (item) { return item.value; }));
     var min = Math.min.apply(null, valid.map(function (item) { return item.value; }));
     var largest = valid.filter(function (item) { return Math.abs(item.value - max) < 1e-10; });
     var smallest = valid.filter(function (item) { return Math.abs(item.value - min) < 1e-10; });
+    var describe = function (item) { return item.label + ' ' + number(item.value) + '%'; };
     var result = [
-      'Tỷ trọng lớn nhất là ' + largest.map(function (item) { return item.label + ' (' + number(item.value) + '%)'; }).join(', ') + '.',
-      'Tỷ trọng nhỏ nhất là ' + smallest.map(function (item) { return item.label + ' (' + number(item.value) + '%)'; }).join(', ') + '.'
+      'Tỷ trọng cao nhất: ' + largest.map(describe).join(', ') +
+        (max !== min && smallest.length ? '; thấp nhất: ' + smallest.map(describe).join(', ') : '') + '.'
     ];
-    var topThree = valid.slice().sort(function (a, b) { return b.value - a.value; }).slice(0, 3).reduce(function (sum, item) { return sum + item.value; }, 0);
-    if (valid.length >= 3 && total > 0) result.push('Ba nhóm có tỷ trọng cao nhất cộng lại chiếm ' + number(topThree) + '% theo biểu đồ.');
+    var total = valid.reduce(function (sum, item) { return sum + item.value; }, 0);
+    var topThree = valid.slice().sort(function (a, b) { return b.value - a.value; })
+      .slice(0, 3).reduce(function (sum, item) { return sum + item.value; }, 0);
+    if (valid.length >= 3 && total > 0) result.push('Ba nhóm lớn nhất chiếm ' + number(topThree) + '% tổng cơ cấu.');
     return result;
   }
 
@@ -226,10 +217,12 @@
     var missingKeyCount = checks.reduce(function (sum, row) { return sum + (finite(row && row.missingKey) ? row.missingKey : 0); }, 0);
     var missingCount = checks.reduce(function (sum, row) { return sum + (finite(row && row.missing) ? row.missing : 0); }, 0);
     var result = [];
-    if (datasets.length) result.push('Danh mục phiên hiện tại có ' + datasets.length + ' mục dữ liệu' + (version ? '; phiên bản ' + String(version) : '') + '.');
-    if (checks.length) result.push('Trong ' + checks.length + ' mục được kiểm tra, ' + passed + ' đạt và ' + (checks.length - passed) + ' có trạng thái cần xem lại.');
-    if (checks.length) result.push('Bảng kiểm kê ghi nhận ' + duplicateCount + ' khóa trùng, ' + missingKeyCount + ' khóa thiếu và ' + missingCount + ' ô thiếu; đây là tổng theo báo cáo chất lượng đang nạp.');
-    return result.slice(0, 3);
+    if (datasets.length) result.push('Danh mục có ' + datasets.length + ' mục dữ liệu' +
+      (version ? ', phiên bản ' + String(version) : '') + '.');
+    if (checks.length) result.push('Trong ' + checks.length + ' mục được kiểm tra, ' + passed +
+      ' đạt và ' + (checks.length - passed) + ' có trạng thái cần xem lại; ' + duplicateCount +
+      ' khóa trùng, ' + missingKeyCount + ' khóa thiếu, ' + missingCount + ' ô thiếu.');
+    return result;
   }
 
   function analyzeChartData(snapshot) {

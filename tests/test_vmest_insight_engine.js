@@ -24,7 +24,6 @@ includes(line([4, 4, 4]), 'không đổi');
 assert.ok(!line([-2, 0, 3]).join(' ').includes('NaN'));
 assert.ok(!line([-2, 0, 3]).join(' ').includes('Infinity'));
 includes(line([1, null, 4, undefined, 8]), 'tăng');
-includes(line([0, 1, 1, 2, 2, 3, 3, 100]), '1,5×IQR');
 
 const tied = api.analyzeChartData({
   kind: 'bar',

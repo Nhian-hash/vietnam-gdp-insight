@@ -87,10 +87,9 @@ def _status_text(row: Mapping[str, Any]) -> str | None:
 
 
 def _status_clause(row: Mapping[str, Any], source: str) -> str:
+    """Compact release status and provenance for insight text."""
     status = _status_text(row)
-    if status:
-        return f"trạng thái {status}; nguồn {source}"
-    return f"nguồn {source}"
+    return f"trạng thái {status}; nguồn {source}" if status else f"nguồn {source}"
 
 
 def _status_pair_clause(
@@ -103,14 +102,11 @@ def _status_pair_clause(
     current_status = _status_text(current)
     baseline_status = _status_text(baseline)
     if current_status and baseline_status and current_status != baseline_status:
-        return (
-            f"trạng thái năm {baseline_year} {baseline_status}, "
-            f"năm {current_year} {current_status}; nguồn {source}"
-        )
+        return f"trạng thái năm {baseline_year} {baseline_status}, năm {current_year} {current_status}; nguồn {source}"
     status = current_status or baseline_status
-    if status:
-        return f"trạng thái {status}; nguồn {source}"
-    return f"nguồn {source}"
+    return f"trạng thái {status}; nguồn {source}" if status else f"nguồn {source}"
+
+
 
 
 def format_vi(value: float, digits: int = 2) -> str:
@@ -147,7 +143,7 @@ def _overview(data: Mapping[str, Any]) -> list[str]:
 
     qualifier = _status_clause(latest, source)
     statements = [
-        f"Tăng trưởng GDP thực năm {latest_year} đạt {format_vi(latest_growth)}% ({qualifier})."
+        f"Tăng trưởng GDP thực năm {latest_year} đạt {format_vi(latest_growth)}% — {qualifier}."
     ]
 
     reference_years = range(latest_year - OVERVIEW_REFERENCE_YEARS, latest_year)
@@ -159,12 +155,11 @@ def _overview(data: Mapping[str, Any]) -> list[str]:
         if all(value is not None for value in reference_values):
             average = sum(value for value in reference_values if value is not None) / OVERVIEW_REFERENCE_YEARS
             difference = latest_growth - average
-            statements.append(
-                f"Tăng trưởng GDP thực bình quân giai đoạn "
-                f"{latest_year - OVERVIEW_REFERENCE_YEARS}–{latest_year - 1} "
-                f"là {format_vi(average)}%; năm {latest_year} chênh lệch "
-                f"{_format_signed_vi(difference)} điểm phần trăm so với mức này "
-                f"({qualifier})."
+            statements[0] = (
+                f"Tăng trưởng GDP thực năm {latest_year} đạt {format_vi(latest_growth)}%; "
+                f"bình quân giai đoạn {latest_year - OVERVIEW_REFERENCE_YEARS}–{latest_year - 1} "
+                f"là {format_vi(average)}%, chênh lệch {_format_signed_vi(difference)} "
+                f"điểm phần trăm — {qualifier}."
             )
 
     if len(growth_by_year) >= 2:
@@ -179,13 +174,11 @@ def _overview(data: Mapping[str, Any]) -> list[str]:
         last_year = max(growth_by_year)
         count = len(growth_by_year)
         statements.append(
-            f"Trong chuỗi {source} giai đoạn {first_year}–{last_year} "
-            f"({count} quan sát), tăng trưởng GDP thực năm {latest_year} "
-            f"xếp thứ {rank}/{count} tính từ mức cao nhất ({qualifier})."
+            f"Năm {latest_year} xếp thứ {rank}/{count} trong chuỗi {first_year}–{last_year}, "
+            f"tính từ mức tăng cao nhất — {qualifier}."
         )
 
     return statements
-
 
 def _gdp_real_structure(data: Mapping[str, Any]) -> list[str]:
     real_by_year = _annual_rows(
@@ -204,8 +197,8 @@ def _gdp_real_structure(data: Mapping[str, Any]) -> list[str]:
         if real_value is not None:
             statements.append(
                 f"GDP thực năm {latest_real_year} đạt "
-                f"{format_vi(real_value / _REAL_GDP_SCALE)} tỷ USD "
-                f"giá cố định 2015 ({_status_clause(real_row, real_source)})."
+                f"{format_vi(real_value / _REAL_GDP_SCALE)} tỷ USD theo giá cố định năm 2015 "
+                f"— {_status_clause(real_row, real_source)}."
             )
 
     if not sector_by_year:
@@ -241,35 +234,17 @@ def _gdp_real_structure(data: Mapping[str, Any]) -> list[str]:
         )
         statements.append(
             f"Cơ cấu GDP giá hiện hành năm {latest_sector_year} có tỷ trọng cao nhất "
-            f"ở khu vực {top_label} ({format_vi(top_share)}%); chênh lệch so với "
-            f"năm {baseline_year} là {_format_signed_vi(difference)} điểm phần trăm "
-            f"({status})."
+            f"ở khu vực {top_label} với {format_vi(top_share)}%; chênh lệch so với "
+            f"năm {baseline_year} là {_format_signed_vi(difference)} điểm phần trăm — {status}."
         )
     elif top_share is not None:
         status = _status_clause(latest_sector_row, sector_source)
         statements.append(
             f"Cơ cấu GDP giá hiện hành năm {latest_sector_year} có tỷ trọng cao nhất "
-            f"ở khu vực {top_label} ({format_vi(top_share)}%) ({status})."
+            f"ở khu vực {top_label} với {format_vi(top_share)}% — {status}."
         )
 
     return statements
-
-
-
-_CPI_YOY_COLUMN = "cpi_thay_doi_cung_ky_pct"
-_CPI_YTD_COLUMN = "cpi_binh_quan_luy_ke_yoy_pct"
-_FX_COLUMN = "ty_gia_usd_vnd"
-_IIP_COLUMN = "chi_so_iip_toan_nganh_2015_100"
-
-_GDP_EXPENDITURE_COMPONENTS = (
-    ("dong_gop_von_co_dinh_diem_pct", "vốn cố định"),
-    ("dong_gop_ton_kho_diem_pct", "thay đổi tồn kho"),
-    ("dong_gop_tieu_dung_nha_nuoc_diem_pct", "tiêu dùng nhà nước"),
-    ("dong_gop_tieu_dung_ho_gia_dinh_diem_pct", "tiêu dùng hộ gia đình"),
-    ("dong_gop_can_can_hang_hoa_dich_vu_diem_pct", "cán cân hàng hóa và dịch vụ"),
-    ("dong_gop_chenh_lech_thong_ke_diem_pct", "chênh lệch thống kê"),
-)
-
 
 def _month_key(value: Any) -> tuple[int, int] | None:
     """Parse an ISO-like monthly period without assuming a particular day."""
@@ -338,18 +313,14 @@ def _macro(data: Mapping[str, Any]) -> list[str]:
         ytd_value = _number(latest.get(_CPI_YTD_COLUMN))
         yoy_value = _number(latest.get(_CPI_YOY_COLUMN))
         cpi_status = _status_clause(latest, cpi_source)
-        release_date = _date_label(latest.get("ngay_cong_bo"))
-        release_suffix = f", công bố ngày {release_date}" if release_date else ""
+        measures: list[str] = []
         if ytd_value is not None:
-            statements.append(
-                f"CPI bình quân lũy kế đến tháng {month_label} tăng "
-                f"{format_vi(ytd_value)}% so với cùng kỳ "
-                f"({cpi_status}{release_suffix})."
-            )
+            measures.append(f"bình quân lũy kế {format_vi(ytd_value)}%")
         if yoy_value is not None:
+            measures.append(f"riêng tháng {format_vi(yoy_value)}%")
+        if measures:
             statements.append(
-                f"CPI tháng {month_label} tăng {format_vi(yoy_value)}% "
-                f"so với cùng kỳ ({cpi_status}{release_suffix})."
+                f"CPI đến {month_label}: {', '.join(measures)} so với cùng kỳ — {cpi_status}."
             )
 
         comparable = [
@@ -361,12 +332,13 @@ def _macro(data: Mapping[str, Any]) -> list[str]:
             peak_period, peak_row, peak_value = max(comparable, key=lambda item: item[2])
             first_period = min(period for period, _, _ in comparable)
             last_period = max(period for period, _, _ in comparable)
-            statements.append(
-                f"Trong các tháng có số liệu CPI cùng kỳ từ {_month_label(first_period)} "
-                f"đến {_month_label(last_period)}, mức cao nhất là "
-                f"{format_vi(peak_value)}% vào tháng {_month_label(peak_period)} "
-                f"({_status_clause(peak_row, cpi_source)})."
-            )
+            # The peak adds no information when it is the latest month already reported above.
+            if peak_period != latest_period:
+                statements.append(
+                    f"CPI cùng kỳ cao nhất từ {_month_label(first_period)} đến "
+                    f"{_month_label(last_period)} là {format_vi(peak_value)}% "
+                    f"vào {_month_label(peak_period)} — {_status_clause(peak_row, cpi_source)}."
+                )
 
     fx_source = _source(data, "fx_source", "IMF IFS")
     fx_by_month = _monthly_rows(data.get("fx_rows"), (_FX_COLUMN,))
@@ -386,22 +358,18 @@ def _macro(data: Mapping[str, Any]) -> list[str]:
             if previous_value is not None:
                 difference = latest_value - previous_value
                 percent = difference / previous_value * 100 if previous_value != 0 else None
-                comparison = (
-                    f", chênh {_format_signed_vi(difference)} VND/USD"
-                    f"{f' ({_format_signed_vi(percent)}%)' if percent is not None else ''} "
-                    f"so với tháng {_month_label(previous_period)}"
-                )
+                comparison = f", chênh {_format_signed_vi(difference)} VND/USD"
+                if percent is not None:
+                    comparison += f", tương ứng {_format_signed_vi(percent)}%"
+                comparison += f" so với {_month_label(previous_period)}"
             rate_type = str(latest.get("loai_ty_gia") or "").strip()
-            rate_label = "tỷ giá"
-            if rate_type == "binh_quan_ky":
-                rate_label = "tỷ giá bình quân kỳ"
+            rate_label = "Tỷ giá bình quân kỳ" if rate_type == "binh_quan_ky" else "Tỷ giá"
             statements.append(
-                f"{rate_label.capitalize()} đạt {format_vi(latest_value)} VND/USD "
-                f"tháng {_month_label(latest_period)}{comparison} "
-                f"({_status_clause(latest, fx_source)})."
+                f"{rate_label} đạt "
+                f"{format_vi(latest_value)} VND/USD tháng {_month_label(latest_period)}{comparison} — "
+                f"{_status_clause(latest, fx_source)}."
             )
     return statements
-
 
 def _growth_drivers(data: Mapping[str, Any]) -> list[str]:
     rows = _annual_rows(
@@ -414,14 +382,7 @@ def _growth_drivers(data: Mapping[str, Any]) -> list[str]:
     source = _source(data, "source", "NSO")
     latest_year = max(rows)
     latest = rows[latest_year]
-    statements: list[str] = []
     growth = _number(latest.get("tang_truong_gdp_thuc_chi_tieu_pct"))
-    status = _status_clause(latest, source)
-    if growth is not None:
-        statements.append(
-            f"Tăng trưởng GDP thực theo phương pháp chi tiêu năm {latest_year} "
-            f"đạt {format_vi(growth)}% ({status})."
-        )
 
     components = [
         (column, label, _number(latest.get(column)))
@@ -430,24 +391,22 @@ def _growth_drivers(data: Mapping[str, Any]) -> list[str]:
     ]
     positive = [item for item in components if item[2] > 0]
     negative = [item for item in components if item[2] < 0]
-    if positive or negative:
-        pieces: list[str] = []
-        if positive:
-            _, label, value = max(positive, key=lambda item: item[2])
-            pieces.append(f"đóng góp dương lớn nhất là {label} ({_format_signed_vi(value)} điểm phần trăm)")
-        if negative:
-            _, label, value = min(negative, key=lambda item: item[2])
-            pieces.append(f"đóng góp âm lớn nhất là {label} ({format_vi(value)} điểm phần trăm)")
-        if len(pieces) == 2:
-            description = f"{pieces[0]} và {pieces[1]}"
-        else:
-            description = pieces[0]
-        statements.append(
-            f"Theo bảng phân rã GDP theo chi tiêu năm {latest_year}, {description} "
-            f"({_status_clause(latest, source)})."
-        )
-    return statements
+    details: list[str] = []
+    if positive:
+        _, label, value = max(positive, key=lambda item: item[2])
+        details.append(f"đóng góp dương lớn nhất: {label}, {_format_signed_vi(value)} điểm phần trăm")
+    if negative:
+        _, label, value = min(negative, key=lambda item: item[2])
+        details.append(f"đóng góp âm lớn nhất: {label}, {format_vi(value)} điểm phần trăm")
 
+    if growth is None and not details:
+        return []
+    lead = f"Năm {latest_year}"
+    if growth is not None:
+        lead += f", GDP thực theo phương pháp chi tiêu tăng {format_vi(growth)}%"
+    if details:
+        lead += ("; " if growth is not None else ", ") + "; ".join(details)
+    return [f"{lead} — {_status_clause(latest, source)}."]
 
 def _trade(data: Mapping[str, Any]) -> list[str]:
     statements: list[str] = []
@@ -474,8 +433,8 @@ def _trade(data: Mapping[str, Any]) -> list[str]:
             parts.append(f"{balance_label} thương mại {format_vi(abs(balance_value) / 1_000_000_000)} tỷ USD")
         if parts:
             statements.append(
-                f"Tháng {_month_label(period)}, {', '.join(parts)} "
-                f"({_status_clause(row, trade_source)})."
+                f"Tháng {_month_label(period)}, {', '.join(parts)} — "
+                f"{_status_clause(row, trade_source)}."
             )
 
     iip_source = _source(data, "iip_source", "NSO")
@@ -492,25 +451,15 @@ def _trade(data: Mapping[str, Any]) -> list[str]:
             mom_value = _number(row.get("tang_truong_mom_pct"))
             yoy_value = _number(row.get("tang_truong_yoy_pct"))
             if mom_value is not None:
-                details.append(f"so với tháng trước { _format_signed_vi(mom_value)}%")
+                details.append(f"so với tháng trước {_format_signed_vi(mom_value)}%")
             if yoy_value is not None:
                 details.append(f"so với cùng kỳ {_format_signed_vi(yoy_value)}%")
-            comparison = f", {', '.join(details)}" if details else ""
+            comparison = f"; {', '.join(details)}" if details else ""
             statements.append(
-                f"IIP toàn ngành đạt {format_vi(index_value)} điểm (2015=100) "
-                f"trong tháng {_month_label(period)}{comparison} "
-                f"({_status_clause(row, iip_source)})."
+                f"IIP tháng {_month_label(period)} đạt {format_vi(index_value)} điểm, năm gốc 2015=100"
+                f"{comparison} — {_status_clause(row, iip_source)}."
             )
     return statements
-
-
-
-_SECTOR_SECTION_LABELS = {
-    "agriculture": "Nông, lâm, thủy sản",
-    "industry": "Công nghiệp và xây dựng",
-    "services": "Dịch vụ",
-}
-
 
 def _sector_year(row: Mapping[str, Any]) -> int | None:
     """Read the year prefix used by the NSO quarterly and year-to-date data."""
@@ -536,7 +485,7 @@ def _sector_period_order(row: Mapping[str, Any]) -> tuple[int, int]:
 
 
 def _sector_insights(section_id: str, data: Mapping[str, Any]) -> list[str]:
-    """Describe official NSO sector growth, contribution shares and fastest sub-sector."""
+    """Summarize current sector growth, contribution and leading subsector."""
     area_label = _SECTOR_SECTION_LABELS.get(section_id)
     rows = data.get("sector_rows")
     if area_label is None or not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)):
@@ -569,15 +518,11 @@ def _sector_insights(section_id: str, data: Mapping[str, Any]) -> list[str]:
         if gdp_share is not None:
             details.append(f"tỷ trọng GDP là {format_vi(gdp_share)}%")
         if contribution_share is not None:
-            details.append(
-                f"tỷ trọng đóng góp vào mức tăng tổng giá trị tăng thêm "
-                f"là {format_vi(contribution_share)}%"
-            )
+            details.append(f"đóng góp {format_vi(contribution_share)}% mức tăng giá trị tăng thêm")
         detail_text = f"; {'; '.join(details)}" if details else ""
         statements.append(
-            f"Trong {period_label}, khu vực {area_label} tăng {format_vi(growth)}% "
-            f"so với cùng kỳ{detail_text} "
-            f"({_status_clause(latest_ytd, source)})."
+            f"Trong {period_label}, khu vực {area_label} tăng {format_vi(growth)}% so với cùng kỳ"
+            f"{detail_text} — {_status_clause(latest_ytd, source)}."
         )
 
         subsector_rows = [
@@ -599,10 +544,8 @@ def _sector_insights(section_id: str, data: Mapping[str, Any]) -> list[str]:
             top_growth = _number(top.get("tang_truong_gdp_thuc_yoy_pct"))
             activity = str(top.get("hoat_dong_kinh_te")).strip()
             statements.append(
-                f"Trong các phân ngành có số liệu của khu vực {area_label} "
-                f"trong {period_label}, {activity} có tốc độ tăng cao nhất, "
-                f"đạt {format_vi(top_growth)}% so với cùng kỳ "
-                f"({_status_clause(top, source)})."
+                f"Trong các phân ngành của {area_label} trong {period_label}, "
+                f"{activity} tăng nhanh nhất, đạt {format_vi(top_growth)}% so với cùng kỳ — {_status_clause(top, source)}."
             )
 
     quarter_rows = [
@@ -617,35 +560,14 @@ def _sector_insights(section_id: str, data: Mapping[str, Any]) -> list[str]:
         growth = _number(latest_quarter.get("tang_truong_gdp_thuc_yoy_pct"))
         contribution_share = _number(latest_quarter.get("ty_trong_dong_gop_tang_truong_pct"))
         contribution_text = (
-            f"; tỷ trọng đóng góp vào mức tăng tổng giá trị tăng thêm "
-            f"là {format_vi(contribution_share)}%"
+            f"; đóng góp {format_vi(contribution_share)}% mức tăng giá trị tăng thêm"
             if contribution_share is not None else ""
         )
         statements.append(
-            f"Riêng {period_label}, khu vực {area_label} tăng {format_vi(growth)}% "
-            f"so với cùng kỳ{contribution_text} "
-            f"({_status_clause(latest_quarter, source)})."
+            f"{period_label}, khu vực {area_label} tăng {format_vi(growth)}% so với cùng kỳ"
+            f"{contribution_text} — {_status_clause(latest_quarter, source)}."
         )
     return statements
-
-
-
-_REGIONAL_PROVINCE_TYPE = "tinh_thanh_63_truyen_thong"
-_REGIONAL_TYPE = "vung_thong_ke"
-_REGIONAL_EXPECTED_PROVINCES = 63
-_REGIONAL_EXPECTED_REGIONS = 6
-_MODEL_LABELS = {
-    "Drift_mean_log_change": "Drift",
-    "Linear_log_trend": "xu hướng log tuyến tính",
-    "Naive_last_value": "Naive",
-    "GRU_logGDP": "GRU",
-    "LSTM_logGDP": "LSTM",
-    "SeasonalDrift": "Seasonal Drift",
-    "ETS_DampedAdditive": "ETS xu hướng giảm tốc",
-    "LogTrendQuarterDummies": "Log trend + biến giả quý",
-    "SeasonalNaive": "Seasonal Naive",
-}
-
 
 def _retail_fdi(data: Mapping[str, Any]) -> list[str]:
     statements: list[str] = []
@@ -663,14 +585,14 @@ def _retail_fdi(data: Mapping[str, Any]) -> list[str]:
         if total is not None:
             details: list[str] = []
             if nominal_yoy is not None:
-                details.append(f"tăng danh nghĩa so với cùng kỳ {_format_signed_vi(nominal_yoy)}%")
+                details.append(f"danh nghĩa {_format_signed_vi(nominal_yoy)}% cùng kỳ")
             if real_ytd is not None:
-                details.append(f"tăng thực lũy kế {_format_signed_vi(real_ytd)}%")
-            detail_text = f"; {'; '.join(details)}" if details else ""
+                details.append(f"thực lũy kế {_format_signed_vi(real_ytd)}%")
+            detail_text = f"; tăng {'; '.join(details)}" if details else ""
             statements.append(
                 f"Tháng {_month_label(period)}, tổng mức bán lẻ đạt "
                 f"{format_vi(total / 1_000_000_000_000)} nghìn tỷ VND giá hiện hành"
-                f"{detail_text} ({_status_clause(row, retail_source)})."
+                f"{detail_text} — {_status_clause(row, retail_source)}."
             )
 
     fdi_source = _source(data, "fdi_source", "NSO")
@@ -700,22 +622,20 @@ def _retail_fdi(data: Mapping[str, Any]) -> list[str]:
             period_name = f"lũy kế đến {date_label}"
         parts: list[str] = []
         if registered is not None:
-            registered_text = f"vốn FDI đăng ký tổng hợp {format_vi(registered / 1_000_000_000)} tỷ USD"
+            text = f"đăng ký {format_vi(registered / 1_000_000_000)} tỷ USD"
             if registered_growth is not None:
-                registered_text += f" ({_format_signed_vi(registered_growth)}% so với cùng kỳ)"
-            parts.append(registered_text)
+                text += f", {_format_signed_vi(registered_growth)}% cùng kỳ"
+            parts.append(text)
         if realized is not None:
-            realized_text = f"vốn FDI thực hiện {format_vi(realized / 1_000_000_000)} tỷ USD"
+            text = f"thực hiện {format_vi(realized / 1_000_000_000)} tỷ USD"
             if realized_growth is not None:
-                realized_text += f" ({_format_signed_vi(realized_growth)}% so với cùng kỳ)"
-            parts.append(realized_text)
+                text += f", {_format_signed_vi(realized_growth)}% cùng kỳ"
+            parts.append(text)
         if parts:
             statements.append(
-                f"Tại ngày {date_label}, {period_name} ghi nhận "
-                f"{' và '.join(parts)} ({_status_clause(row, fdi_source)})."
+                f"FDI {period_name} ghi nhận {'; '.join(parts)} — {_status_clause(row, fdi_source)}."
             )
     return statements
-
 
 def _regional(data: Mapping[str, Any]) -> list[str]:
     rows = data.get("grdp_rows")
@@ -769,12 +689,7 @@ def _regional(data: Mapping[str, Any]) -> list[str]:
     if province_total > 0 and len(ranked_provinces) >= 5:
         top_three = ranked_provinces[:3]
         top_five = ranked_provinces[:5]
-        top_statuses = {_status_text(row) for row in top_five if _status_text(row)}
-        status_clause = (
-            f"trạng thái {_status_text(top_five[0])}; nguồn {source}"
-            if len(top_statuses) <= 1 and top_statuses
-            else _status_clause(top_five[0], source)
-        )
+        status_clause = _status_clause(top_five[0], source)
         leaders = ", ".join(
             f"{str(row.get('ten_tinh')).strip()} "
             f"{format_vi((_number(row.get('quy_mo_grdp_vnd')) or 0) / 1000)}"
@@ -785,10 +700,9 @@ def _regional(data: Mapping[str, Any]) -> list[str]:
             for row in top_five
         ) / province_total * 100
         statements.append(
-            f"Năm {year}, ba tỉnh/thành có quy mô GRDP cao nhất trong phạm vi 63 đơn vị "
-            f"truyền thống là {leaders} nghìn tỷ VND; nhóm 5 đơn vị đầu chiếm "
-            f"{format_vi(top_five_share)}% tổng quy mô GRDP tỉnh/thành "
-            f"({status_clause})."
+            f"Năm {year}, ba tỉnh/thành có quy mô GRDP cao nhất trong phạm vi 63 đơn vị truyền thống là "
+            f"{leaders} nghìn tỷ VND; nhóm 5 địa phương đầu chiếm "
+            f"{format_vi(top_five_share)}% tổng GRDP — {status_clause}."
         )
 
     region_rows = regions_by_year[year]
@@ -805,12 +719,10 @@ def _regional(data: Mapping[str, Any]) -> list[str]:
         if region_value is not None:
             statements.append(
                 f"Trong 6 vùng thống kê năm {year}, {str(top_region.get('ten_tinh')).strip()} "
-                f"có tỷ trọng quy mô GRDP lớn nhất, đạt "
-                f"{format_vi(region_value / region_total * 100)}% tổng quy mô của 6 vùng "
-                f"({_status_clause(top_region, source)})."
+                f"đứng đầu với {format_vi(region_value / region_total * 100)}% "
+                f"tổng quy mô GRDP vùng — {_status_clause(top_region, source)}."
             )
     return statements
-
 
 def _training_model_winners(
     rows: Any,
@@ -855,15 +767,16 @@ def _training_lab(data: Mapping[str, Any]) -> list[str]:
     )
     if annual:
         details = "; ".join(
-            f"{row['horizon']} năm: "
-            f"{_MODEL_LABELS.get(str(row.get('mo_hinh')), str(row.get('mo_hinh')))} "
-            f"{format_vi(_number(row.get('MAPE_pct')) or 0)}% "
-            f"(n={row.get('so_diem_kiem_thu')}; {row.get('period_start')}–{row.get('period_end')})"
+            f"{row['horizon']} năm — "
+            f"{_MODEL_LABELS.get(str(row.get('mo_hinh')), str(row.get('mo_hinh')))}: "
+            f"MAPE {format_vi(_number(row.get('MAPE_pct')) or 0)}%; "
+            f"{row.get('so_diem_kiem_thu')} lượt kiểm thử, "
+            f"{row.get('period_start')}–{row.get('period_end')}"
             for row in annual
         )
         statements.append(
-            f"Backtest GDP năm theo expanding-window có MAPE thấp nhất theo chân trời là "
-            f"{details} (kết quả kiểm định ngoài mẫu; nguồn {source})."
+            f"Backtest GDP năm theo cửa sổ mở rộng, ngoài mẫu — MAPE thấp nhất: "
+            f"{details} — {source}."
         )
 
     quarterly = _training_model_winners(
@@ -874,15 +787,16 @@ def _training_lab(data: Mapping[str, Any]) -> list[str]:
     )
     if quarterly:
         details = "; ".join(
-            f"{row['horizon']} quý: "
-            f"{_MODEL_LABELS.get(str(row.get('mo_hinh')), str(row.get('mo_hinh')))} "
-            f"{format_vi(_number(row.get('MAPE_pct')) or 0)}% "
-            f"(n={row.get('so_diem_kiem_thu')}; {row.get('period_start')}–{row.get('period_end')})"
+            f"{row['horizon']} quý — "
+            f"{_MODEL_LABELS.get(str(row.get('mo_hinh')), str(row.get('mo_hinh')))}: "
+            f"MAPE {format_vi(_number(row.get('MAPE_pct')) or 0)}%; "
+            f"{row.get('so_diem_kiem_thu')} lượt kiểm thử, "
+            f"{row.get('period_start')}–{row.get('period_end')}"
             for row in quarterly
         )
         statements.append(
-            f"Backtest GDP quý theo expanding-window có MAPE thấp nhất theo chân trời là "
-            f"{details} (kết quả kiểm định ngoài mẫu; nguồn {source})."
+            f"Backtest GDP quý theo cửa sổ mở rộng, ngoài mẫu — MAPE thấp nhất: "
+            f"{details} — {source}."
         )
 
     annual_rows = data.get("annual_rows")
@@ -890,37 +804,15 @@ def _training_lab(data: Mapping[str, Any]) -> list[str]:
         row for row in annual_rows
         if isinstance(row, Mapping) and _number(row.get("chan_troi_nam")) == 1
     ] if isinstance(annual_rows, Sequence) and not isinstance(annual_rows, (str, bytes)) else []
-    neural_by_model = {
-        str(row.get("mo_hinh")): row
-        for row in one_year
-        if str(row.get("mo_hinh")) in {"GRU_logGDP", "LSTM_logGDP"}
-        and _number(row.get("MAPE_pct")) is not None
-    }
-    drift = next(
-        (
-            row for row in one_year
-            if str(row.get("mo_hinh")) == "Drift_mean_log_change"
-            and _number(row.get("MAPE_pct")) is not None
-        ),
-        None,
+    has_neural = any(
+        str(row.get("mo_hinh")) in {"GRU_logGDP", "LSTM_logGDP"}
+        for row in one_year if isinstance(row, Mapping)
     )
-    if len(neural_by_model) == 2 and drift is not None:
-        gru = _number(neural_by_model["GRU_logGDP"].get("MAPE_pct"))
-        lstm = _number(neural_by_model["LSTM_logGDP"].get("MAPE_pct"))
-        drift_mape = _number(drift.get("MAPE_pct"))
-        start = drift.get("nam_dau")
-        end = drift.get("nam_cuoi")
-        sample_count = drift.get("so_diem_kiem_thu")
-        if gru is not None and lstm is not None and drift_mape is not None:
-            statements.append(
-                f"Ở chân trời 1 năm, MAPE của GRU là {format_vi(gru)}% và LSTM là "
-                f"{format_vi(lstm)}%, so với Drift {format_vi(drift_mape)}% "
-                f"({sample_count} origin kiểm thử, {start}–{end}); hai mạng nơ-ron "
-                f"chỉ mang tính thăm dò với chuỗi 41 quan sát GDP năm 1985–2025 "
-                f"(kết quả backtest; nguồn {source})."
-            )
+    if has_neural:
+        statements.append(
+            "GRU/LSTM chỉ mang tính thăm dò với 41 quan sát GDP năm 1985–2025."
+        )
     return statements
-
 
 def generate_insights(section_id: str, data: Mapping[str, Any]) -> list[str]:
     """Generate deterministic, non-causal insight sentences from supplied rows."""
