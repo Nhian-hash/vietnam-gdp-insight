@@ -3,7 +3,6 @@
   'use strict';
 
   var numberFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
-  var cardByCanvas = typeof WeakMap === 'function' ? new WeakMap() : null;
   var reduceMotion = false;
 
   function finite(value) {
@@ -243,96 +242,188 @@
     return [];
   }
 
-  function numberRuns(text) {
-    var pattern = /[+-]?\d+(?:[.,]\d+)*(?:×IQR)?/g;
-    var cursor = 0, match;
-    while ((match = pattern.exec(text)) !== null) {
-      if (match.index > cursor) this.appendChild(document.createTextNode(text.slice(cursor, match.index)));
-      var strong = document.createElement('strong');
-      strong.textContent = match[0];
-      this.appendChild(strong);
-      cursor = pattern.lastIndex;
-    }
-    if (cursor < text.length) this.appendChild(document.createTextNode(text.slice(cursor)));
+  function directChild(parent, className) {
+    if (!parent) return null;
+    return Array.prototype.find.call(parent.children || [], function (child) {
+      return child.classList && child.classList.contains(className);
+    }) || null;
   }
 
-  function makeCard(title) {
+  function ensurePageSummary(page) {
+    if (!page) return null;
+    var summary = directChild(page, 'vmest-page-summary');
+    var header = directChild(page, 'section-head') || directChild(page, 'welcome');
+    if (!summary && !header) {
+      var heading = page.querySelector('h1,h2');
+      header = heading && (heading.closest('.section-head') || heading.closest('.welcome') || heading);
+    }
+    if (!summary && header && header.parentNode) {
+      summary = document.createElement('section');
+      summary.className = 'vmest-page-summary';
+      summary.setAttribute('aria-label', 'Tiêu đề và nhận định của trang');
+      header.parentNode.insertBefore(summary, header);
+      summary.appendChild(header);
+    }
+    if (!summary) return null;
+    var existingCard = page.querySelector('.vmest-insight-card');
+    if (existingCard && existingCard.parentNode !== summary) summary.appendChild(existingCard);
+    return summary;
+  }
+
+  function makeQuickCard(summary) {
+    if (!summary) return null;
+    var existing = directChild(summary, 'vmest-insight-card');
+    if (existing) return existing;
     var card = document.createElement('section');
-    card.className = 'vmest-insight-card vmest-chart-insight-card';
-    card.setAttribute('aria-label', title || 'Nhận định biểu đồ');
-    card.setAttribute('data-vmest-auto-insight', '');
-    var heading = document.createElement('div');
-    heading.className = 'vmest-insight-heading';
+    card.className = 'vmest-insight-card vmest-page-insight-card';
+    card.setAttribute('aria-label', 'Nhận định tổng hợp');
+    var header = document.createElement('div');
+    header.className = 'vmest-insight-heading';
     var icon = document.createElement('span');
     icon.className = 'vmest-insight-icon';
+    icon.textContent = '✦';
     icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = '↗';
-    var h = document.createElement('h3');
-    h.className = 'vmest-insight-title';
-    h.textContent = 'Nhận định biểu đồ';
-    heading.appendChild(icon);
-    heading.appendChild(h);
-    var body = document.createElement('div');
-    body.className = 'vmest-insight-content';
-    var list = document.createElement('ul');
-    body.appendChild(list);
-    var source = document.createElement('p');
-    source.className = 'vmest-insight-source';
-    source.textContent = 'Tự động tạo từ dữ liệu biểu đồ đang hiển thị · nhận xét mô tả, không suy luận nhân quả.';
-    card.appendChild(heading);
-    card.appendChild(body);
-    card.appendChild(source);
-    card.__body = body;
+    var title = document.createElement('h3');
+    title.className = 'vmest-insight-title';
+    title.textContent = 'Nhận định nhanh';
+    var content = document.createElement('div');
+    content.className = 'vmest-insight-content';
+    content.setAttribute('aria-live', 'polite');
+    content.setAttribute('aria-busy', 'false');
+    header.appendChild(icon);
+    header.appendChild(title);
+    card.appendChild(header);
+    card.appendChild(content);
+    summary.appendChild(card);
     return card;
   }
 
-  function renderCard(canvas, snapshot) {
-    if (!canvas || !snapshot || !canvas.id) return;
-    var card = cardByCanvas && cardByCanvas.get(canvas);
-    if (!card || !card.isConnected) {
-      card = makeCard(snapshot.title || '');
-      if (cardByCanvas) cardByCanvas.set(canvas, card);
+  function pageInsightContent(page, create) {
+    var summary = ensurePageSummary(page);
+    if (!summary) return null;
+    var card = directChild(summary, 'vmest-insight-card');
+    if (!card && create) card = makeQuickCard(summary);
+    return card && card.querySelector('.vmest-insight-content');
+  }
+
+  function chartInsightList(page) {
+    var summary = ensurePageSummary(page);
+    if (!summary) return null;
+    var list = directChild(summary, 'vmest-insight-chart-list');
+    if (list) return list;
+    list = document.createElement('div');
+    list.className = 'vmest-insight-chart-list';
+    list.setAttribute('aria-label', 'Nhận định biểu đồ và chỉ số');
+    var card = directChild(summary, 'vmest-insight-card');
+    if (card) card.insertAdjacentElement('afterend', list);
+    else summary.appendChild(list);
+    return list;
+  }
+
+  function addEmphasizedText(element, text) {
+    var pattern = /[+-]?\\d+(?:[.,]\\d+)*(?:×IQR)?/g;
+    var cursor = 0, match;
+    while ((match = pattern.exec(text)) !== null) {
+      if (match.index > cursor) element.appendChild(document.createTextNode(text.slice(cursor, match.index)));
+      var strong = document.createElement('strong');
+      strong.textContent = match[0];
+      element.appendChild(strong);
+      cursor = pattern.lastIndex;
     }
-    card.setAttribute('data-vmest-insight-for', canvas.id);
-    var panel = canvas.closest ? canvas.closest('.panel') : null;
-    var titleNode = panel && panel.querySelector ? panel.querySelector('.panel-title') : null;
-    var title = titleNode ? titleNode.textContent.trim() : '';
-    snapshot.panelTitle = title;
-    snapshot.title = snapshot.title || title || canvas.getAttribute('aria-label') || canvas.id;
-    var statements = analyzeChartData(snapshot);
-    var body = card.__body;
+    if (cursor < text.length) element.appendChild(document.createTextNode(text.slice(cursor)));
+  }
+
+  function ensureInsightGroup(page, key, title) {
+    var list = chartInsightList(page);
+    if (!list) return null;
+    var group = Array.prototype.find.call(list.children, function (item) {
+      return item.getAttribute('data-vmest-insight-for') === key;
+    });
+    if (!group) {
+      group = document.createElement('section');
+      group.className = 'vmest-insight-chart-group';
+      group.setAttribute('data-vmest-insight-for', key);
+      var heading = document.createElement('h4');
+      heading.className = 'vmest-insight-chart-title';
+      group.appendChild(heading);
+      var body = document.createElement('div');
+      body.className = 'vmest-insight-chart-body';
+      group.appendChild(body);
+      list.appendChild(group);
+    }
+    group.querySelector('.vmest-insight-chart-title').textContent = title;
+    return group.querySelector('.vmest-insight-chart-body');
+  }
+
+  function renderInsightGroup(page, key, title, statements, emptyText) {
+    var body = ensureInsightGroup(page, key, title);
+    if (!body) return;
     body.replaceChildren();
-    if (!statements.length) {
-      var status = document.createElement('p');
-      status.className = 'vmest-insight-status';
-      status.textContent = 'Chưa đủ dữ liệu hợp lệ để tạo nhận định cho biểu đồ này.';
-      body.appendChild(status);
-    } else {
-      var list = document.createElement('ul');
-      statements.forEach(function (sentence, index) {
-        var li = document.createElement('li');
-        li.style.setProperty('--vmest-insight-delay', Math.min(index, 3) * 45 + 'ms');
-        numberRuns.call(li, sentence);
-        list.appendChild(li);
-      });
-      body.appendChild(list);
+    if (!Array.isArray(statements) || !statements.length) {
+      var empty = document.createElement('p');
+      empty.className = 'vmest-insight-status';
+      empty.textContent = emptyText || 'Chưa đủ dữ liệu hợp lệ để tạo nhận định cho mục này.';
+      body.appendChild(empty);
+      return;
     }
-    var wrap = canvas.closest ? canvas.closest('.chart-wrap') : null;
-    var anchor = wrap || canvas;
-    if (anchor.parentNode && card.parentNode !== anchor.parentNode) anchor.insertAdjacentElement('afterend', card);
-    else if (anchor.parentNode && card.previousElementSibling !== anchor) anchor.insertAdjacentElement('afterend', card);
-    card.classList.remove('vmest-insight-enter');
-    if (!reduceMotion && typeof card.animate === 'function') {
-      card.animate([{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' });
-    }
+    var bullets = document.createElement('ul');
+    statements.slice(0, 4).forEach(function (sentence, index) {
+      var item = document.createElement('li');
+      item.style.setProperty('--vmest-insight-delay', Math.min(index, 3) * 45 + 'ms');
+      addEmphasizedText(item, String(sentence));
+      bullets.appendChild(item);
+    });
+    body.appendChild(bullets);
+  }
+
+  function renderExistingNote(page, selector, key, title) {
+    if (!page) return;
+    var node = page.querySelector(selector);
+    pageInsightContent(page, true);
+    var body = ensureInsightGroup(page, key, title);
+    if (!node || !body) return;
+    if (node.parentNode !== body) body.replaceChildren(node);
+  }
+
+  function renderCanvasInsight(canvas) {
+    if (!canvas || !canvas.__vmestInsightSnapshot) return;
+    var page = canvas.closest ? canvas.closest('.page') : null;
+    if (!page) return;
+    if (canvas.id === 'macro-scatter-chart' && page.querySelector('#scatter-summary')) return;
+    pageInsightContent(page, true);
+    var snapshot = canvas.__vmestInsightSnapshot;
+    var panel = canvas.closest ? canvas.closest('.panel') : null;
+    var panelTitle = panel && panel.querySelector ? panel.querySelector('.panel-title') : null;
+    var chartTitle = snapshot.kind === 'scatter' && snapshot.title
+      ? snapshot.title
+      : (panelTitle ? panelTitle.textContent.trim() : snapshot.title || canvas.getAttribute('aria-label') || canvas.id);
+    snapshot.panelTitle = panelTitle ? panelTitle.textContent.trim() : '';
+    renderInsightGroup(page, 'chart:' + canvas.id, chartTitle, analyzeChartData(snapshot), 'Chưa đủ dữ liệu hợp lệ để tạo nhận định cho biểu đồ này.');
+  }
+
+  function renderPage(pageId) {
+    if (typeof document === 'undefined') return;
+    var page = typeof pageId === 'string' ? document.getElementById(pageId) : pageId;
+    if (!page) return;
+    ensurePageSummary(page);
+    Array.prototype.forEach.call(page.querySelectorAll('canvas[id]'), renderCanvasInsight);
+    var pieHost = page.querySelector('#sector-pie');
+    if (pieHost) renderPieInsight(pieHost);
+    var qualityHost = page.querySelector('#data-quality-summary');
+    if (qualityHost) renderQualityInsight(qualityHost);
+    renderExistingNote(page, '#scatter-summary', 'table:scatter-summary', 'Nhận định cặp biến đang chọn');
+    renderExistingNote(page, '.model-callout', 'table:model-summary', 'Kết quả Training Lab và ghi chú');
   }
 
   function scheduleRender(canvas) {
     if (!canvas) return;
-    if (typeof root.requestAnimationFrame === 'function') root.requestAnimationFrame(function () {
-      renderCard(canvas, canvas.__vmestInsightSnapshot);
-    });
-    else renderCard(canvas, canvas.__vmestInsightSnapshot);
+    var render = function () {
+      var page = canvas.closest ? canvas.closest('.page') : null;
+      if (page) renderPage(page);
+      else renderCanvasInsight(canvas);
+    };
+    if (typeof root.requestAnimationFrame === 'function') root.requestAnimationFrame(render);
+    else render();
   }
 
   function snapshotLine(id, labels, series, opts) {
@@ -425,47 +516,40 @@
     });
   }
 
-  function renderPieInsight() {
-    var host = document.getElementById('sector-pie');
+  function parseVnNumber(text) {
+    var clean = String(text || '').replace(/%/g, '').replace(/\\s/g, '');
+    if (clean.indexOf(',') >= 0) clean = clean.replace(/\\./g, '').replace(',', '.');
+    else clean = clean.replace(/,/g, '');
+    var value = Number(clean);
+    return Number.isFinite(value) ? value : null;
+  }
+
+  function renderPieInsight(host) {
+    host = host || document.getElementById('sector-pie');
     if (!host) return;
-    var items = pieItems();
-    var snapshot = { kind: 'pie', items: items };
-    var card = host.parentNode && host.parentNode.querySelector('[data-vmest-insight-for="sector-pie"]');
-    if (!card || !card.isConnected) card = makeCard('Cơ cấu GDP theo ngành');
-    card.setAttribute('data-vmest-insight-for', 'sector-pie');
-    var panel = host.closest ? host.closest('.panel') : null;
-    var titleNode = panel && panel.querySelector ? panel.querySelector('.panel-title') : null;
-    snapshot.title = titleNode ? titleNode.textContent.trim() : 'Cơ cấu GDP theo ngành';
-    var body = card.__body;
-    body.replaceChildren();
-    var statements = analyzeChartData(snapshot);
-    if (!statements.length) {
-      var status = document.createElement('p');
-      status.className = 'vmest-insight-status';
-      status.textContent = 'Chưa đủ dữ liệu hợp lệ để nhận định cơ cấu.';
-      body.appendChild(status);
-    } else {
-      var list = document.createElement('ul');
-      statements.forEach(function (sentence, index) {
-        var li = document.createElement('li');
-        li.style.setProperty('--vmest-insight-delay', Math.min(index, 3) * 45 + 'ms');
-        numberRuns.call(li, sentence);
-        list.appendChild(li);
-      });
-      body.appendChild(list);
-    }
-    var anchor = host;
-    if (anchor.parentNode && card.parentNode !== anchor.parentNode) anchor.insertAdjacentElement('afterend', card);
-    else if (anchor.parentNode && card.previousElementSibling !== anchor) anchor.insertAdjacentElement('afterend', card);
+    var page = host.closest ? host.closest('.page') : null;
+    if (!page) return;
+    var items = Array.prototype.map.call(host.querySelectorAll('.sector-pie-item'), function (row) {
+      var label = row.querySelector('.sector-pie-label');
+      var value = row.querySelector('.sector-pie-value');
+      return { label: label ? label.textContent.trim() : '', value: value ? parseVnNumber(value.textContent) : null };
+    });
+    var panel = host.closest('.panel');
+    var titleNode = panel && panel.querySelector('.panel-title');
+    var title = titleNode ? titleNode.textContent.trim() : 'Cơ cấu GDP theo ngành';
+    pageInsightContent(page, true);
+    renderInsightGroup(page, 'chart:sector-pie', title, analyzeChartData({ kind: 'pie', items: items }), 'Chưa đủ dữ liệu hợp lệ để nhận định cơ cấu.');
   }
 
   function getData() {
     try { return D; } catch (error) { return null; }
   }
 
-  function renderQualityInsight() {
-    var host = document.getElementById('data-quality-summary');
+  function renderQualityInsight(host) {
+    host = host || document.getElementById('data-quality-summary');
     if (!host) return;
+    var page = host.closest ? host.closest('.page') : null;
+    if (!page) return;
     var data = getData();
     var snapshot = {
       kind: 'quality',
@@ -473,29 +557,8 @@
       catalog: data && data.catalog,
       version: data && data.version && (data.version.id || data.version.label || '')
     };
-    var card = host.parentNode && host.parentNode.querySelector('[data-vmest-insight-for="data-quality"]');
-    if (!card || !card.isConnected) card = makeCard('Chất lượng dữ liệu');
-    card.setAttribute('data-vmest-insight-for', 'data-quality');
-    var body = card.__body;
-    body.replaceChildren();
-    var statements = analyzeChartData(snapshot);
-    if (!statements.length) {
-      var status = document.createElement('p');
-      status.className = 'vmest-insight-status';
-      status.textContent = 'Chưa có thông tin kiểm kê chất lượng trong phiên dữ liệu này.';
-      body.appendChild(status);
-    } else {
-      var list = document.createElement('ul');
-      statements.forEach(function (sentence, index) {
-        var li = document.createElement('li');
-        li.style.setProperty('--vmest-insight-delay', Math.min(index, 3) * 45 + 'ms');
-        numberRuns.call(li, sentence);
-        list.appendChild(li);
-      });
-      body.appendChild(list);
-    }
-    if (host.parentNode && card.parentNode !== host.parentNode) host.insertAdjacentElement('afterend', card);
-    else if (host.parentNode && card.previousElementSibling !== host) host.insertAdjacentElement('afterend', card);
+    pageInsightContent(page, true);
+    renderInsightGroup(page, 'table:data-quality', 'Chất lượng dữ liệu và danh mục', analyzeChartData(snapshot), 'Chưa có thông tin kiểm kê chất lượng trong phiên dữ liệu này.');
   }
 
   function wrapRefresh(name, callback) {
@@ -514,12 +577,12 @@
 
   function refreshAll() {
     if (typeof document === 'undefined') return;
-    wrapChart('lineChart', 'line');
-    wrapChart('barChart', 'bar');
-    wrapScatter();
-    var canvases = document.querySelectorAll('canvas[id]');
-    Array.prototype.forEach.call(canvases, function (canvas) {
-      if (canvas.__vmestInsightSnapshot) renderCard(canvas, canvas.__vmestInsightSnapshot);
+    ['overview','macro','macro-compare','growth-drivers','sector-agriculture','sector-industry','sector-services','trade','retail-fdi','regional','models','data-status'].forEach(function (id) {
+      var page = document.getElementById(id);
+      if (page) ensurePageSummary(page);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('canvas[id]'), function (canvas) {
+      if (canvas.__vmestInsightSnapshot) renderCanvasInsight(canvas);
     });
     renderPieInsight();
     renderQualityInsight();
@@ -545,7 +608,8 @@
     analyzePie: analyzePie,
     analyzeQuality: analyzeQuality,
     correlationStrength: correlationStrength,
-    iqrOutlier: iqrOutlier
+    iqrOutlier: iqrOutlier,
+    renderPage: renderPage
   });
 
   if (typeof document !== 'undefined') {

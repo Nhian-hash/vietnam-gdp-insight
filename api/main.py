@@ -845,12 +845,26 @@ def dashboard() -> Response:
 @keyframes vmest-insight-enter{from{opacity:0;transform:translateY(7px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.vmest-insight-heading,.vmest-insight-content li{animation:none!important;filter:none!important;transform:none!important}}
 @media(max-width:740px){.vmest-insight-card{margin:10px 0 15px;padding:12px 13px}.vmest-insight-content{line-height:1.62}}
-.vmest-chart-insight-card{margin:9px 0 15px;padding:12px 14px;border-left-width:3px}
-.vmest-chart-insight-card .vmest-insight-heading{margin-bottom:7px}
-.vmest-chart-insight-card .vmest-insight-title{font-size:14px}
-.vmest-chart-insight-card .vmest-insight-source{margin-top:8px;padding-top:7px}
-.dark .vmest-chart-insight-card{background:linear-gradient(120deg,#182b40 0%,#20364c 100%);box-shadow:0 7px 20px rgba(0,0,0,.18)}
-@media(max-width:740px){.vmest-chart-insight-card{margin:8px 0 12px;padding:11px 12px}}
+.vmest-page-summary{box-sizing:border-box;width:100%;min-width:0;margin:0 0 16px;padding:15px 16px;border:1px solid var(--line,#dbe3ee);border-left:4px solid #16866f;border-radius:14px;background:var(--surface,#fff);box-shadow:0 8px 21px rgba(31,55,88,.075);color:var(--text,#29445f);font-family:inherit}
+.vmest-page-summary>.section-head{margin:0 2px 10px}
+.vmest-page-summary>.welcome{margin:0 0 10px}
+.vmest-page-summary>.welcome .welcome-note{min-width:0;width:auto;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;font-family:inherit}
+.vmest-page-summary>.welcome .welcome-note b{color:inherit}
+.vmest-page-summary>.vmest-insight-card{display:block;box-sizing:border-box;width:100%;min-width:0;margin:0;padding:11px 0 0;border:0;border-top:1px solid var(--line,#dbe3ee);border-radius:0;background:transparent;box-shadow:none;color:inherit}
+.vmest-page-summary .vmest-insight-heading{margin:0 0 8px}
+.vmest-page-summary .vmest-insight-title,.vmest-page-summary .vmest-insight-chart-title,.vmest-page-summary .section-head h2,.vmest-page-summary .welcome h1{font-family:inherit;color:var(--text,#18324f)}
+.vmest-page-summary .vmest-insight-content{font-family:inherit;color:var(--text,#29445f)}
+.vmest-page-summary .vmest-insight-content li{color:inherit;font-family:inherit}
+.vmest-page-summary .vmest-insight-chart-list{display:grid;gap:8px;margin:8px 0 0}
+.vmest-page-summary .vmest-insight-chart-group{margin:0;padding:9px 0 0;border-top:1px solid var(--line,#dbe3ee)}
+.vmest-page-summary .vmest-insight-chart-title{margin:0 0 6px;font-size:13px;font-weight:700;line-height:1.45}
+.vmest-page-summary #scatter-summary{color:inherit;font-family:inherit;font-size:inherit;font-weight:400;line-height:1.6}
+.vmest-page-summary .model-callout{margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font-family:inherit;font-size:inherit;box-shadow:none}
+.vmest-page-summary .model-callout strong{display:block;margin:0 0 4px;color:inherit;font-family:inherit;font-size:14px}
+.dark .vmest-page-summary{background:var(--surface,#17283c);border-color:var(--line,#344b61);color:var(--text,#e7edf5);box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.dark .vmest-page-summary>.vmest-insight-card{border-top-color:var(--line,#344b61);background:transparent}
+.dark .vmest-page-summary .vmest-insight-title,.dark .vmest-page-summary .vmest-insight-chart-title,.dark .vmest-page-summary .section-head h2,.dark .vmest-page-summary .welcome h1,.dark .vmest-page-summary .vmest-insight-content{color:var(--text,#e7edf5)}
+@media(max-width:740px){.vmest-page-summary{padding:12px 13px;margin-bottom:13px}}
 </style>
 <script id="vmest-automated-insights">
 (() => {
@@ -859,16 +873,31 @@ def dashboard() -> Response:
   let activeInsightPage=null;
   function mount(id) {
     const page=document.getElementById(id), heading=page&&page.querySelector('h1,h2');
-    if(!page||!heading||page.querySelector('.vmest-insight-card')) return;
+    if(!page||!heading) return;
     const anchor=heading.closest('.section-head')||heading.closest('.welcome')||heading;
-    const card=document.createElement('section'), header=document.createElement('div'), icon=document.createElement('span'), title=document.createElement('h3'), content=document.createElement('div');
-    card.className='vmest-insight-card';
+    let summary=page.querySelector('.vmest-page-summary');
+    if(!summary){
+      summary=document.createElement('section');
+      summary.className='vmest-page-summary';
+      summary.setAttribute('aria-label','Tiêu đề và nhận định của trang');
+      anchor.insertAdjacentElement('beforebegin',summary);
+      summary.appendChild(anchor);
+    }else if(anchor.parentNode!==summary){summary.appendChild(anchor)}
+    let card=summary.querySelector('.vmest-insight-card');
+    if(card){
+      const existingContent=card.querySelector('.vmest-insight-content');
+      if(existingContent&&!state.has(page))state.set(page,{content:existingContent,loading:false,loaded:false});
+      return;
+    }
+    const header=document.createElement('div'), icon=document.createElement('span'), title=document.createElement('h3'), content=document.createElement('div');
+    card=document.createElement('section');
+    card.className='vmest-insight-card vmest-page-insight-card';
     card.setAttribute('aria-labelledby','vmest-insight-title-'+id);
     header.className='vmest-insight-heading';
     icon.className='vmest-insight-icon'; icon.textContent='✦'; icon.setAttribute('aria-hidden','true');
     title.className='vmest-insight-title'; title.id='vmest-insight-title-'+id; title.textContent='Nhận định nhanh';
     content.className='vmest-insight-content'; content.setAttribute('aria-live','polite'); content.setAttribute('aria-busy','false');
-    header.append(icon,title); card.append(header,content); anchor.insertAdjacentElement('afterend',card);
+    header.append(icon,title); card.append(header,content); summary.appendChild(card);
     state.set(page,{content,loading:false,loaded:false});
   }
   function status(content,text,error){
@@ -923,7 +952,7 @@ def dashboard() -> Response:
     }catch(error){
       status(entry.content,error&&error.name==='AbortError'?'Yêu cầu nhận định quá thời gian chờ.':'Không tải được nhận định. '+String(error&&error.message||'Lỗi kết nối.'),true);
       const button=document.createElement('button');button.type='button';button.className='vmest-insight-retry';button.textContent='Thử lại';button.addEventListener('click',()=>load(id,true));entry.content.appendChild(button);
-    }finally{clearTimeout(slow);clearTimeout(timeout);entry.loading=false;entry.content.setAttribute('aria-busy','false');}
+    }finally{clearTimeout(slow);clearTimeout(timeout);entry.loading=false;entry.content.setAttribute('aria-busy','false');if(window.VmestAutomatedInsightEngine&&typeof window.VmestAutomatedInsightEngine.renderPage==='function')window.VmestAutomatedInsightEngine.renderPage(id);}
   }
   function loadActive(){
     let active=null;
@@ -1011,7 +1040,7 @@ def dashboard() -> Response:
   }
 })();
 </script>"""
-    all_scripts = export_script + operations_script + insight_ui_script + chart_motion_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-2"></script>'
+    all_scripts = export_script + operations_script + insight_ui_script + chart_motion_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-3"></script>'
     html, inserted = re.subn(r"</body\s*>", lambda match: all_scripts + match.group(0), html, count=1, flags=re.IGNORECASE)
     if not inserted:
         html += export_script

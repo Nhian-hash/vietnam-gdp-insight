@@ -99,4 +99,7 @@ assert.equal(hookedCanvas.__vmestInsightSnapshot.kind, 'bar');
 assert.deepEqual(Array.from(hookedCanvas.__vmestInsightSnapshot.series[0].values), [4, 1]);
 assert.ok(queued.length >= 3, 'Chart redraws should schedule insight refreshes');
 
+assert.ok(source.includes('vmest-page-summary'), 'Insights should share a page summary block.');
+assert.ok(source.includes('renderExistingNote'), 'Existing table and model notes should join the shared block.');
+assert.ok(!source.includes('vmest-chart-insight-card'), 'Per-chart insight cards should not be created.');
 console.log('V-MEST automated insight tests passed.');
