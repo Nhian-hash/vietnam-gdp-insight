@@ -819,7 +819,7 @@ def dashboard() -> Response:
 </script>"""
     insight_ui_script = r'''<style id="vmest-automated-insights-style">
 .vmest-insight-card{display:block;margin:12px 0 18px;padding:14px 16px;border:1px solid var(--line,#dbe3ee);border-left:4px solid #16866f;border-radius:13px;background:linear-gradient(120deg,rgba(22,134,111,.075),rgba(50,133,223,.045) 60%,var(--surface,#fff));box-shadow:0 7px 19px rgba(31,55,88,.075);color:var(--text,#263445);overflow:visible;max-height:none}
-.vmest-insight-heading{display:flex;align-items:center;gap:10px;margin:0 0 10px;animation:vmest-insight-enter .3s cubic-bezier(.22,1,.36,1) both}
+.vmest-insight-heading{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .vmest-insight-icon{display:inline-grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:rgba(22,134,111,.12);color:#16866f;font-size:16px;font-weight:800}
 .vmest-insight-title{margin:0;color:var(--text,#182334);font-size:15px;font-weight:750;line-height:1.35}
 .vmest-insight-content{padding:0;color:var(--text,#263445);line-height:1.68;overflow:visible;max-height:none}
@@ -850,6 +850,7 @@ def dashboard() -> Response:
 (() => {
   const pages = {overview:'overview',macro:'gdp-real-structure','macro-compare':'macro','growth-drivers':'growth-drivers',agriculture:'agriculture',industry:'industry',services:'services',trade:'trade','retail-fdi':'retail-fdi',regional:'regional',models:'models'};
   const state = new WeakMap();
+  let activeInsightPage=null;
   function mount(id) {
     const page=document.getElementById(id), heading=page&&page.querySelector('h1,h2');
     if(!page||!heading||page.querySelector('.vmest-insight-card')) return;
@@ -892,6 +893,14 @@ def dashboard() -> Response:
     source.appendChild(label); source.appendChild(document.createTextNode(files.map(String).join(', ')));
     content.appendChild(source);
   }
+  function animateCard(page){
+    const card=page&&page.querySelector('.vmest-insight-card');
+    if(!card||typeof card.animate!=='function'||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+    const motion=[{opacity:0,transform:'translateY(7px)',filter:'blur(2px)'},{opacity:1,transform:'translateY(0)',filter:'blur(0)'}];
+    const options={duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'};
+    const heading=card.querySelector('.vmest-insight-heading'); if(heading)heading.animate(motion,options);
+    card.querySelectorAll('.vmest-insight-content li').forEach((item,index)=>item.animate(motion,{...options,delay:Math.min(index,4)*55}));
+  }
   async function load(id,force){
     const page=document.getElementById(id), api=pages[id]; if(!page||!api)return; mount(id);
     const entry=state.get(page); if(!entry||entry.loading||(entry.loaded&&!force))return;
@@ -909,8 +918,14 @@ def dashboard() -> Response:
       const button=document.createElement('button');button.type='button';button.className='vmest-insight-retry';button.textContent='Thử lại';button.addEventListener('click',()=>load(id,true));entry.content.appendChild(button);
     }finally{clearTimeout(slow);clearTimeout(timeout);entry.loading=false;entry.content.setAttribute('aria-busy','false');}
   }
-  function loadActive(){for(const id of Object.keys(pages)){const page=document.getElementById(id);if(page&&getComputedStyle(page).display!=='none'&&page.getBoundingClientRect().height>0)load(id,false);}}
-  for(const id of Object.keys(pages))mount(id);
+  function loadActive(){
+    let active=null;
+    for(const id of Object.keys(pages)){
+      const page=document.getElementById(id);
+      if(page&&getComputedStyle(page).display!=='none'&&page.getBoundingClientRect().height>0){if(active===null)active=id;load(id,false);}
+    }
+    if(active&&active!==activeInsightPage){activeInsightPage=active;animateCard(document.getElementById(active));}
+  }
   document.addEventListener('click',event=>{const link=event.target&&event.target.closest?event.target.closest('[data-page]'):null;const id=link&&link.getAttribute('data-page');if(id&&pages[id])setTimeout(()=>load(id,false),80);},true);
   new MutationObserver(loadActive).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','style']});
   setTimeout(loadActive,0);
