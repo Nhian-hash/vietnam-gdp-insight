@@ -369,13 +369,49 @@
     body.appendChild(bullets);
   }
 
+  function findInsightGroup(page, key) {
+    if (!page) return null;
+    return Array.prototype.find.call(page.querySelectorAll('.vmest-insight-chart-group'), function (item) {
+      return item.getAttribute('data-vmest-insight-for') === key;
+    }) || null;
+  }
+
+  function restoreInsightNote(node) {
+    var parent = node && node.__vmestInsightOriginalParent;
+    if (!parent || !node.parentNode) return;
+    var next = node.__vmestInsightOriginalNext;
+    if (next && next.parentNode === parent) parent.insertBefore(node, next);
+    else parent.appendChild(node);
+    delete node.__vmestInsightOriginalParent;
+    delete node.__vmestInsightOriginalNext;
+  }
+
+  function removeInsightGroup(page, key, node) {
+    var group = findInsightGroup(page, key);
+    if (!group) return;
+    if (node && group.contains(node)) restoreInsightNote(node);
+    var list = group.parentNode;
+    if (list) list.removeChild(group);
+    if (list && list.classList && list.classList.contains('vmest-insight-chart-list') && !list.children.length && list.parentNode) {
+      list.parentNode.removeChild(list);
+    }
+  }
+
   function renderExistingNote(page, selector, key, title) {
     if (!page) return;
     var node = page.querySelector(selector);
+    if (!node || !(node.textContent || '').replace(/\s+/g, '').length) {
+      removeInsightGroup(page, key, node);
+      return;
+    }
     pageInsightContent(page, true);
     var body = ensureInsightGroup(page, key, title);
-    if (!node || !body) return;
-    if (node.parentNode !== body) body.replaceChildren(node);
+    if (!body) return;
+    if (node.parentNode !== body) {
+      node.__vmestInsightOriginalParent = node.parentNode;
+      node.__vmestInsightOriginalNext = node.nextSibling;
+      body.replaceChildren(node);
+    }
   }
 
   function renderCanvasInsight(canvas) {

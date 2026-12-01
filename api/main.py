@@ -919,7 +919,7 @@ def dashboard() -> Response:
   setTimeout(loadActive,0);
 })();
 </script>'''
-    all_scripts = export_script + operations_script + insight_ui_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-3"></script>'
+    all_scripts = export_script + operations_script + insight_ui_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-4"></script>'
     html, inserted = re.subn(r"</body\s*>", lambda match: all_scripts + match.group(0), html, count=1, flags=re.IGNORECASE)
     if not inserted:
         html += export_script
