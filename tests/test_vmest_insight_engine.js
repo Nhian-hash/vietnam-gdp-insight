@@ -24,6 +24,10 @@ includes(line([4, 4, 4]), 'không đổi');
 assert.ok(!line([-2, 0, 3]).join(' ').includes('NaN'));
 assert.ok(!line([-2, 0, 3]).join(' ').includes('Infinity'));
 includes(line([1, null, 4, undefined, 8]), 'tăng');
+includes(line([402.04, 437.71], ['2024', '2025'], 'GDP thực (tỷ USD cố định 2015)'), 'chênh 35,67 tỷ USD');
+includes(line([6.14, 8.02], ['2024', '2025'], 'Tăng trưởng GDP thực (%)'), 'chênh 1,88 điểm phần trăm');
+const unknownUnit = line([2, 5], ['A', 'B'], 'Giá trị chưa rõ').join(' ');
+assert.ok(!unknownUnit.includes('chênh 3 đơn vị'), 'Unknown measures should not be assigned a fabricated generic unit.');
 
 const tied = api.analyzeChartData({
   kind: 'bar',
@@ -41,6 +45,14 @@ const metric = api.analyzeChartData({
 });
 includes(metric, 'Drift');
 includes(metric, 'thấp nhất');
+includes(metric, 'tỷ USD');
+includes(metric, 'chênh 1,3 tỷ USD');
+const mape = api.analyzeChartData({
+  kind: 'bar', title: 'Training Lab', labels: ['Mô hình A', 'Mô hình B'],
+  series: [{ name: 'MAPE (%)', values: [8.2, 10.1] }]
+});
+includes(mape, '8,2%');
+includes(mape, '1,9 điểm phần trăm');
 
 const scatter = api.analyzeChartData({
   kind: 'scatter',
@@ -65,8 +77,10 @@ const quality = api.analyzeChartData({
   version: 'v1'
 });
 includes(quality, '2 mục dữ liệu');
-includes(quality, '1 đạt và 1 có trạng thái cần xem lại');
+includes(quality, '1 đạt và 1 cần xem lại');
 includes(quality, '1 khóa trùng');
+includes(quality, '2 ô dữ liệu trống');
+includes(quality, 'không đồng nghĩa mọi ô đều có giá trị');
 
 assert.deepEqual(Array.from(api.analyzeChartData({ kind: 'line', labels: [], series: [] })), []);
 assert.equal(api.correlationStrength(0.1), 'rất yếu');

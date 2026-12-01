@@ -28,18 +28,52 @@
   }
 
   function isRateSeries(name, title) {
-    return /%|điểm phần trăm|tăng trưởng|lạm phát|tỷ lệ|share|growth/i.test(String(name || '') + ' ' + String(title || ''));
+    return /%|điểm phần trăm|tăng trưởng|lạm phát|tỷ lệ|tỷ trọng|cơ cấu|đóng góp|lãi suất|share|growth|inflation/i.test(String(name || '') + ' ' + String(title || ''));
+  }
+
+  function measureUnit(name, title) {
+    var text = String(name || '') + ' ' + String(title || '');
+    if (/điểm\s*%|điểm phần trăm/i.test(text)) return 'điểm phần trăm';
+    if (/\bMASE\b/i.test(text)) return 'điểm MASE';
+    if (/\bCPI\b/i.test(text) && /(?:=\s*100|chỉ số|index)/i.test(text) && !/%|lạm phát|inflation|yoy/i.test(String(name || ''))) return 'điểm chỉ số';
+    if (isRateSeries(name, title)) return '%';
+    if (/nghìn\s*tỷ\s*vnd/i.test(text)) return 'nghìn tỷ VND';
+    if (/nghìn\s*tỷ\s*usd/i.test(text)) return 'nghìn tỷ USD';
+    if (/tỷ\s*usd/i.test(text)) return 'tỷ USD';
+    if (/tỷ\s*vnd/i.test(text)) return 'tỷ VND';
+    if (/triệu\s*usd/i.test(text)) return 'triệu USD';
+    if (/triệu\s*vnd/i.test(text)) return 'triệu VND';
+    if (/vnd\s*\/\s*usd/i.test(text)) return 'VND/USD';
+    if (/usd\s*\/\s*vnd/i.test(text)) return 'USD/VND';
+    if (/\biip\b|chỉ số|index/i.test(text)) return 'điểm chỉ số';
+    return null;
+  }
+
+  function changeUnit(name, title) {
+    var text = String(name || '') + ' ' + String(title || '');
+    if (/%|MAPE|sMAPE|tăng trưởng|lạm phát|tỷ lệ|tỷ trọng|cơ cấu|đóng góp|lãi suất|share|growth|inflation/i.test(text)) return 'điểm phần trăm';
+    if (/\bMASE\b/i.test(text)) return 'điểm MASE';
+    return measureUnit(name, title);
+  }
+
+  function describeDelta(value, name, title) {
+    var unit = changeUnit(name, title);
+    return number(value) + (unit ? ' ' + unit : ' theo thang đo biểu đồ');
+  }
+
+  function describeMeasure(value, name, title) {
+    var unit = measureUnit(name, title);
+    return number(value) + (unit === '%' ? '%' : unit ? ' ' + unit : '');
   }
 
   function changeText(seriesName, title, first, last) {
     var delta = last.value - first.value;
     var direction = Math.abs(delta) < 1e-10 ? 'không đổi' : delta > 0 ? 'tăng' : 'giảm';
-    var amount = number(Math.abs(delta));
-    var unit = isRateSeries(seriesName, title) ? 'điểm phần trăm' : 'đơn vị';
+    var deltaText = describeDelta(Math.abs(delta), seriesName, title);
     var range = (first.label ? ' từ ' + first.label : '') + ' đến ' + (last.label || 'kỳ cuối');
     var name = String(seriesName || 'Chuỗi dữ liệu');
-    if (direction === 'không đổi') return name + ' không đổi' + range + ', ở mức ' + number(last.value) + '.';
-    return name + ' ' + direction + range + ', chênh ' + amount + ' ' + unit + '.';
+    if (direction === 'không đổi') return name + ' không đổi' + range + ', ở mức ' + describeMeasure(last.value, seriesName, title) + '.';
+    return name + ' ' + direction + range + ', chênh ' + deltaText + '.';
   }
 
   function quartile(sorted, fraction) {
@@ -133,26 +167,26 @@
     if (!rows.length) return [];
     var metricName = String(series.name || title || '').replace(/\s*\(([^)]+)\)/g, ', $1');
     var isErrorMetric = /MAPE|sMAPE|MAE|RMSE|MASE|sai số/i.test(metricName + ' ' + String(title || ''));
+    var unit = measureUnit(series.name, title);
     var sorted = rows.slice().sort(function (a, b) { return isErrorMetric ? a.value - b.value : b.value - a.value; });
     var best = sorted[0];
     var tied = sorted.filter(function (row) { return Math.abs(row.value - best.value) < 1e-10; });
     var prefix = isErrorMetric ? metricName + ' thấp nhất' : 'Cao nhất';
-    var result = [prefix + ': ' + number(best.value) + ' tại ' + tied.map(function (row) {
+    var result = [prefix + ': ' + describeMeasure(best.value, series.name, title) + ' tại ' + tied.map(function (row) {
       return row.label;
     }).join(', ') + '.'];
     if (isErrorMetric && sorted.length > tied.length) {
       var next = sorted[tied.length];
       result.push('Kế tiếp: ' + next.label + ', ' + number(next.value) +
-        '; chênh ' + number(Math.abs(next.value - best.value)) + ' đơn vị.');
+        (unit ? ' ' + unit : '') + '; chênh ' + describeDelta(Math.abs(next.value - best.value), series.name, title) + '.');
     } else if (!isErrorMetric) {
       var minValue = Math.min.apply(null, rows.map(function (row) { return row.value; }));
       var minRows = rows.filter(function (row) { return Math.abs(row.value - minValue) < 1e-10; });
       var maxValue = Math.max.apply(null, rows.map(function (row) { return row.value; }));
-      result[0] = 'Cao nhất: ' + number(maxValue) + ' tại ' + tied.map(function (row) { return row.label; }).join(', ') +
-        '. Thấp nhất: ' + number(minValue) + ' tại ' + minRows.map(function (row) { return row.label; }).join(', ') + '.';
+      result[0] = 'Cao nhất: ' + describeMeasure(maxValue, series.name, title) + ' tại ' + tied.map(function (row) { return row.label; }).join(', ') +
+        '. Thấp nhất: ' + describeMeasure(minValue, series.name, title) + ' tại ' + minRows.map(function (row) { return row.label; }).join(', ') + '.';
       if (rows.some(function (row) { return row.value < 0; })) result.push('Có giá trị âm.');
-      else if (rows.length > 1) result.push('Biên độ: ' + number(maxValue - minValue) +
-        (isRateSeries(metricName, title) ? ' điểm phần trăm.' : ' đơn vị.'));
+      else if (rows.length > 1) result.push('Biên độ: ' + describeDelta(maxValue - minValue, series.name, title) + '.');
     }
     return result.slice(0, 2);
   }
@@ -168,7 +202,7 @@
       var points = validPoints(item, labels);
       if (!points.length) return;
       if (points.length >= 2) lines.push(changeText(item.name, title, points[0], points[points.length - 1]));
-      else lines.push(String(item.name || 'Chuỗi dữ liệu') + ': ' + number(points[0].value) +
+      else lines.push(String(item.name || 'Chuỗi dữ liệu') + ': ' + describeMeasure(points[0].value, item.name, title) +
         (points[0].label ? ' tại ' + points[0].label : '') + '.');
     });
 
@@ -181,8 +215,12 @@
           break;
         }
       }
-      if (latest) lines.push('Dải P80 tại ' + (latest.label || 'kỳ cuối') + ' rộng ' +
-        number(latest.width) + ' đơn vị GDP; độ rộng không thể hiện độ bao phủ thực tế.');
+      if (latest) {
+        var forecastSeries = series.length ? series[series.length - 1] : null;
+        var forecastUnit = forecastSeries && measureUnit(forecastSeries.name, title);
+        lines.push('Dải P80 tại ' + (latest.label || 'kỳ cuối') + ' rộng ' + number(latest.width) +
+          (forecastUnit ? ' ' + forecastUnit : ' theo thang đo GDP') + '; độ rộng không thể hiện độ bao phủ thực tế.');
+      }
     }
     return lines.slice(0, 3);
   }
@@ -219,9 +257,10 @@
     var result = [];
     if (datasets.length) result.push('Danh mục có ' + datasets.length + ' mục dữ liệu' +
       (version ? ', phiên bản ' + String(version) : '') + '.');
-    if (checks.length) result.push('Trong ' + checks.length + ' mục được kiểm tra, ' + passed +
-      ' đạt và ' + (checks.length - passed) + ' có trạng thái cần xem lại; ' + duplicateCount +
-      ' khóa trùng, ' + missingKeyCount + ' khóa thiếu, ' + missingCount + ' ô thiếu.');
+    if (checks.length) result.push('Trong ' + checks.length + ' mục kiểm tra khóa, bản ghi trùng và số dòng, ' + passed +
+      ' đạt và ' + (checks.length - passed) + ' cần xem lại; ' + duplicateCount +
+      ' khóa trùng, ' + missingKeyCount + ' ô khóa thiếu, ' + missingCount +
+      ' ô dữ liệu trống. Trạng thái đạt không đồng nghĩa mọi ô đều có giá trị; cần đối chiếu ghi chú của từng bộ dữ liệu.');
     return result;
   }
 
