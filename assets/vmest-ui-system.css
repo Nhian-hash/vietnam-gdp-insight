@@ -533,6 +533,10 @@ body.vmi-page.dark #vmest-intro .vmi-final-cta[data-category="forecast"]>div>p:l
 #overview .overview-scope-grid > div { display: grid; gap: 5px; min-width: 0; padding: 12px 4px; border-bottom: 1px solid var(--line); }
 #overview .overview-scope-grid span { color: var(--muted); font-size: 11px; }
 #overview .overview-scope-grid strong { color: #243b5c; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+#overview .overview-scope-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#macro-compare .macro-latest-observations { margin-bottom: 14px; }
+#macro-compare .macro-latest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#data-status .data-management-status { grid-template-columns: minmax(0, 1fr); }
 #overview .overview-sector-pie .sector-pie { margin-top: 4px; }
 #overview .overview-model-row .chart-wrap { min-height: 190px; }
 .dark #overview .overview-freshness b,
@@ -558,5 +562,6 @@ body.vmi-page.dark #vmest-intro .vmi-final-cta[data-category="forecast"]>div>p:l
   #overview .overview-macro-grid,
   #overview .overview-scope-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #overview .overview-macro-panel .controls { flex-wrap: wrap; }
+  #macro-compare .macro-latest-grid { grid-template-columns: minmax(0, 1fr); }
 }
 

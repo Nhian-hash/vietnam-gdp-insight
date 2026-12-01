@@ -577,7 +577,7 @@ body{color:#43516a}
 <link rel="stylesheet" href="assets/backtest-arena.css">
 <link rel="stylesheet" href="assets/vmest-motion.css?v=20261201-1">
 <link rel="stylesheet" href="assets/vmest-intro-transition.css?v=20261130-2">
-<link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261201-1">
+<link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261201-4">
 <link rel="stylesheet" href="assets/vmest-brand.css?v=20261130-1">
 </head>
 <body>
@@ -629,7 +629,7 @@ body{color:#43516a}
 
         <div class="overview-grid overview-two">
           <article class="panel overview-panel overview-data-accent">
-            <div class="panel-title">Tăng trưởng GDP theo quý</div><div class="panel-sub" id="overview-quarter-subtitle">So với cùng kỳ · NSO</div>
+            <div class="section-head"><div><div class="panel-title">Tăng trưởng GDP theo quý</div><div class="panel-sub" id="overview-quarter-subtitle">So với cùng kỳ · NSO</div></div><a class="overview-link" href="dashboard.html#macro">Xem chuỗi GDP quý</a></div>
             <div class="chart-wrap small"><canvas id="quarter-chart" data-vmest-insight-managed="true" role="img" aria-label="Tăng trưởng GDP theo quý, so với cùng kỳ"></canvas></div>
             <p class="overview-inline-insight" id="overview-quarter-insight" aria-live="polite">Đang tổng hợp dữ liệu quý…</p>
           </article>
@@ -642,7 +642,7 @@ body{color:#43516a}
         </div>
 
         <article class="panel overview-panel overview-data-accent overview-macro-panel">
-          <div class="section-head"><div><div class="panel-title">Bức tranh kinh tế vĩ mô</div><div class="panel-sub">Giá trị và kỳ quan sát gần nhất theo từng nguồn; các chỉ tiêu không cùng tần suất được ghi riêng.</div></div><div class="controls"><a class="overview-link" href="dashboard.html#trade">Thương mại & IIP</a><a class="overview-link" href="dashboard.html#retail-fdi">Bán lẻ & FDI</a></div></div>
+          <div class="section-head"><div><div class="panel-title">Bức tranh kinh tế vĩ mô</div><div class="panel-sub">Giá trị và kỳ quan sát gần nhất theo từng nguồn; các chỉ tiêu không cùng tần suất được ghi riêng.</div></div><div class="controls"><a class="overview-link" href="dashboard.html#macro-compare">Vĩ mô & tương quan</a><a class="overview-link" href="dashboard.html#trade">Thương mại & IIP</a><a class="overview-link" href="dashboard.html#retail-fdi">Bán lẻ & FDI</a></div></div>
           <div class="overview-macro-grid">
             <div class="overview-metric"><span>Tỷ giá VND/USD</span><strong id="overview-fx">Chưa có dữ liệu</strong><small id="overview-fx-meta">—</small></div>
             <div class="overview-metric"><span>Xuất khẩu</span><strong id="overview-export-value">Chưa có dữ liệu</strong><small id="overview-export-meta">—</small></div>
@@ -672,14 +672,12 @@ body{color:#43516a}
         </div>
 
         <article class="panel overview-panel overview-data-accent overview-scope-panel">
-          <div class="section-head"><div><div class="panel-title">Phạm vi và chất lượng dữ liệu</div><div class="panel-sub">Nguồn, kỳ quan sát và kiểm tra chất lượng của snapshot đang dùng.</div></div><a class="overview-link" href="dashboard.html#data-status">Xem chi tiết dữ liệu</a></div>
+          <div class="section-head"><div><div class="panel-title">Phạm vi và chất lượng dữ liệu</div><div class="panel-sub">Khoảng thời gian của các chuỗi chính và tóm tắt kiểm tra chất lượng.</div></div><div class="controls"><a class="overview-link" href="dashboard.html#regional">Phân tích GRDP địa phương</a><a class="overview-link" href="dashboard.html#data-status">Quản lý dữ liệu</a></div></div>
           <div class="overview-scope-grid">
             <div><span>GDP thực theo năm</span><strong id="overview-scope-annual">—</strong></div>
             <div><span>GDP thực theo quý · giá 2010</span><strong id="overview-scope-quarter-level">—</strong></div>
             <div><span>Tăng trưởng GDP quý</span><strong id="overview-scope-quarter-growth">—</strong></div>
             <div><span>GRDP địa phương</span><strong id="overview-scope-grdp">—</strong></div>
-            <div><span>Bộ dữ liệu trong catalog</span><strong id="overview-scope-catalog">—</strong></div>
-            <div><span>Phiên bản snapshot</span><strong id="overview-scope-version">—</strong></div>
             <div><span>Kiểm tra dữ liệu</span><strong id="overview-scope-quality">—</strong></div>
             <div><span>Nguồn chính</span><strong>World Bank WDI · NSO · IMF IFS</strong></div>
           </div>
@@ -704,6 +702,7 @@ body{color:#43516a}
 
       <section id="macro-compare" class="section page">
         <div class="section-head"><h2>So sánh vĩ mô</h2><span class="sub">So sánh tỷ lệ và chỉ số hóa; không suy diễn quan hệ nhân quả</span></div>
+        <article class="panel macro-latest-observations"><div class="panel-title">Mốc quan sát vĩ mô mới nhất</div><div class="panel-sub">Tỷ giá bình quân tháng theo IMF · kỳ dữ liệu CPI theo NSO</div><div class="data-footer macro-latest-grid"><div class="data-box"><b id="fx-value">—</b><span>VND/USD bình quân tháng<br>kỳ gần nhất</span></div><div class="data-box"><b id="cpi-period">—</b><span>Tháng gần nhất có dữ liệu chỉ số CPI</span></div></div><div class="footnote">Tỷ lệ CPI công bố và chuỗi chỉ số CPI theo tháng có phạm vi riêng; không xem mức CPI tái tạo là số liệu chỉ số chính thức.</div></article>
         <article class="panel"><div class="panel-title">CPI và tỷ giá VND/USD</div><div class="panel-sub">Chỉ số tháng 1/2020 = 100 · trục chung để so diễn biến, không so trực tiếp mức giá với tỷ giá</div><div class="chart-wrap"><canvas id="macro-monthly-chart" role="img" aria-label="CPI và chỉ số tỷ giá đã quy về 100 từ tháng 1 năm 2020"></canvas></div><div class="legend"><span><i class="dot" style="background:#3288e8"></i>CPI</span><span><i class="dot" style="background:#25b886"></i>Tỷ giá VND/USD</span></div></article>
         <div class="grid-main" style="margin-top:14px"><article class="panel"><div class="section-head"><div><div class="panel-title">Scatter: tăng trưởng và chỉ báo vĩ mô</div><div class="panel-sub" id="scatter-summary">Tương quan mô tả · lọc đúng các năm có đủ dữ liệu</div></div><select id="scatter-select" class="select" aria-label="Chọn cặp biến so sánh"></select></div><div class="chart-wrap small"><canvas id="macro-scatter-chart" role="img" aria-label="Scatter so sánh các chỉ báo vĩ mô"></canvas></div></article><article class="panel"><div class="panel-title">Hệ số tương quan theo cặp biến</div><div class="panel-sub">Pearson và Spearman · số quan sát của từng phép so sánh</div><div id="correlation-table" class="table-wrap"></div><div class="footnote">Tương quan chỉ mô tả đồng biến/biến thiên trong mẫu, không chứng minh quan hệ dự báo hoặc nhân quả.</div></article></div>
         <article class="panel" style="margin-top:14px"><div class="section-head"><div><div class="panel-title">Chỉ báo vĩ mô theo năm</div><div class="panel-sub">Tỷ lệ/biến động được giữ đúng cách tính và tần suất trong nguồn</div></div><select id="macro-years" class="select" aria-label="Chọn số năm hiển thị"><option value="10">10 năm gần nhất</option><option value="20">20 năm gần nhất</option><option value="all">Toàn bộ</option></select></div><div id="macro-annual-table" class="table-wrap"></div></article>
@@ -738,7 +737,7 @@ body{color:#43516a}
         </div>
       </section>
 
-      __SECTOR_PAGES__
+__SECTOR_PAGES__
 
       <section id="trade" class="section page">
         <div class="section-head"><h2>Thương mại & sản xuất</h2><div class="controls"><span class="badge">Số liệu tháng 2026: sơ bộ</span><button id="download-trade" class="select export-btn" type="button">Tải ngoại thương</button><button id="download-iip" class="select export-btn" type="button">Tải IIP</button></div></div>
@@ -772,11 +771,10 @@ body{color:#43516a}
 
       <section id="data-status" class="section page">
         <div class="section-head"><h2>Quản lý dữ liệu</h2><div class="controls"><span class="sub">Nguồn, phiên bản và chất lượng dữ liệu</span><button id="download-catalog" class="select export-btn" type="button">Tải danh mục</button><button id="download-version" class="select export-btn" type="button">Tải manifest</button></div></div>
-        <div class="grid-equal">
+        <div class="grid-equal data-management-status">
           <article class="panel"><div class="status-row"><span>GDP quốc gia</span><span>World Bank · năm 2025</span><span class="status-tag">Cập nhật</span></div><div class="status-row"><span>GDP thực quý</span><span>NSDP · 2010-Q1–2025-Q4 · giá 2010</span><span class="status-tag">64 quan sát</span></div><div class="status-row"><span>GDP thực quý mới</span><span>NSDP · 2026-Q1–Q3 · giá 2020</span><span class="status-tag warn">Chuỗi riêng</span></div><div class="status-row"><span>CPI tháng</span><span>NSO · 2026-09</span><span class="status-tag warn">Tái tạo mức</span></div><div class="status-row"><span>Tỷ giá VND/USD</span><span>IMF · 2026-07</span><span class="status-tag">Quan sát</span></div><div class="status-row"><span>Xuất nhập khẩu</span><span>NSO · 2026-09</span><span class="status-tag warn">Sơ bộ</span></div><div class="status-row"><span>IIP tháng</span><span>NSO · 2026-09</span><span class="status-tag warn">Ước tính</span></div><div class="status-row"><span>GRDP địa phương</span><span>NSO · 2018–2025</span><span class="status-tag warn">2025 ước tính</span></div><div class="status-row"><span>Phiên bản dữ liệu</span><span id="data-version-id">—</span><button id="version-download-inline" class="select export-btn" type="button">Manifest</button><a id="version-archive-link" class="select export-btn" href="#" download>Snapshot ZIP</a></div></article>
-          <article class="panel"><div class="panel-title">Tỷ giá và lạm phát mới nhất</div><div class="panel-sub">Hai trục phân tích độc lập; không diễn giải nhân quả</div><div class="data-footer"><div class="data-box"><b id="fx-value">—</b><span>VND/USD bình quân tháng<br>kỳ gần nhất</span></div><div class="data-box"><b id="cpi-period">—</b><span>Tháng CPI có dữ liệu<br>trong bộ cập nhật</span></div><div class="data-box"><b>41 năm</b><span>Chuỗi GDP thực<br>1985–2025</span></div></div><div class="footnote">Chỉ số CPI 2026 được tái tạo từ tỷ lệ lũy kế chính thức làm tròn. GDP tháng spline chỉ để minh họa/giữ tương thích, không dùng huấn luyện hay backtest.</div></article>
         </div>
-        <article class="panel" style="margin-top:14px"><div class="section-head"><div><div class="panel-title">Danh mục cấu trúc và nguồn dữ liệu</div><div class="panel-sub">Tệp đang cấp dữ liệu cho dashboard, tần suất, kỳ bao phủ, trường chính và lưu ý khi phân tích</div></div><button id="download-quality" class="select export-btn" type="button">Tải kiểm tra</button></div><div id="data-quality-summary" class="footnote">—</div><div id="data-catalog" class="table-wrap"></div><div class="footnote">Nhấn tên nguồn để mở trang dữ liệu gốc. Các giá trị được gắn chú thích sơ bộ/tái tạo được giữ đúng trạng thái; không xem tần suất nội suy là quan sát thực.</div><div id="data-quality" class="table-wrap" style="margin-top:14px"></div></article>
+        <article class="panel" style="margin-top:14px"><div class="section-head"><div><div class="panel-title">Danh mục cấu trúc và nguồn dữ liệu</div><div class="panel-sub">Tệp đang cấp dữ liệu cho dashboard, tần suất, kỳ bao phủ, trường chính và lưu ý khi phân tích</div></div><button id="download-quality" class="select export-btn" type="button">Tải kiểm tra</button></div><div id="data-quality-summary" class="footnote">—</div><div id="data-catalog" class="table-wrap"></div><div class="footnote">Nhấn tên nguồn để mở trang dữ liệu gốc. Các giá trị được gắn chú thích sơ bộ/tái tạo được giữ đúng trạng thái; không xem tần suất nội suy là quan sát thực. Chỉ số CPI 2026 được tái tạo từ tỷ lệ lũy kế chính thức đã làm tròn; GDP tháng nội suy spline chỉ phục vụ hiển thị, không phải quan sát và không dùng huấn luyện hoặc backtest.</div><div id="data-quality" class="table-wrap" style="margin-top:14px"></div></article>
       </section>
       <section id="project-info" class="section page">
         <div class="section-head"><div><h2>Thông tin đề tài</h2><span class="sub">Thông tin sinh viên, hướng dẫn, dữ liệu và phương pháp nghiên cứu</span></div></div>
@@ -935,13 +933,11 @@ function overviewRenderModelEvaluation(){
   overviewSetText('overview-model-insight',text);
 }
 function overviewRenderScope(){
-  const annual=(D.gdp||[]).slice().sort((a,b)=>a.year-b.year),quarterLevels=D.quarterlyGDP2010||[],quarterGrowth=D.quarterly||[],grdp=D.grdpYears||[],quality=D.quality||[],passed=quality.filter(row=>row.status==='dat').length,missing=quality.reduce((sum,row)=>sum+(Number(row.missing)||0),0),created=String(D.version&&D.version.created||'').slice(0,10);
+  const annual=(D.gdp||[]).slice().sort((a,b)=>a.year-b.year),quarterLevels=D.quarterlyGDP2010||[],quarterGrowth=D.quarterly||[],grdp=D.grdpYears||[],quality=D.quality||[],passed=quality.filter(row=>row.status==='dat').length,missing=quality.reduce((sum,row)=>sum+(Number(row.missing)||0),0);
   overviewSetText('overview-scope-annual',annual.length?overviewPeriodSpan(annual,'year')+' · '+annual.length+' quan sát':'Chưa có dữ liệu');
   overviewSetText('overview-scope-quarter-level',quarterLevels.length?quarterLevels[0].period+'–'+quarterLevels.at(-1).period+' · '+quarterLevels.length+' quan sát':'Chưa có dữ liệu');
   overviewSetText('overview-scope-quarter-growth',quarterGrowth.length?quarterGrowth[0].period+'–'+quarterGrowth.at(-1).period+' · '+quarterGrowth.length+' quý':'Chưa có dữ liệu');
   overviewSetText('overview-scope-grdp',grdp.length?grdp[0]+'–'+grdp.at(-1)+' · '+(D.latest&&D.latest.provinceCount||'')+' địa phương':'Chưa có dữ liệu');
-  overviewSetText('overview-scope-catalog',(D.catalog||[]).length+' bộ dữ liệu');
-  overviewSetText('overview-scope-version',(D.version&&D.version.id||'Chưa ghi nhận')+(created?' · '+created:''));
   overviewSetText('overview-scope-quality',quality.length?passed+'/'+quality.length+' đạt · '+missing.toLocaleString('vi-VN')+' ô trống':'Chưa có kết quả kiểm tra');
   const cutoffs=D.version&&D.version.cutoff||{},release=cutoffs.cpi_official_release||D.latest&&D.latest.cpiDate,index=cutoffs.cpi||D.latest&&D.latest.cpiIndexDate;
   overviewSetText('overview-cpi-scope-note','CPI công bố tỷ lệ đến '+overviewMonthLabel(release)+'; chuỗi chỉ số CPI dùng cho phân tích theo tháng có phạm vi riêng đến '+overviewMonthLabel(index)+'.');
