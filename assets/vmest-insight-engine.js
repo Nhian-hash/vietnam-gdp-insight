@@ -245,6 +245,7 @@
   function ensurePageSummary(page) {
     if (!page) return null;
     var summary = directChild(page, 'vmest-page-summary');
+    if (summary && page.id === 'overview') summary.classList.add('vmest-page-summary--overview');
     var header = directChild(page, 'section-head') || directChild(page, 'welcome');
     if (!summary && !header) {
       var heading = page.querySelector('h1,h2');
@@ -253,6 +254,7 @@
     if (!summary && header && header.parentNode) {
       summary = document.createElement('section');
       summary.className = 'vmest-page-summary';
+      if (page.id === 'overview') summary.classList.add('vmest-page-summary--overview');
       summary.setAttribute('aria-label', 'Tiêu đề và nhận định của trang');
       header.parentNode.insertBefore(summary, header);
       summary.appendChild(header);
@@ -299,18 +301,24 @@
     return card && card.querySelector('.vmest-insight-content');
   }
 
-  function chartInsightList(page) {
-    var summary = ensurePageSummary(page);
-    if (!summary) return null;
-    var list = directChild(summary, 'vmest-insight-chart-list');
-    if (list) return list;
-    list = document.createElement('div');
-    list.className = 'vmest-insight-chart-list';
-    list.setAttribute('aria-label', 'Nhận định biểu đồ và chỉ số');
-    var card = directChild(summary, 'vmest-insight-card');
-    if (card) card.insertAdjacentElement('afterend', list);
-    else summary.appendChild(list);
-    return list;
+  function insightTarget(page, key) {
+    var node = null;
+    if (key.indexOf('chart:') === 0) {
+      node = page.querySelector('[id="' + key.slice(6) + '"]');
+    } else if (key === 'table:scatter-summary') {
+      node = page.querySelector('#scatter-summary');
+    } else if (key === 'table:model-summary') {
+      node = page.querySelector('.model-callout');
+    } else if (key === 'table:data-quality') {
+      node = page.querySelector('#data-quality-summary');
+    }
+    var panel = node && node.closest ? (node.closest('.panel') || node.closest('article')) : null;
+    var anchor = node;
+    if (node && node.tagName === 'CANVAS') {
+      anchor = node.closest('.chart-wrap') || node;
+      if (anchor.nextElementSibling && anchor.nextElementSibling.classList.contains('legend')) anchor = anchor.nextElementSibling;
+    }
+    return { node: node, panel: panel || page, anchor: anchor };
   }
 
   function addEmphasizedText(element, text) {
@@ -327,24 +335,26 @@
   }
 
   function ensureInsightGroup(page, key, title) {
-    var list = chartInsightList(page);
-    if (!list) return null;
-    var group = Array.prototype.find.call(list.children, function (item) {
+    var target = insightTarget(page, key);
+    if (!target || !target.panel) return null;
+    var group = Array.prototype.find.call(target.panel.querySelectorAll('.vmest-insight-chart-group'), function (item) {
       return item.getAttribute('data-vmest-insight-for') === key;
     });
     if (!group) {
       group = document.createElement('section');
       group.className = 'vmest-insight-chart-group';
       group.setAttribute('data-vmest-insight-for', key);
+      group.setAttribute('aria-label', 'Nhận định cho ' + title);
       var heading = document.createElement('h4');
       heading.className = 'vmest-insight-chart-title';
       group.appendChild(heading);
       var body = document.createElement('div');
       body.className = 'vmest-insight-chart-body';
       group.appendChild(body);
-      list.appendChild(group);
+      if (target.anchor && target.anchor.parentNode === target.panel) target.anchor.insertAdjacentElement('afterend', group);
+      else target.panel.appendChild(group);
     }
-    group.querySelector('.vmest-insight-chart-title').textContent = title;
+    group.querySelector('.vmest-insight-chart-title').textContent = key.indexOf('chart:') === 0 ? 'Nhận định biểu đồ · ' + title : title;
     return group.querySelector('.vmest-insight-chart-body');
   }
 

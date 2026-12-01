@@ -590,6 +590,7 @@ def dashboard() -> Response:
     html = html.replace('src="/assets/backtest-arena.js"', 'src="/assets/backtest-arena.js?v=20261126-2"')
     if "assets/backtest-arena.js" not in html:
         html = html.replace("</body>", '<script src="/assets/backtest-arena.js?v=20261126-2" defer></script>\n</body>', 1)
+    html = html.replace("vmest-ui-system.css?v=20261201-1", "vmest-ui-system.css?v=20261201-2")
     for old_version in (
         "20261127-2",
         "20261127-3",
@@ -834,6 +835,7 @@ def dashboard() -> Response:
       anchor.insertAdjacentElement('beforebegin',summary);
       summary.appendChild(anchor);
     }else if(anchor.parentNode!==summary){summary.appendChild(anchor)}
+    if(id==='overview')summary.classList.add('vmest-page-summary--overview');
     let card=summary.querySelector('.vmest-insight-card');
     if(card){
       const existingContent=card.querySelector('.vmest-insight-content');
@@ -918,7 +920,7 @@ def dashboard() -> Response:
   setTimeout(loadActive,0);
 })();
 </script>'''
-    all_scripts = export_script + operations_script + insight_ui_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-3"></script>'
+    all_scripts = export_script + operations_script + insight_ui_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-4"></script>'
     html, inserted = re.subn(r"</body\s*>", lambda match: all_scripts + match.group(0), html, count=1, flags=re.IGNORECASE)
     if not inserted:
         html += export_script

@@ -20,8 +20,8 @@
   --forecast-accent:#ff9aa7;
 }
 body:not(.vmi-page) {
-  --ui-ink:#20334b;
-  --ui-muted:#5b6d82;
+  --ui-ink:#1b2b3e;
+  --ui-muted:#4b5e73;
   --ui-line:#d7e0e9;
   --ui-surface:#fff;
   --ui-shadow:0 3px 10px rgba(28,54,82,.045);
@@ -146,6 +146,22 @@ body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-
 body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-content li strong { color:#fff; }
 body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-source { color:#bac9d8; border-color:rgba(219,230,240,.24); }
 body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-source strong { color:#f5f8fc; }
+/* The overview metadata sits on a dark hero, so use its own readable surface. */
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome-note {
+  flex:0 1 360px;
+  max-width:360px;
+  padding:11px 14px;
+  border:1px solid #b8c9dc;
+  border-left:4px solid #2563a8;
+  border-radius:11px;
+  background:#f5f8fc;
+  box-shadow:0 3px 10px rgba(5,20,36,.16);
+  color:#263b52;
+  font-size:13px;
+  font-weight:550;
+  line-height:1.5;
+}
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome-note b { color:#123b67; }
 body:not(.vmi-page) .vmest-insight-card {
   display:block;
   min-width:0;
@@ -183,6 +199,30 @@ body:not(.vmi-page) .vmest-insight-source { margin:9px 0 0; padding-top:7px; bor
 body:not(.vmi-page) .vmest-insight-status { margin:0; color:var(--ui-muted); font-size:13px; }
 body:not(.vmi-page) .vmest-insight-error { color:#a6333d; }
 body:not(.vmi-page) .vmest-insight-retry { margin:7px 0 0; border:1px solid var(--ui-line); border-radius:8px; padding:6px 10px; background:var(--ui-surface); color:var(--ui-ink); cursor:pointer; }
+/* Local insights stay beside the chart/table they describe, not in the page header. */
+body:not(.vmi-page) .page.active .vmest-insight-chart-group {
+  min-width:0;
+  margin:12px 0 0;
+  padding:11px 13px;
+  border:1px solid color-mix(in srgb,var(--page-accent,var(--analysis-accent)) 25%,var(--ui-line));
+  border-left:3px solid var(--page-accent,var(--analysis-accent));
+  border-radius:10px;
+  background:color-mix(in srgb,var(--page-accent,var(--analysis-accent)) 5%,var(--ui-surface));
+  color:#263b52;
+}
+body:not(.vmi-page) .page.active .vmest-insight-chart-title {
+  margin:0 0 6px;
+  color:#173653;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:750;
+  line-height:1.4;
+}
+body:not(.vmi-page) .page.active .vmest-insight-chart-body { color:#263b52; font-size:13px; line-height:1.55; }
+body:not(.vmi-page) .page.active .vmest-insight-chart-body ul { display:grid; gap:4px; margin:0; padding-left:18px; }
+body:not(.vmi-page) .page.active .vmest-insight-chart-body li::marker { color:var(--page-accent,var(--analysis-accent)); }
+body:not(.vmi-page) .page.active .vmest-insight-chart-body strong { color:#153f66; font-weight:750; }
+body:not(.vmi-page) .page.active .vmest-insight-chart-body .vmest-insight-status { margin:0; color:#4b5e73; }
 body:not(.vmi-page) .page.active .panel-title { color:var(--page-deep,var(--ui-ink)); font-size:16px; font-weight:700; line-height:1.4; }
 body:not(.vmi-page) .page.active .panel-sub,
 body:not(.vmi-page) .page.active .section-head .sub { color:var(--ui-muted); font-size:12px; line-height:1.55; }
@@ -255,7 +295,7 @@ body:not(.vmi-page) .controls button:hover { border-color:color-mix(in srgb,var(
 /* Dark mode retains the same hierarchy and switches only surface/contrast tokens. */
 body.dark:not(.vmi-page) {
   --ui-ink:#e5edf6;
-  --ui-muted:#b7c5d3;
+  --ui-muted:#c5d1dd;
   --ui-line:#304357;
   --ui-surface:#17283b;
   --ui-shadow:0 3px 10px rgba(0,0,0,.16);
@@ -277,6 +317,14 @@ body.dark:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome h
 body.dark:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome p { color:#d0dce8; }
 body.dark:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome-note { color:#dbe6f0; }
 body.dark:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome-note b { color:#a9c9f5; }
+body.dark:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome-note {
+  border-color:#45617d;
+  border-left-color:#83b6f2;
+  background:#1b3045;
+  box-shadow:0 3px 12px rgba(0,0,0,.22);
+  color:#e5edf6;
+}
+body.dark:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome-note b { color:#c3ddff; }
 body.dark:not(.vmi-page) .vmest-insight-card { color:var(--ui-ink); border-top-color:color-mix(in srgb,var(--page-accent) 35%,var(--ui-line)); }
 body.dark:not(.vmi-page) .vmest-insight-icon { background:color-mix(in srgb,var(--page-accent) 15%,var(--ui-surface)); color:var(--page-accent); }
 body.dark:not(.vmi-page) .vmest-insight-title,
@@ -284,6 +332,16 @@ body.dark:not(.vmi-page) .vmest-insight-content li strong,
 body.dark:not(.vmi-page) .vmest-insight-source strong { color:var(--page-deep,var(--ui-ink)); }
 body.dark:not(.vmi-page) .vmest-insight-source { border-color:var(--ui-line); color:var(--ui-muted); }
 body.dark:not(.vmi-page) .vmest-insight-retry { border-color:var(--ui-line); background:var(--ui-surface); color:var(--ui-ink); }
+body.dark:not(.vmi-page) .page.active .vmest-insight-chart-group {
+  border-color:color-mix(in srgb,var(--page-accent) 38%,var(--ui-line));
+  border-left-color:var(--page-accent);
+  background:color-mix(in srgb,var(--page-accent) 10%,var(--ui-surface));
+  color:#e5edf6;
+}
+body.dark:not(.vmi-page) .page.active .vmest-insight-chart-title,
+body.dark:not(.vmi-page) .page.active .vmest-insight-chart-body strong { color:#f1f6fc; }
+body.dark:not(.vmi-page) .page.active .vmest-insight-chart-body { color:#e0e9f3; }
+body.dark:not(.vmi-page) .page.active .vmest-insight-chart-body .vmest-insight-status { color:#c5d1dd; }
 body.dark:not(.vmi-page) .page.active .panel { border-color:var(--ui-line); background:var(--ui-surface); box-shadow:var(--ui-shadow); }
 body.dark:not(.vmi-page) .page.active .panel:hover { border-color:color-mix(in srgb,var(--page-accent) 30%,var(--ui-line)); box-shadow:0 5px 14px rgba(0,0,0,.22); }
 body.dark:not(.vmi-page) .page.active .panel > .section-head:first-child,
@@ -325,6 +383,8 @@ body.dark:not(.vmi-page) .theme-btn { color:var(--ui-ink); background:var(--ui-s
   body:not(.vmi-page) .page.active > .vmest-page-summary .section-head > .controls { grid-column:1; grid-row:auto; justify-content:flex-start; }
   body:not(.vmi-page) .page.active > .vmest-page-summary .welcome { align-items:stretch; flex-direction:column; gap:13px; }
   body:not(.vmi-page) .page.active > .vmest-page-summary .welcome-note { padding:9px 0 0; border-left:0; border-top:1px solid rgba(219,230,240,.35); }
+  body:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome-note { max-width:none; padding:10px 12px; border:1px solid #b8c9dc; border-left:4px solid #2563a8; }
+  body.dark:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome-note { border-color:#45617d; border-left-color:#83b6f2; }
   body:not(.vmi-page) .page.active .panel { border-radius:13px; }
 }
 @media (max-width:390px) {
