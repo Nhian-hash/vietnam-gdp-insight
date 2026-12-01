@@ -558,9 +558,9 @@ body{color:#43516a}
 .dark .kpi-value,.dark .region-value,.dark .rank,.dark b,.dark strong,.dark .welcome-note b,.dark .model-callout strong{color:#75d69e}
 </style>
 <link rel="stylesheet" href="assets/backtest-arena.css">
-<link rel="stylesheet" href="assets/vmest-motion.css?v=20261130-11">
+<link rel="stylesheet" href="assets/vmest-motion.css?v=20261201-1">
 <link rel="stylesheet" href="assets/vmest-intro-transition.css?v=20261130-2">
-<link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261130-7">
+<link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261201-1">
 <link rel="stylesheet" href="assets/vmest-brand.css?v=20261130-1">
 </head>
 <body>
@@ -884,7 +884,7 @@ bindDownloads();$('quarterly-backtest-horizon').addEventListener('change',render
 document.addEventListener('DOMContentLoaded',()=>{document.body.classList.toggle('dark',window.VmestTheme?.get()==='dark');let initialPage='';try{initialPage=decodeURIComponent(location.hash.slice(1))}catch{}activatePage(PAGE_ROUTE_IDS.has(initialPage)?initialPage:'overview');window.VmestPageMotion?.updateSidebar()},{once:true});
 </script>
 <script src="assets/backtest-arena.js" defer></script>
-<script src="assets/vmest-motion.js?v=20261130-11" defer></script>
+<script src="assets/vmest-motion.js?v=20261201-1" defer></script>
 <script src="assets/chart-depth.js?v=20261130-11" defer></script>
 <script src="assets/chart-interactions.js?v=20261130-9" defer></script>
 <script src="assets/vmest-live.js?v=20261130-9" defer></script>

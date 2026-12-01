@@ -603,17 +603,17 @@ def dashboard() -> Response:
         "20261130-9",
         "20261130-10",
     ):
-        html = html.replace(f"vmest-motion.css?v={old_version}", "vmest-motion.css?v=20261130-11")
-    html = html.replace('href="assets/vmest-motion.css"', 'href="assets/vmest-motion.css?v=20261130-11"')
-    html = html.replace('href="/assets/vmest-motion.css"', 'href="/assets/vmest-motion.css?v=20261130-11"')
+        html = html.replace(f"vmest-motion.css?v={old_version}", "vmest-motion.css?v=20261201-1")
+    html = html.replace('href="assets/vmest-motion.css"', 'href="assets/vmest-motion.css?v=20261201-1"')
+    html = html.replace('href="/assets/vmest-motion.css"', 'href="/assets/vmest-motion.css?v=20261201-1"')
     if "assets/vmest-motion.css" not in html:
-        html = html.replace("</head>", '<link rel="stylesheet" href="/assets/vmest-motion.css?v=20261130-11">\n</head>', 1)
+        html = html.replace("</head>", '<link rel="stylesheet" href="/assets/vmest-motion.css?v=20261201-1">\n</head>', 1)
     for old_version in ("20261126-2", "20261126-3", "20261126-4", "20261126-5", "20261126-6", "20261127-1", "20261127-2", "20261127-3", "20261127-4", "20261130-4", "20261130-5", "20261130-6", "20261130-7", "20261130-8", "20261130-9", "20261130-10"):
-        html = html.replace(f"vmest-motion.js?v={old_version}", "vmest-motion.js?v=20261130-11")
-    html = html.replace('src="assets/vmest-motion.js"', 'src="assets/vmest-motion.js?v=20261130-11"')
-    html = html.replace('src="/assets/vmest-motion.js"', 'src="/assets/vmest-motion.js?v=20261130-11"')
+        html = html.replace(f"vmest-motion.js?v={old_version}", "vmest-motion.js?v=20261201-1")
+    html = html.replace('src="assets/vmest-motion.js"', 'src="assets/vmest-motion.js?v=20261201-1"')
+    html = html.replace('src="/assets/vmest-motion.js"', 'src="/assets/vmest-motion.js?v=20261201-1"')
     if "assets/vmest-motion.js" not in html:
-        html = html.replace("</body>", '<script src="/assets/vmest-motion.js?v=20261130-11" defer></script>\n</body>', 1)
+        html = html.replace("</body>", '<script src="/assets/vmest-motion.js?v=20261201-1" defer></script>\n</body>', 1)
     for old_version in ("20261126-2", "20261126-3", "20261126-4", "20261126-5", "20261126-6", "20261127-1", "20261127-2", "20261127-3", "20261127-4", "20261130-4", "20261130-5", "20261130-6", "20261130-7", "20261130-8", "20261130-9", "20261130-10"):
         html = html.replace(f"chart-depth.js?v={old_version}", "chart-depth.js?v=20261130-11")
     html = html.replace('src="assets/chart-depth.js"', 'src="assets/chart-depth.js?v=20261130-11"')
@@ -817,56 +817,7 @@ def dashboard() -> Response:
   init();
 })();
 </script>"""
-    insight_ui_script = r'''<style id="vmest-automated-insights-style">
-.vmest-insight-card{display:block;box-sizing:border-box;width:100%;min-width:0;flex:1 0 100%;grid-column:1/-1;margin:12px 0 18px;padding:14px 16px;border:1px solid var(--line,#dbe3ee);border-left:4px solid #16866f;border-radius:13px;background:linear-gradient(120deg,#f1f7fc 0%,#fff 100%);box-shadow:0 7px 19px rgba(31,55,88,.075);color:#29445f;overflow:visible;max-height:none}
-.vmest-insight-heading{display:flex;align-items:center;gap:10px;margin:0 0 10px}
-.vmest-insight-icon{display:inline-grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:rgba(22,134,111,.12);color:#16866f;font-size:16px;font-weight:800}
-.vmest-insight-title{margin:0;color:#18324f;font-size:15px;font-weight:750;line-height:1.35}
-.vmest-insight-content{padding:0;color:#29445f;line-height:1.68;overflow:visible;max-height:none}
-.vmest-insight-content ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
-.vmest-insight-content li{position:relative;padding-left:17px;animation:vmest-insight-enter .3s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--vmest-insight-delay,0ms)}
-.vmest-insight-content li::before{position:absolute;top:.69em;left:1px;width:6px;height:6px;border-radius:50%;background:#16866f;content:""}
-.vmest-insight-content li strong{color:#18324f;font-weight:750}
-.vmest-insight-source{margin:11px 0 0;padding-top:9px;border-top:1px solid var(--line,#dbe3ee);color:#536a80;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
-.vmest-insight-source strong{color:#29445f;font-weight:700}
-.vmest-insight-status{margin:0;color:var(--muted,#697789);font-size:13px}
-.vmest-insight-error{color:#a6333d}
-.vmest-insight-retry{margin:8px 0 0;border:1px solid var(--line,#dbe3ee);border-radius:8px;padding:7px 12px;background:var(--surface,#fff);color:var(--text,#182334);cursor:pointer}
-.vmest-insight-retry:focus-visible{outline:3px solid rgba(50,133,223,.42);outline-offset:2px}
-.dark .vmest-insight-card{border-color:#344b61;border-left-color:#46c7a5;background:linear-gradient(120deg,#17283c 0%,#1c3249 100%);box-shadow:0 8px 22px rgba(0,0,0,.2);color:#e7edf5}
-.dark .vmest-insight-title,.dark .vmest-insight-content li strong{color:#f2f6fb}
-.dark .vmest-insight-icon{background:rgba(70,199,165,.16);color:#73dec0}
-.dark .vmest-insight-content,.dark .vmest-insight-source{color:#c6d2df}
-.dark .vmest-insight-source{border-top-color:#344b61}
-.dark .vmest-insight-source strong{color:#f0f5fa}
-.dark .vmest-insight-status{color:#c1ccda}
-.dark .vmest-insight-error{color:#ff9a9f}
-.dark .vmest-insight-retry{border-color:#43566c;background:#203249;color:#f2f6fb}
-@keyframes vmest-insight-enter{from{opacity:0;transform:translateY(7px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
-@media(prefers-reduced-motion:reduce){.vmest-insight-heading,.vmest-insight-content li{animation:none!important;filter:none!important;transform:none!important}}
-@media(max-width:740px){.vmest-insight-card{margin:10px 0 15px;padding:12px 13px}.vmest-insight-content{line-height:1.62}}
-.vmest-page-summary{box-sizing:border-box;width:100%;min-width:0;margin:0 0 16px;padding:15px 16px;border:1px solid var(--line,#dbe3ee);border-left:4px solid #16866f;border-radius:14px;background:var(--surface,#fff);box-shadow:0 8px 21px rgba(31,55,88,.075);color:var(--text,#29445f);font-family:inherit}
-.vmest-page-summary>.section-head{margin:0 2px 10px}
-.vmest-page-summary>.welcome{margin:0 0 10px}
-.vmest-page-summary>.welcome .welcome-note{min-width:0;width:auto;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;font-family:inherit}
-.vmest-page-summary>.welcome .welcome-note b{color:inherit}
-.vmest-page-summary>.vmest-insight-card{display:block;box-sizing:border-box;width:100%;min-width:0;margin:0;padding:11px 0 0;border:0;border-top:1px solid var(--line,#dbe3ee);border-radius:0;background:transparent;box-shadow:none;color:inherit}
-.vmest-page-summary .vmest-insight-heading{margin:0 0 8px}
-.vmest-page-summary .vmest-insight-title,.vmest-page-summary .vmest-insight-chart-title,.vmest-page-summary .section-head h2,.vmest-page-summary .welcome h1{font-family:inherit;color:var(--text,#18324f)}
-.vmest-page-summary .vmest-insight-content{font-family:inherit;color:var(--text,#29445f)}
-.vmest-page-summary .vmest-insight-content li{color:inherit;font-family:inherit}
-.vmest-page-summary .vmest-insight-chart-list{display:grid;gap:8px;margin:8px 0 0}
-.vmest-page-summary .vmest-insight-chart-group{margin:0;padding:9px 0 0;border-top:1px solid var(--line,#dbe3ee)}
-.vmest-page-summary .vmest-insight-chart-title{margin:0 0 6px;font-size:13px;font-weight:700;line-height:1.45}
-.vmest-page-summary #scatter-summary{color:inherit;font-family:inherit;font-size:inherit;font-weight:400;line-height:1.6}
-.vmest-page-summary .model-callout{margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font-family:inherit;font-size:inherit;box-shadow:none}
-.vmest-page-summary .model-callout strong{display:block;margin:0 0 4px;color:inherit;font-family:inherit;font-size:14px}
-.dark .vmest-page-summary{background:var(--surface,#17283c);border-color:var(--line,#344b61);color:var(--text,#e7edf5);box-shadow:0 8px 22px rgba(0,0,0,.2)}
-.dark .vmest-page-summary>.vmest-insight-card{border-top-color:var(--line,#344b61);background:transparent}
-.dark .vmest-page-summary .vmest-insight-title,.dark .vmest-page-summary .vmest-insight-chart-title,.dark .vmest-page-summary .section-head h2,.dark .vmest-page-summary .welcome h1,.dark .vmest-page-summary .vmest-insight-content{color:var(--text,#e7edf5)}
-@media(max-width:740px){.vmest-page-summary{padding:12px 13px;margin-bottom:13px}}
-</style>
-<script id="vmest-automated-insights">
+    insight_ui_script = r'''<script id="vmest-automated-insights">
 (() => {
   const pages = {overview:'overview',macro:'gdp-real-structure','macro-compare':'macro','growth-drivers':'growth-drivers','sector-agriculture':'agriculture','sector-industry':'industry','sector-services':'services',trade:'trade','retail-fdi':'retail-fdi',regional:'regional',models:'models'};
   const state = new WeakMap();
@@ -967,80 +918,7 @@ def dashboard() -> Response:
   setTimeout(loadActive,0);
 })();
 </script>'''
-    # Visual polish for charts and data tables; this is presentation-only.
-    visual_polish_css = """<style id="vmest-visual-polish">
-.panel{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
-.panel:has(.chart-wrap){position:relative;border-color:var(--line);box-shadow:0 8px 22px rgba(28,53,77,.075),inset 0 1px 0 rgba(255,255,255,.72)}
-.panel:has(.chart-wrap)::before{content:"";position:absolute;top:0;left:16px;right:16px;height:3px;border-radius:0 0 5px 5px;background:linear-gradient(90deg,#3285df 0%,#1fa67b 58%,#65c9b2 100%);opacity:.88;pointer-events:none}
-.chart-wrap{position:relative;overflow:hidden;isolation:isolate;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,rgba(50,133,223,.045),transparent 56%,rgba(31,166,123,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.68),0 7px 18px rgba(29,54,79,.055);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
-.chart-wrap canvas{transition:filter .22s ease}
-.chart-wrap::after{content:"";position:absolute;z-index:2;top:-35%;bottom:-35%;left:-42%;width:30%;transform:translateX(-140%) skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.26),transparent);opacity:0;pointer-events:none}
-.chart-wrap.vmest-chart-ready canvas{animation:vmest-chart-rise .72s cubic-bezier(.2,.75,.25,1) both}
-.chart-wrap.vmest-chart-ready::after{animation:vmest-chart-sheen 1.25s .12s ease-out both}
-@keyframes vmest-chart-rise{0%{opacity:0;transform:translateY(10px) scale(.99);filter:saturate(.78)}72%{opacity:1;transform:translateY(-1px) scale(1.003);filter:saturate(1.07)}100%{opacity:1;transform:none;filter:none}}
-@keyframes vmest-chart-sheen{0%{opacity:0;transform:translateX(-140%) skewX(-18deg)}16%{opacity:.42}74%{opacity:.2}100%{opacity:0;transform:translateX(590%) skewX(-18deg)}}
-.table-wrap{border:1px solid var(--line);border-radius:12px;box-shadow:0 5px 16px rgba(29,54,79,.045)}
-.table-wrap .table,.table-wrap table{border-collapse:separate;border-spacing:0}
-.table-wrap .table th,.table-wrap table th{position:sticky;top:0;z-index:1;background:var(--surface,#fff);box-shadow:0 1px 0 var(--line);font-weight:700;letter-spacing:.01em}
-.table-wrap .table td,.table-wrap table td{font-variant-numeric:tabular-nums;transition:background-color .16s ease}
-.table-wrap .table tbody tr:nth-child(even),.table-wrap table tbody tr:nth-child(even){background:rgba(69,116,158,.035)}
-.table-wrap .table tbody tr:hover,.table-wrap table tbody tr:hover{background:rgba(48,137,218,.095)}
-.track{overflow:hidden;border-radius:999px}
-.fill{background:linear-gradient(90deg,#3285df 0%,#19a77b 100%);border-radius:inherit;box-shadow:0 0 12px rgba(36,151,139,.2);transition:width .55s cubic-bezier(.2,.75,.25,1),filter .2s ease}
-.kpi{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
-@media(hover:hover){
-  .panel:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(28,53,77,.11)}
-  .chart-wrap:hover{transform:translateY(-1px);border-color:#9cc9dd;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 11px 24px rgba(36,92,130,.11)}
-  .chart-wrap:hover canvas{filter:saturate(1.08) drop-shadow(0 2px 3px rgba(36,92,130,.12))}
-  .chart-wrap:hover::after{animation:vmest-chart-sheen .95s ease-out}
-  .chart-wrap:hover canvas{transform:scale(1.006)}
-  .kpi:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(28,53,77,.1)}
-  .fill:hover{filter:brightness(1.08)}
-}
-.dark .panel:has(.chart-wrap){box-shadow:0 9px 24px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.025)}
-.dark .chart-wrap{background:linear-gradient(145deg,rgba(66,145,225,.09),transparent 56%,rgba(31,166,123,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 7px 18px rgba(0,0,0,.16)}
-.dark .table-wrap .table th,.dark .table-wrap table th{background:var(--surface,#202637)}
-.dark .table-wrap .table tbody tr:nth-child(even),.dark .table-wrap table tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
-.dark .table-wrap .table tbody tr:hover,.dark .table-wrap table tbody tr:hover{background:rgba(70,151,222,.14)}
-/* vmest-heading-fx */
-.top-title,.welcome h1,.section-head h2{animation:vmest-heading-in .42s cubic-bezier(.2,.75,.25,1) both}
-.top-title{font-weight:800;text-shadow:0 2px 5px rgba(150,15,32,.46),0 0 12px rgba(217,42,58,.22);background-image:linear-gradient(90deg,#b9152b 0%,#e43d51 52%,#f08a55 100%);background-repeat:no-repeat;background-position:center calc(100% - 1px);background-size:68px 4px;padding-bottom:7px;animation:vmest-heading-in .42s cubic-bezier(.2,.75,.25,1) both,vmest-heading-underline .72s .08s ease-out both}
-.welcome h1{text-shadow:0 2px 5px rgba(24,39,57,.24),0 4px 9px rgba(24,39,57,.12)}
-.section-head h2{position:relative;padding-bottom:8px;text-shadow:0 2px 5px rgba(24,39,57,.24),0 4px 9px rgba(24,39,57,.12)}
-.section-head h2::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:4px;border-radius:999px;background:linear-gradient(90deg,#b9152b 0%,#e43d51 58%,#f08a55 100%);box-shadow:0 2px 8px rgba(189,32,52,.4);transform-origin:left;animation:vmest-heading-rule .65s .1s cubic-bezier(.2,.75,.25,1) both}
-.dark .top-title{text-shadow:0 2px 7px rgba(236,79,98,.48),0 0 14px rgba(236,79,98,.25)}
-.dark .welcome h1,.dark .section-head h2{text-shadow:0 2px 7px rgba(0,0,0,.48),0 5px 12px rgba(0,0,0,.22)}
-@keyframes vmest-heading-in{from{opacity:.9;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
-@keyframes vmest-heading-underline{from{background-size:0 4px}to{background-size:68px 4px}}
-@keyframes vmest-heading-rule{from{opacity:.35;transform:scaleX(.2)}to{opacity:1;transform:scaleX(1)}}
-@media(max-width:740px){.panel:has(.chart-wrap)::before{left:12px;right:12px}.chart-wrap{border-radius:11px}}
-@media(hover:none){.chart-wrap:active{transform:scale(.996);box-shadow:0 4px 12px rgba(36,92,130,.12)}}
-@media(prefers-reduced-motion:reduce){.panel,.chart-wrap,.chart-wrap canvas,.chart-wrap::after,.kpi,.fill,.top-title,.welcome h1,.section-head h2{transition:none!important;animation:none!important;transform:none!important;filter:none!important;opacity:1!important}}
-</style>"""
-    if "</head>" in html:
-        html = html.replace("</head>", visual_polish_css + "\n</head>", 1)
-    chart_motion_script = """<script id="vmest-chart-motion">
-(() => {
-  const charts = Array.from(document.querySelectorAll(".chart-wrap"));
-  if (!charts.length) return;
-  const reveal = (chart) => {
-    chart.classList.add("vmest-chart-ready");
-    observer && observer.unobserve(chart);
-  };
-  let observer = null;
-  if ("IntersectionObserver" in window) {
-    observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) reveal(entry.target);
-      }
-    }, { threshold: 0.12, rootMargin: "0px 0px -4% 0px" });
-    charts.forEach((chart) => observer.observe(chart));
-  } else {
-    charts.forEach(reveal);
-  }
-})();
-</script>"""
-    all_scripts = export_script + operations_script + insight_ui_script + chart_motion_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-3"></script>'
+    all_scripts = export_script + operations_script + insight_ui_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-3"></script>'
     html, inserted = re.subn(r"</body\s*>", lambda match: all_scripts + match.group(0), html, count=1, flags=re.IGNORECASE)
     if not inserted:
         html += export_script

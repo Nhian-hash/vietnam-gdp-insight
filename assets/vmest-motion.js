@@ -125,11 +125,12 @@
 
     const title = page.querySelector(".welcome h1, :scope > .section-head h2, .section-head h2");
     const summary = page.querySelector(":scope > .welcome .welcome-note, .arena-summary");
+    const insight = page.querySelector(".vmest-insight-card");
     const kpis = [...page.querySelectorAll(".kpi")].slice(0, 4);
     const panels = [...page.querySelectorAll(".panel")]
       .filter((panel) => !panel.parentElement?.closest(".panel"))
       .slice(0, 5);
-    const nodes = [...new Set([title, summary, ...kpis, ...panels].filter(Boolean))];
+    const nodes = [...new Set([title, summary, insight, ...kpis, ...panels].filter(Boolean))];
 
     // Limit the whole reveal to six 30 ms offsets; table rows remain static.
     nodes.slice(0, 11).forEach((node, index) => {
@@ -151,6 +152,8 @@
     const linkRect = activeLink.getBoundingClientRect();
     const y = nav.scrollTop + linkRect.top - navRect.top;
     const scaleY = Math.max(1, linkRect.height / 3);
+    const accent = getComputedStyle(activeLink).getPropertyValue("--nav-accent").trim();
+    indicator.style.setProperty("--vmest-active-marker-color", accent || "#9aa9b8");
     indicator.style.setProperty("--vmest-active-y", `${y}px`);
     indicator.style.setProperty("--vmest-active-scale", String(scaleY));
     indicator.style.opacity = "1";

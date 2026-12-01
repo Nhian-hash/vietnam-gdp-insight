@@ -1,274 +1,335 @@
-/* V-MEST visual system: presentation-only rules shared by the intro and dashboard. */
+/* V-MEST shared design tokens and restrained dashboard presentation. */
 :root {
-  --analysis-surface: #C2D8FC;
-  --analysis-accent: #1D4ED8;
-  --data-surface: #AAE5D9;
-  --data-accent: #0F766E;
-  --model-surface: #F6DDA0;
-  --model-accent: #92400E;
-  --forecast-surface: #F5C4CF;
-  --forecast-accent: #BE123C;
+  --analysis-surface:#eaf1fc;
+  --analysis-accent:#1d4ed8;
+  --data-surface:#e9f4f1;
+  --data-accent:#0f766e;
+  --model-surface:#fff3df;
+  --model-accent:#965b08;
+  --forecast-surface:#fff0f2;
+  --forecast-accent:#be123c;
 }
 :root[data-vmest-theme="dark"] {
-  --analysis-surface: #142D52;
-  --analysis-accent: #93C5FD;
-  --data-surface: #123D3B;
-  --data-accent: #5EEAD4;
-  --model-surface: #3E2D19;
-  --model-accent: #FCD34D;
-  --forecast-surface: #392034;
-  --forecast-accent: #FDA4AF;
+  --analysis-surface:#172942;
+  --analysis-accent:#9bc6ff;
+  --data-surface:#15322f;
+  --data-accent:#78d5c2;
+  --model-surface:#392b18;
+  --model-accent:#f3c76d;
+  --forecast-surface:#3a202a;
+  --forecast-accent:#ff9aa7;
 }
-
 body:not(.vmi-page) {
-  --ui-ink: #20334b;
-  --ui-muted: #61748b;
-  --ui-line: #d7e2ed;
-  --ui-surface: #ffffff;
-  --ui-shadow: 0 12px 28px rgba(28, 54, 82, .075);
-  background:
-    radial-gradient(ellipse at 90% 3%, rgba(56, 132, 214, .08), transparent 28rem),
-    linear-gradient(180deg, #f0f5fa 0%, #f5f7fa 44%, #edf3f7 100%);
-  color: var(--ui-ink);
-  -webkit-font-smoothing: antialiased;
+  --ui-ink:#20334b;
+  --ui-muted:#5b6d82;
+  --ui-line:#d7e0e9;
+  --ui-surface:#fff;
+  --ui-shadow:0 3px 10px rgba(28,54,82,.045);
+  background:#f3f6fa;
+  color:var(--ui-ink);
+  -webkit-font-smoothing:antialiased;
 }
+body:not(.vmi-page) .app { min-height:100vh; }
+body:not(.vmi-page) .content { width:100%; }
 
-body:not(.vmi-page) .app { min-height: 100vh; }
-body:not(.vmi-page) .content { width: 100%; }
-
-/* The four shared functional families color the page frame and its cards. */
+/* One functional color family per page; chart series colors remain data-driven. */
 body:not(.vmi-page) :is(#overview,#macro,#macro-compare,#growth-drivers,#trade,#retail-fdi) {
-  --page-surface: var(--analysis-surface);
-  --page-accent: var(--analysis-accent);
-  --page-deep: var(--analysis-accent);
-  --page-soft: color-mix(in srgb, var(--page-surface) 30%, var(--ui-surface, #fff));
+  --page-surface:var(--analysis-surface);
+  --page-accent:var(--analysis-accent);
+  --page-deep:var(--analysis-accent);
+  --page-soft:color-mix(in srgb,var(--page-accent) 6%,var(--ui-surface));
 }
 body:not(.vmi-page) :is(#sector-agriculture,#sector-industry,#sector-services,#regional,#data-status) {
-  --page-surface: var(--data-surface);
-  --page-accent: var(--data-accent);
-  --page-deep: var(--data-accent);
-  --page-soft: color-mix(in srgb, var(--page-surface) 30%, var(--ui-surface, #fff));
+  --page-surface:var(--data-surface);
+  --page-accent:var(--data-accent);
+  --page-deep:var(--data-accent);
+  --page-soft:color-mix(in srgb,var(--page-accent) 6%,var(--ui-surface));
 }
 body:not(.vmi-page) #models {
-  --page-surface: var(--model-surface);
-  --page-accent: var(--model-accent);
-  --page-deep: var(--model-accent);
-  --page-soft: color-mix(in srgb, var(--page-surface) 30%, var(--ui-surface, #fff));
+  --page-surface:var(--model-surface);
+  --page-accent:var(--model-accent);
+  --page-deep:var(--model-accent);
+  --page-soft:color-mix(in srgb,var(--page-accent) 6%,var(--ui-surface));
 }
-body:not(.vmi-page) #project-info { --page-accent: #64748b; --page-soft: #f1f5f9; --page-deep: #334155; }
-body.dark:not(.vmi-page) #project-info { --page-accent:#cbd5e1; --page-soft:#243448; --page-deep:#e2e8f0; }
-/* GDP forecast results are a crimson sub-area within the model workspace. */
+body:not(.vmi-page) #project-info {
+  --page-surface:#f1f4f7;
+  --page-accent:#536579;
+  --page-deep:#334155;
+  --page-soft:#f7f9fb;
+}
 body:not(.vmi-page) #models > article.panel:last-of-type {
-  --page-surface: var(--forecast-surface);
-  --page-accent: var(--forecast-accent);
-  --page-deep: var(--forecast-accent);
-  --page-soft: color-mix(in srgb, var(--page-surface) 30%, var(--ui-surface, #fff));
+  --page-surface:var(--forecast-surface);
+  --page-accent:var(--forecast-accent);
+  --page-deep:var(--forecast-accent);
+  --page-soft:color-mix(in srgb,var(--page-accent) 6%,var(--ui-surface));
 }
 
-body:not(.vmi-page) .page.active > .section-head {
-  position: relative;
-  border: 1px solid #d8e3ed;
-  border-left: 4px solid var(--page-accent, #2563eb);
-  border-radius: 15px;
-  background: var(--page-surface, var(--ui-surface, #fff));
-  box-shadow: 0 8px 20px rgba(25, 53, 81, .055);
+/* Page heading and quick insight share one surface; inner elements stay flat. */
+body:not(.vmi-page) .page.active > .vmest-page-summary {
+  min-width:0;
+  margin:0 0 18px;
+  padding:18px 20px;
+  border:1px solid var(--ui-line);
+  border-left:3px solid var(--page-accent,var(--analysis-accent));
+  border-radius:14px;
+  background:var(--page-soft,#f8fafc);
+  color:var(--ui-ink);
 }
-body:not(.vmi-page) .page.active > .section-head h2 { color: var(--page-deep, #1d4ed8); }
-body:not(.vmi-page) .page.active > .section-head .sub { color: #5b7087; }
-body:not(.vmi-page) .page.active > .section-head h2 { font-size: clamp(23px, 2.1vw, 30px); line-height: 1.25; }
-body:not(.vmi-page) .page.active .panel-title { font-size: 15px; }
+body:not(.vmi-page) .page.active > .vmest-page-summary > .section-head,
+body:not(.vmi-page) .page.active > .vmest-page-summary > .welcome {
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  animation:none;
+}
+body:not(.vmi-page) .page.active > .vmest-page-summary > .section-head {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(180px,auto);
+  align-items:center;
+  gap:5px 16px;
+}
+body:not(.vmi-page) .page.active > .vmest-page-summary .section-head h2,
+body:not(.vmi-page) .page.active > .vmest-page-summary .welcome h1 {
+  margin:0;
+  color:var(--page-deep,var(--ui-ink));
+  font-family:inherit;
+  font-size:clamp(23px,2.1vw,30px);
+  font-weight:750;
+  line-height:1.25;
+  letter-spacing:-.025em;
+  text-wrap:balance;
+  text-shadow:none;
+}
+body:not(.vmi-page) .page.active > .vmest-page-summary .section-head h2::before,
+body:not(.vmi-page) .page.active > .vmest-page-summary .section-head h2::after,
+body:not(.vmi-page) .page.active > .vmest-page-summary .welcome h1::before,
+body:not(.vmi-page) .page.active > .vmest-page-summary .welcome h1::after { display:none; }
+body:not(.vmi-page) .page.active > .vmest-page-summary .section-head .sub,
+body:not(.vmi-page) .page.active > .vmest-page-summary .welcome p {
+  max-width:680px;
+  margin:5px 0 0;
+  color:var(--ui-muted);
+  font-size:13px;
+  line-height:1.55;
+}
+body:not(.vmi-page) .page.active > .vmest-page-summary .section-head > .sub { grid-column:1; }
+body:not(.vmi-page) .page.active > .vmest-page-summary .section-head > .controls { grid-column:2; grid-row:1/3; }
+body:not(.vmi-page) .page.active > .vmest-page-summary .welcome { align-items:center; gap:22px; }
+body:not(.vmi-page) .page.active > .vmest-page-summary .welcome-note {
+  min-width:0;
+  padding:0 0 0 14px;
+  border:0;
+  border-left:1px solid rgba(219,230,240,.35);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:#dbe6f0;
+  animation:none;
+}
+body:not(.vmi-page) .page.active > .vmest-page-summary .welcome-note b { color:#a9c9f5; }
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview {
+  border-color:#24445e;
+  background:linear-gradient(115deg,#102238,#173b57);
+  color:#eef4fa;
+}
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome h1 { color:#f5f8fc; }
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome p { color:#d0dce8; }
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome-note { border-left-color:rgba(219,230,240,.35); color:#dbe6f0; }
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome-note b { color:#a9c9f5; }
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-card { color:#e3ebf4; border-top-color:rgba(219,230,240,.28); }
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-title { color:#f5f8fc; }
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-content { color:#e3ebf4; }
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-content li strong { color:#fff; }
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-source { color:#bac9d8; border-color:rgba(219,230,240,.24); }
+body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-source strong { color:#f5f8fc; }
+body:not(.vmi-page) .vmest-insight-card {
+  display:block;
+  min-width:0;
+  margin:14px 0 0;
+  padding:13px 0 0;
+  border:0;
+  border-top:1px solid color-mix(in srgb,var(--page-accent,var(--analysis-accent)) 24%,var(--ui-line));
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:var(--ui-ink);
+  animation:none;
+}
+body:not(.vmi-page) .vmest-insight-heading { display:flex; align-items:center; gap:8px; margin:0 0 8px; }
+body:not(.vmi-page) .vmest-insight-icon {
+  display:grid;
+  place-items:center;
+  flex:0 0 23px;
+  width:23px;
+  height:23px;
+  border-radius:7px;
+  background:color-mix(in srgb,var(--page-accent,var(--analysis-accent)) 10%,white);
+  color:var(--page-accent,var(--analysis-accent));
+  font-size:13px;
+  font-weight:700;
+}
+body:not(.vmi-page) .vmest-insight-title { margin:0; color:var(--page-deep,var(--ui-ink)); font-family:inherit; font-size:14px; font-weight:700; line-height:1.35; }
+body:not(.vmi-page) .vmest-insight-content { color:var(--ui-ink); font-size:14px; line-height:1.6; }
+body:not(.vmi-page) .vmest-insight-content ul { display:grid; gap:5px; margin:0; padding-left:19px; }
+body:not(.vmi-page) .vmest-insight-content li::marker { color:var(--page-accent,var(--analysis-accent)); }
+body:not(.vmi-page) .vmest-insight-content li { animation:none; }
+body:not(.vmi-page) .vmest-insight-content li strong,
+body:not(.vmi-page) .vmest-insight-source strong { color:var(--page-deep,var(--ui-ink)); font-weight:700; }
+body:not(.vmi-page) .vmest-insight-source { margin:9px 0 0; padding-top:7px; border-top:1px solid var(--ui-line); color:var(--ui-muted); font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+body:not(.vmi-page) .vmest-insight-status { margin:0; color:var(--ui-muted); font-size:13px; }
+body:not(.vmi-page) .vmest-insight-error { color:#a6333d; }
+body:not(.vmi-page) .vmest-insight-retry { margin:7px 0 0; border:1px solid var(--ui-line); border-radius:8px; padding:6px 10px; background:var(--ui-surface); color:var(--ui-ink); cursor:pointer; }
+body:not(.vmi-page) .page.active .panel-title { color:var(--page-deep,var(--ui-ink)); font-size:16px; font-weight:700; line-height:1.4; }
 body:not(.vmi-page) .page.active .panel-sub,
-body:not(.vmi-page) .page.active .section-head .sub { font-size: 12px; line-height: 1.55; }
-body:not(.vmi-page) .page.active .table { font-size: 12px; }
-/* The overview welcome card is dark even when the dashboard uses light mode. */
-body:not(.vmi-page) .welcome p { color: #c8d8e8; }
-body:not(.vmi-page) .welcome-note {
-  border-color:color-mix(in srgb,var(--analysis-accent) 28%,#d8e3ed);
-  background:var(--analysis-surface);
-  color:#263c53;
-}
-body:not(.vmi-page) .welcome-note b { color:var(--analysis-accent); }
-body:not(.vmi-page) .page.active .model-callout {
-  border:1px solid color-mix(in srgb,var(--page-accent) 25%,#d7e2ed);
-  background:color-mix(in srgb,var(--page-surface) 82%,white);
-  color:var(--page-deep);
-}
-
-/* Category surfaces stay visible at rest; chart/table canvases remain neutral. */
-body:not(.vmi-page) .page.active .kpi {
-  --kpi-accent: var(--page-accent, #2563eb);
-  position: relative;
-  min-height: 126px;
-  padding: 17px 18px 15px;
-  overflow: hidden;
-  border: 1px solid #d8e3ed;
-  border-top: 3px solid var(--kpi-accent);
-  border-radius: 16px;
-  background: var(--page-surface, var(--ui-surface, #fff));
-  box-shadow: 0 7px 18px rgba(30, 58, 86, .055);
-  transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s ease, border-color .2s ease;
-}
-body:not(.vmi-page) .page.active .kpi::before,
-body:not(.vmi-page) .page.active .kpi::after { display: none !important; }
-body:not(.vmi-page) .page.active .kpi:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--kpi-accent) 35%, #d8e3ed);
-  box-shadow: 0 14px 26px rgba(30, 58, 86, .105);
-}
-body:not(.vmi-page) .page.active .kpi-head { color: #52677e; font-size: 12px; font-weight: 650; }
-body:not(.vmi-page) .page.active .kpi-icon {
-  color: var(--kpi-accent);
-  background: rgba(255,255,255,.68);
-  border: 1px solid color-mix(in srgb, var(--kpi-accent) 16%, white);
-}
-body:not(.vmi-page) .page.active .kpi-value { color: var(--kpi-accent); font-size: clamp(24px, 2.2vw, 31px); line-height: 1.14; }
-body:not(.vmi-page) .page.active .kpi-foot { color: #5c7187; font-size: 11px; line-height: 1.45; }
-
-/* Functional panels use their category surface; chart and table canvases stay neutral. */
-body:not(.vmi-page) .page.active .panel {
-  border-color: color-mix(in srgb, var(--page-accent, #2563eb) 17%, #d7e2ed);
-  background: var(--page-surface, var(--ui-surface, #fff));
-  box-shadow: 0 9px 22px rgba(25, 52, 79, .065), 0 1px 2px rgba(25, 52, 79, .035);
-  transition: transform .2s cubic-bezier(.22,1,.36,1), border-color .2s ease, box-shadow .2s ease;
-}
-body:not(.vmi-page) .page.active .panel:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--page-accent, #2563eb) 28%, #d7e2ed);
-  box-shadow: 0 14px 28px rgba(25, 52, 79, .09);
-}
+body:not(.vmi-page) .page.active .section-head .sub { color:var(--ui-muted); font-size:12px; line-height:1.55; }
+body:not(.vmi-page) .page.active .table { font-size:12px; }
+body:not(.vmi-page) .page.active .panel { border-color:var(--ui-line); background:var(--ui-surface); box-shadow:var(--ui-shadow); transition:border-color .16s ease,box-shadow .16s ease; }
+body:not(.vmi-page) .page.active .panel:hover { border-color:color-mix(in srgb,var(--page-accent,var(--analysis-accent)) 24%,var(--ui-line)); box-shadow:0 5px 14px rgba(28,54,82,.07); }
 body:not(.vmi-page) .page.active .panel > .section-head:first-child,
 body:not(.vmi-page) .page.active .panel > .panel-title:first-child,
-body:not(.vmi-page) .page.active .panel .section-head:first-child {
-  border-bottom-color: color-mix(in srgb, var(--page-accent, #2563eb) 18%, #dfe6ed);
-}
+body:not(.vmi-page) .page.active .panel .section-head:first-child { margin:0 0 12px; padding:0 0 9px; border:0; border-bottom:1px solid var(--ui-line); border-radius:0; background:transparent; box-shadow:none; }
 body:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title,
 body:not(.vmi-page) .page.active .panel > .panel-title:first-child,
-body:not(.vmi-page) .page.active .panel .section-head:first-child .panel-title { color: var(--page-deep, #20334b); }
-body:not(.vmi-page) .page.active .chart-wrap,
-body:not(.vmi-page) .page.active .arena-chart-wrap {
-  border-color: color-mix(in srgb, var(--page-accent, #2563eb) 14%, #dce5ee);
-  background: linear-gradient(180deg, #fbfdff, #f5f8fb);
+body:not(.vmi-page) .page.active .panel .section-head:first-child .panel-title { color:var(--page-deep,var(--ui-ink)); }
+body:not(.vmi-page) .page.active .kpi {
+  --kpi-accent:var(--page-accent,var(--analysis-accent));
+  min-height:116px;
+  padding:16px 17px;
+  border:1px solid var(--ui-line);
+  border-top:2px solid var(--kpi-accent);
+  border-radius:14px;
+  background:var(--ui-surface);
+  box-shadow:var(--ui-shadow);
+  transition:border-color .16s ease,box-shadow .16s ease;
 }
-body:not(.vmi-page) .page.active .table-wrap { border-color: #d8e3ed; background: rgba(255,255,255,.88); }
-body:not(.vmi-page) .page.active .table thead { background: #f1f5f9; }
-body:not(.vmi-page) .page.active .table tbody tr:nth-child(even) { background: #f8fafc; }
-body:not(.vmi-page) .page.active .table tbody tr:hover { background: color-mix(in srgb, var(--page-accent, #2563eb) 8%, white) !important; }
+body:not(.vmi-page) .page.active .kpi::before,
+body:not(.vmi-page) .page.active .kpi::after { display:none; }
+body:not(.vmi-page) .page.active .kpi:hover { border-color:color-mix(in srgb,var(--kpi-accent) 28%,var(--ui-line)); box-shadow:0 5px 14px rgba(28,54,82,.07); }
+body:not(.vmi-page) .page.active .kpi-head { color:var(--ui-muted); font-size:12px; font-weight:650; }
+body:not(.vmi-page) .page.active .kpi-icon { color:var(--kpi-accent); background:color-mix(in srgb,var(--kpi-accent) 8%,var(--ui-surface)); border:0; }
+body:not(.vmi-page) .page.active .kpi-value { color:var(--kpi-accent); font-size:clamp(24px,2.2vw,31px); line-height:1.14; font-variant-numeric:tabular-nums; }
+body:not(.vmi-page) .page.active .kpi-foot { color:var(--ui-muted); font-size:11px; line-height:1.45; }
+body:not(.vmi-page) .page.active .chart-wrap,
+body:not(.vmi-page) .page.active .arena-chart-wrap { border:0; background:transparent; box-shadow:none; }
+body:not(.vmi-page) .page.active .table-wrap { overflow:auto; border:0; background:transparent; box-shadow:none; }
+body:not(.vmi-page) .page.active .table thead { background:#f1f4f7; }
+body:not(.vmi-page) .page.active .table tbody tr:nth-child(even) { background:#f7f9fb; }
+body:not(.vmi-page) .page.active .table tbody tr:hover { background:color-mix(in srgb,var(--page-accent,var(--analysis-accent)) 7%,var(--ui-surface)) !important; }
 body:not(.vmi-page) .page.active .data-box,
 body:not(.vmi-page) .page.active .mini,
 body:not(.vmi-page) .page.active .arena-note,
 body:not(.vmi-page) .page.active .arena-summary,
-body:not(.vmi-page) .page.active .arena-toggle {
-  border-color: color-mix(in srgb, var(--page-accent, #2563eb) 20%, #dbe5ee);
-  background: color-mix(in srgb, var(--page-surface, #eff6ff) 76%, white);
-}
+body:not(.vmi-page) .page.active .arena-toggle { border-color:color-mix(in srgb,var(--page-accent,var(--analysis-accent)) 20%,var(--ui-line)); background:color-mix(in srgb,var(--page-accent,var(--analysis-accent)) 4%,var(--ui-surface)); box-shadow:none; }
+body:not(.vmi-page) .page.active .data-box b { color:var(--page-accent,var(--analysis-accent)); }
+body:not(.vmi-page) .page.active .model-callout { border:0; border-left:3px solid var(--page-accent); background:transparent; color:var(--ui-ink); }
 
-/* Match the selected navigation item to the active analysis family. */
-body:not(.vmi-page) .nav .nav-link.active[data-page] {
-  --nav-accent: var(--analysis-accent);
-  box-shadow: inset 3px 0 0 var(--nav-accent), 0 7px 18px rgba(5,14,27,.14);
-}
+/* The selected navigation item uses the same functional color as its page. */
+body:not(.vmi-page) .nav .nav-link.active[data-page] { --nav-accent:var(--analysis-accent); box-shadow:inset 3px 0 0 var(--nav-accent); }
 body:not(.vmi-page) .nav .nav-link.active[data-page="overview"],
 body:not(.vmi-page) .nav .nav-link.active[data-page="macro"],
 body:not(.vmi-page) .nav .nav-link.active[data-page="macro-compare"],
 body:not(.vmi-page) .nav .nav-link.active[data-page="growth-drivers"],
 body:not(.vmi-page) .nav .nav-link.active[data-page="trade"],
-body:not(.vmi-page) .nav .nav-link.active[data-page="retail-fdi"] {
-  --nav-accent: var(--analysis-accent);
-  background: color-mix(in srgb, var(--analysis-surface) 58%, transparent);
-}
+body:not(.vmi-page) .nav .nav-link.active[data-page="retail-fdi"] { --nav-accent:var(--analysis-accent); background:color-mix(in srgb,var(--analysis-accent) 12%,transparent); }
 body:not(.vmi-page) .nav .nav-link.active[data-page="sector-agriculture"],
 body:not(.vmi-page) .nav .nav-link.active[data-page="sector-industry"],
 body:not(.vmi-page) .nav .nav-link.active[data-page="sector-services"],
 body:not(.vmi-page) .nav .nav-link.active[data-page="regional"],
-body:not(.vmi-page) .nav .nav-link.active[data-page="data-status"] {
-  --nav-accent: var(--data-accent);
-  background: color-mix(in srgb, var(--data-surface) 58%, transparent);
-}
-body:not(.vmi-page) .nav .nav-link.active[data-page="models"] {
-  --nav-accent: var(--model-accent);
-  background: color-mix(in srgb, var(--model-surface) 58%, transparent);
-}
-body:not(.vmi-page) .nav .nav-link.active[data-page="project-info"] { --nav-accent:#cbd5e1; background:rgba(148,163,184,.12); }
-body:not(.vmi-page) .nav .nav-link.active .nav-icon { color: var(--nav-accent); }
-
+body:not(.vmi-page) .nav .nav-link.active[data-page="data-status"] { --nav-accent:var(--data-accent); background:color-mix(in srgb,var(--data-accent) 12%,transparent); }
+body:not(.vmi-page) .nav .nav-link.active[data-page="models"] { --nav-accent:var(--model-accent); background:color-mix(in srgb,var(--model-accent) 12%,transparent); }
+body:not(.vmi-page) .nav .nav-link.active[data-page="project-info"] { --nav-accent:#94a3b8; background:rgba(148,163,184,.1); }
+body:not(.vmi-page) .nav .nav-link.active .nav-icon { color:var(--nav-accent); }
 body:not(.vmi-page) .select,
 body:not(.vmi-page) .export-btn,
 body:not(.vmi-page) .theme-btn,
-body:not(.vmi-page) .controls button { border-radius: 10px; transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
-body:not(.vmi-page) :is(button, a, select, input, [tabindex]):focus-visible { outline: 3px solid var(--model-accent); outline-offset: 3px; }
+body:not(.vmi-page) .controls button { border-radius:9px; transition:background-color .16s ease,border-color .16s ease,transform .16s ease; }
+body:not(.vmi-page) :is(button,a,select,input,[tabindex]):focus-visible { outline:3px solid var(--page-accent,var(--analysis-accent)); outline-offset:2px; }
 body:not(.vmi-page) .select:hover,
 body:not(.vmi-page) .export-btn:hover,
-body:not(.vmi-page) .controls button:hover { border-color: color-mix(in srgb, var(--page-accent, #2563eb) 38%, #cbd7e3); box-shadow: 0 5px 12px rgba(32,60,88,.08); }
+body:not(.vmi-page) .controls button:hover { border-color:color-mix(in srgb,var(--page-accent,var(--analysis-accent)) 35%,var(--ui-line)); box-shadow:none; }
 
-/* Dark mode uses the paired dark functional surfaces from the same tokens. */
+/* Dark mode retains the same hierarchy and switches only surface/contrast tokens. */
 body.dark:not(.vmi-page) {
-  --ui-ink: #e5edf6;
-  --ui-muted: #adbed0;
-  --ui-line: #30465b;
-  --ui-surface: #17283b;
-  background:
-    radial-gradient(ellipse at 90% 0%, rgba(33,112,160,.15), transparent 30rem),
-    linear-gradient(180deg, #101c2b, #111d2b 52%, #0f1a28);
+  --ui-ink:#e5edf6;
+  --ui-muted:#b7c5d3;
+  --ui-line:#304357;
+  --ui-surface:#17283b;
+  --ui-shadow:0 3px 10px rgba(0,0,0,.16);
+  background:#101b2a;
+  color:var(--ui-ink);
 }
-body.dark:not(.vmi-page) .page.active > .section-head {
-  border-color: color-mix(in srgb, var(--page-accent, #60a5fa) 33%, #26384b);
-  border-left-color: var(--page-accent, #60a5fa);
-  background: var(--page-surface, #142337);
-  box-shadow: 0 9px 22px rgba(0,0,0,.15);
-}
-body.dark:not(.vmi-page) .page.active > .section-head h2 { color: var(--page-deep, #f0f5fb); }
-body.dark:not(.vmi-page) .page.active > .section-head .sub { color: #bdc9d7; }
-body.dark:not(.vmi-page) .page.active .kpi {
-  border-color: #34485d;
-  border-top-color: var(--kpi-accent, var(--page-accent, #60a5fa));
-  background: var(--page-surface, #142236);
-  box-shadow: 0 8px 20px rgba(0,0,0,.18);
-}
-body.dark:not(.vmi-page) .page.active .kpi-head,
-body.dark:not(.vmi-page) .page.active .kpi-foot { color: #b6c5d5; }
-body.dark:not(.vmi-page) .welcome-note { border-color:color-mix(in srgb,var(--analysis-accent) 36%,#26384b); background:var(--analysis-surface); color:#e5edf6; }
-body.dark:not(.vmi-page) .welcome-note b { color:var(--analysis-accent); }
-body.dark:not(.vmi-page) .page.active .model-callout { border-color:color-mix(in srgb,var(--page-accent) 38%,#26384b); background:color-mix(in srgb,var(--page-surface) 78%,#101c2b); color:var(--page-deep); }
-body.dark:not(.vmi-page) .page.active .kpi-icon { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); }
-body.dark:not(.vmi-page) .page.active .panel {
-  border-color: color-mix(in srgb, var(--page-accent, #60a5fa) 20%, #30465b);
-  background: var(--page-surface, #142235);
-  box-shadow: 0 9px 23px rgba(0,0,0,.2);
-}
+body.dark:not(.vmi-page) :is(#overview,#macro,#macro-compare,#growth-drivers,#trade,#retail-fdi) { --page-soft:color-mix(in srgb,var(--analysis-accent) 9%,var(--ui-surface)); }
+body.dark:not(.vmi-page) :is(#sector-agriculture,#sector-industry,#sector-services,#regional,#data-status) { --page-soft:color-mix(in srgb,var(--data-accent) 9%,var(--ui-surface)); }
+body.dark:not(.vmi-page) #models { --page-soft:color-mix(in srgb,var(--model-accent) 9%,var(--ui-surface)); }
+body.dark:not(.vmi-page) #project-info { --page-surface:#1b2a3b; --page-accent:#cbd5e1; --page-deep:#e2e8f0; --page-soft:#202f40; }
+body.dark:not(.vmi-page) #models > article.panel:last-of-type { --page-soft:color-mix(in srgb,var(--forecast-accent) 9%,var(--ui-surface)); }
+body.dark:not(.vmi-page) .page.active > .vmest-page-summary { border-color:var(--ui-line); background:var(--page-soft); color:var(--ui-ink); }
+body.dark:not(.vmi-page) .page.active > .vmest-page-summary--overview { border-color:#29445b; background:linear-gradient(115deg,#0d1e31,#15344c); color:#eef4fa; }
+body.dark:not(.vmi-page) .page.active > .vmest-page-summary .section-head h2,
+body.dark:not(.vmi-page) .page.active > .vmest-page-summary .welcome h1 { color:var(--page-deep,var(--ui-ink)); }
+body.dark:not(.vmi-page) .page.active > .vmest-page-summary .section-head .sub,
+body.dark:not(.vmi-page) .page.active > .vmest-page-summary .welcome p { color:var(--ui-muted); }
+body.dark:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome h1 { color:#f5f8fc; }
+body.dark:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome p { color:#d0dce8; }
+body.dark:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome-note { color:#dbe6f0; }
+body.dark:not(.vmi-page) .page.active > .vmest-page-summary--overview .welcome-note b { color:#a9c9f5; }
+body.dark:not(.vmi-page) .vmest-insight-card { color:var(--ui-ink); border-top-color:color-mix(in srgb,var(--page-accent) 35%,var(--ui-line)); }
+body.dark:not(.vmi-page) .vmest-insight-icon { background:color-mix(in srgb,var(--page-accent) 15%,var(--ui-surface)); color:var(--page-accent); }
+body.dark:not(.vmi-page) .vmest-insight-title,
+body.dark:not(.vmi-page) .vmest-insight-content li strong,
+body.dark:not(.vmi-page) .vmest-insight-source strong { color:var(--page-deep,var(--ui-ink)); }
+body.dark:not(.vmi-page) .vmest-insight-source { border-color:var(--ui-line); color:var(--ui-muted); }
+body.dark:not(.vmi-page) .vmest-insight-retry { border-color:var(--ui-line); background:var(--ui-surface); color:var(--ui-ink); }
+body.dark:not(.vmi-page) .page.active .panel { border-color:var(--ui-line); background:var(--ui-surface); box-shadow:var(--ui-shadow); }
+body.dark:not(.vmi-page) .page.active .panel:hover { border-color:color-mix(in srgb,var(--page-accent) 30%,var(--ui-line)); box-shadow:0 5px 14px rgba(0,0,0,.22); }
 body.dark:not(.vmi-page) .page.active .panel > .section-head:first-child,
 body.dark:not(.vmi-page) .page.active .panel > .panel-title:first-child,
-body.dark:not(.vmi-page) .page.active .panel .section-head:first-child { border-bottom-color: #34485d; }
-body.dark:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title,
-body.dark:not(.vmi-page) .page.active .panel > .panel-title:first-child,
-body.dark:not(.vmi-page) .page.active .panel .section-head:first-child .panel-title { color: var(--page-deep, #f0f5fb); }
+body.dark:not(.vmi-page) .page.active .panel .section-head:first-child { border-bottom-color:var(--ui-line); }
+body.dark:not(.vmi-page) .page.active .kpi { border-color:var(--ui-line); border-top-color:var(--kpi-accent); background:var(--ui-surface); box-shadow:var(--ui-shadow); }
+body.dark:not(.vmi-page) .page.active .kpi-head,
+body.dark:not(.vmi-page) .page.active .kpi-foot { color:var(--ui-muted); }
+body.dark:not(.vmi-page) .page.active .kpi-icon { background:color-mix(in srgb,var(--kpi-accent) 12%,var(--ui-surface)); border:0; }
 body.dark:not(.vmi-page) .page.active .chart-wrap,
-body.dark:not(.vmi-page) .page.active .arena-chart-wrap { border-color: #34495e; background: linear-gradient(180deg,#17283b,#122135); }
-body.dark:not(.vmi-page) .page.active .table-wrap { border-color: #34495e; background: #17283b; }
-body.dark:not(.vmi-page) .page.active .table thead { background: #1b2b3e; }
-body.dark:not(.vmi-page) .page.active .table tbody tr:nth-child(even) { background: rgba(255,255,255,.025); }
-body.dark:not(.vmi-page) .page.active .table tbody tr:hover { background: color-mix(in srgb, var(--page-accent, #60a5fa) 16%, #1b2b3e) !important; }
+body.dark:not(.vmi-page) .page.active .arena-chart-wrap,
+body.dark:not(.vmi-page) .page.active .table-wrap { border:0; background:transparent; box-shadow:none; }
+body.dark:not(.vmi-page) .page.active .table thead { background:#1d2d40; }
+body.dark:not(.vmi-page) .page.active .table tbody tr:nth-child(even) { background:rgba(255,255,255,.025); }
+body.dark:not(.vmi-page) .page.active .table tbody tr:hover { background:color-mix(in srgb,var(--page-accent) 12%,var(--ui-surface)) !important; }
 body.dark:not(.vmi-page) .page.active .data-box,
 body.dark:not(.vmi-page) .page.active .mini,
 body.dark:not(.vmi-page) .page.active .arena-note,
 body.dark:not(.vmi-page) .page.active .arena-summary,
-body.dark:not(.vmi-page) .page.active .arena-toggle { border-color: #34495e; background: color-mix(in srgb, var(--page-accent, #60a5fa) 11%, #17283b); }
+body.dark:not(.vmi-page) .page.active .arena-toggle { border-color:var(--ui-line); background:color-mix(in srgb,var(--page-accent) 7%,var(--ui-surface)); }
+body.dark:not(.vmi-page) .page.active .data-box b { color:var(--page-accent); }
+body.dark:not(.vmi-page) .page.active .model-callout { border-left-color:var(--page-accent); background:transparent; color:var(--ui-ink); }
+body.dark:not(.vmi-page) .select,
+body.dark:not(.vmi-page) .export-btn,
+body.dark:not(.vmi-page) .theme-btn { color:var(--ui-ink); background:var(--ui-surface); border-color:var(--ui-line); }
 
-@media (min-width: 741px) and (max-width: 1180px) {
-  body:not(.vmi-page) .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); }
+@media (min-width:741px) and (max-width:1180px) {
+  body:not(.vmi-page) .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
-@media (max-width: 980px) {
+@media (max-width:980px) {
   body:not(.vmi-page) .grid-main,
   body:not(.vmi-page) .grid-equal,
-  body:not(.vmi-page) .model-layout { grid-template-columns: minmax(0,1fr); }
+  body:not(.vmi-page) .model-layout { grid-template-columns:minmax(0,1fr); }
 }
-@media (max-width: 740px) {
-  body:not(.vmi-page) .content { padding: 18px 14px 38px; }
-  body:not(.vmi-page) .page.active > .section-head { padding: 13px 14px; }
-  body:not(.vmi-page) .page.active .panel { border-radius: 16px; }
+@media (max-width:740px) {
+  body:not(.vmi-page) .content { padding:18px 14px 38px; }
+  body:not(.vmi-page) .page.active > .vmest-page-summary { padding:15px 14px; }
+  body:not(.vmi-page) .page.active > .vmest-page-summary > .section-head { grid-template-columns:minmax(0,1fr); gap:7px; }
+  body:not(.vmi-page) .page.active > .vmest-page-summary .section-head > .controls { grid-column:1; grid-row:auto; justify-content:flex-start; }
+  body:not(.vmi-page) .page.active > .vmest-page-summary .welcome { align-items:stretch; flex-direction:column; gap:13px; }
+  body:not(.vmi-page) .page.active > .vmest-page-summary .welcome-note { padding:9px 0 0; border-left:0; border-top:1px solid rgba(219,230,240,.35); }
+  body:not(.vmi-page) .page.active .panel { border-radius:13px; }
 }
-@media (max-width: 390px) {
-  body:not(.vmi-page) .page.active .kpi { min-height: 112px; padding: 13px 12px; }
-  body:not(.vmi-page) .page.active .kpi-value { font-size: 22px; }
+@media (max-width:390px) {
+  body:not(.vmi-page) .page.active .kpi { min-height:108px; padding:13px 12px; }
+  body:not(.vmi-page) .page.active .kpi-value { font-size:22px; }
 }
 
 /* Intro landing page: the same four category tokens used by the dashboard. */
@@ -404,8 +465,6 @@ body.vmi-page.dark #vmest-intro .vmi-lab[data-category="model"] .vmi-lab-mark,
 body.vmi-page.dark #vmest-intro .vmi-lab[data-category="model"] .vmi-button--light { background:color-mix(in srgb,var(--model-surface) 72%,#101c2b); border-color:color-mix(in srgb,var(--model-accent) 42%,#26384b); color:var(--model-accent)!important; }
 body.vmi-page.dark #vmest-intro .vmi-final-cta[data-category="forecast"] h2 { color:var(--forecast-accent); }
 body.vmi-page.dark #vmest-intro .vmi-final-cta[data-category="forecast"]>div>p:last-child { color:#f0d7dd; }
-body.dark:not(.vmi-page) .page.active .panel > .section-head:first-child { background:var(--page-surface,#142235); }
-
 @media (max-width: 900px) {
   #vmest-intro .vmi-step { min-height:228px; }
   #vmest-intro .vmi-process-line { display:none; }
@@ -438,349 +497,5 @@ body.dark:not(.vmi-page) .page.active .panel > .section-head:first-child { backg
   #vmest-intro .vmi-stat:hover,
   #vmest-intro .vmi-step:hover,
   #vmest-intro .vmi-module:hover { transform:none !important; }
-}
-
-/* Shared five-level heading hierarchy: page, section, group, card, KPI. */
-:root {
-  --vmest-heading-ease: cubic-bezier(.22, 1, .36, 1);
-  --vmest-heading-ink: #20334b;
-  --vmest-heading-muted: #62768d;
-}
-
-/* Page Header: the current page gets its own label, icon, accent and underline. */
-body:not(.vmi-page) #overview { --page-label:"DASHBOARD KINH TẾ"; --page-mark:"⌂"; }
-body:not(.vmi-page) #macro { --page-label:"PHÂN TÍCH DỮ LIỆU"; --page-mark:"◷"; }
-body:not(.vmi-page) #macro-compare { --page-label:"PHÂN TÍCH VĨ MÔ"; --page-mark:"⌁"; }
-body:not(.vmi-page) #growth-drivers { --page-label:"PHÂN TÍCH GDP"; --page-mark:"↗"; }
-body:not(.vmi-page) #sector-agriculture { --page-label:"KHU VỰC NÔNG NGHIỆP"; --page-mark:"♧"; }
-body:not(.vmi-page) #sector-industry { --page-label:"KHU VỰC CÔNG NGHIỆP"; --page-mark:"▦"; }
-body:not(.vmi-page) #sector-services { --page-label:"KHU VỰC DỊCH VỤ"; --page-mark:"▤"; }
-body:not(.vmi-page) #trade { --page-label:"HOẠT ĐỘNG SẢN XUẤT"; --page-mark:"⇄"; }
-body:not(.vmi-page) #retail-fdi { --page-label:"TIÊU DÙNG & ĐẦU TƯ"; --page-mark:"◩"; }
-body:not(.vmi-page) #regional { --page-label:"KINH TẾ ĐỊA PHƯƠNG"; --page-mark:"⌖"; }
-body:not(.vmi-page) #models { --page-label:"MÔ HÌNH & KIỂM ĐỊNH"; --page-mark:"▥"; }
-body:not(.vmi-page) #data-status { --page-label:"CHẤT LƯỢNG DỮ LIỆU"; --page-mark:"▣"; }
-body:not(.vmi-page) #project-info { --page-label:"THÔNG TIN NGHIÊN CỨU"; --page-mark:"ⓘ"; }
-
-body:not(.vmi-page) .page.active > .section-head {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(190px,auto);
-  align-items:center;
-  gap:5px 18px;
-  border-left-color:var(--page-accent,#2563eb);
-  background:var(--page-surface,var(--ui-surface,#fff));
-  animation:vmest-header-arrive .38s var(--vmest-heading-ease) backwards;
-}
-body:not(.vmi-page) .page.active > .section-head::before {
-  content:var(--page-label,"V-MEST");
-  position:static;
-  inset:auto;
-  display:block !important;
-  grid-column:1/-1;
-  width:fit-content;
-  height:auto;
-  margin:0;
-  overflow:visible;
-  background:none;
-  color:var(--page-accent,#2563eb);
-  font-size:9px;
-  font-weight:800;
-  letter-spacing:.13em;
-  line-height:1.3;
-  animation:vmest-icon-arrive .3s var(--vmest-heading-ease) backwards !important;
-}
-body:not(.vmi-page) .page.active > .section-head::after {
-  border-color:color-mix(in srgb,var(--page-accent,#2563eb) 24%,transparent);
-  box-shadow:0 0 0 12px color-mix(in srgb,var(--page-accent,#2563eb) 6%,transparent),0 0 0 26px color-mix(in srgb,var(--page-accent,#2563eb) 4%,transparent);
-}
-body:not(.vmi-page) .page.active > .section-head h2 {
-  color:var(--page-deep,var(--vmest-heading-ink));
-  font-family:"Aptos Display","Segoe UI Variable Display",system-ui,"Segoe UI",sans-serif;
-  font-size:clamp(23px,2.1vw,30px);
-  line-height:1.22;
-  text-wrap:balance;
-  animation:vmest-heading-rise .4s var(--vmest-heading-ease) 55ms backwards;
-}
-body:not(.vmi-page) .page.active > .section-head h2::before {
-  content:var(--page-mark,"◈");
-  display:inline-grid;
-  place-items:center;
-  width:30px;
-  height:30px;
-  margin-right:10px;
-  vertical-align:middle;
-  border:1px solid color-mix(in srgb,var(--page-accent,#2563eb) 24%,white);
-  border-radius:10px;
-  background:color-mix(in srgb,var(--page-accent,#2563eb) 10%,white);
-  color:var(--page-accent,#2563eb);
-  font-family:inherit;
-  font-size:.62em;
-  font-weight:800;
-  box-shadow:inset 0 1px rgba(255,255,255,.85);
-  animation:vmest-icon-arrive .32s var(--vmest-heading-ease) backwards;
-}
-body:not(.vmi-page) .page.active > .section-head h2::after {
-  display:block;
-  width:68px;
-  height:3px;
-  margin-top:8px;
-  background:linear-gradient(90deg,var(--page-accent,#2563eb),color-mix(in srgb,var(--page-accent,#2563eb) 36%,#f2b447));
-  box-shadow:0 1px 5px color-mix(in srgb,var(--page-accent,#2563eb) 22%,transparent);
-  transform-origin:left center;
-  animation:vmest-underline-draw .56s var(--vmest-heading-ease) 140ms backwards;
-}
-body:not(.vmi-page) .page.active > .section-head > .sub,
-body:not(.vmi-page) .page.active > .section-head > div:first-child > .sub {
-  display:block;
-  max-width:440px;
-  color:#566d84;
-  font-size:12px;
-  line-height:1.55;
-  text-wrap:pretty;
-  animation:vmest-heading-rise .36s var(--vmest-heading-ease) 210ms backwards;
-}
-body:not(.vmi-page) .page.active > .section-head > .controls { flex-wrap:wrap; justify-content:flex-end; }
-
-/* Welcome area is the Page Header for the dashboard Overview. */
-body:not(.vmi-page) .welcome h1 {
-  text-wrap:balance;
-  animation:vmest-heading-rise .45s var(--vmest-heading-ease) 55ms backwards;
-}
-body:not(.vmi-page) .welcome h1::before {
-  content:"DASHBOARD KINH TẾ";
-  display:block;
-  margin-bottom:9px;
-  color:#9bc9ff;
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:.15em;
-  line-height:1.4;
-}
-body:not(.vmi-page) .welcome h1::after {
-  content:"";
-  display:block;
-  width:72px;
-  height:3px;
-  margin-top:9px;
-  border-radius:99px;
-  background:linear-gradient(90deg,var(--analysis-accent),var(--data-accent),var(--model-accent),var(--forecast-accent));
-  transform-origin:left center;
-  animation:vmest-underline-draw .58s var(--vmest-heading-ease) 160ms backwards;
-}
-
-/* Group Header: panel subgroups use a restrained vertical accent and tinted band. */
-body:not(.vmi-page) .page.active .panel > .section-head:first-child {
-  border-left:3px solid var(--page-accent,#2563eb);
-  padding-left:12px;
-  border-bottom-color:color-mix(in srgb,var(--page-accent,#2563eb) 22%,#dfe7ee);
-  background:var(--page-surface,var(--ui-surface,#fff));
-}
-body:not(.vmi-page) .page.active .panel > .section-head:first-child::before,
-body:not(.vmi-page) .page.active .panel > .panel-title:first-child::before {
-  width:4px;
-  background:linear-gradient(180deg,var(--page-accent,#2563eb),color-mix(in srgb,var(--page-accent,#2563eb) 44%,white));
-}
-body:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title,
-body:not(.vmi-page) .page.active .panel > .panel-title:first-child { color:var(--page-deep,var(--vmest-heading-ink)); }
-body:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title::after { display:block; }
-
-/* Card Header: concise title, aligned controls, and a short accent rule. */
-body:not(.vmi-page) .page.active .panel-title {
-  color:var(--page-deep,var(--vmest-heading-ink));
-  line-height:1.4;
-  text-wrap:balance;
-}
-body:not(.vmi-page) .page.active .panel-title:not(:first-child)::after {
-  content:"";
-  display:block;
-  width:28px;
-  height:2px;
-  margin-top:5px;
-  border-radius:99px;
-  background:linear-gradient(90deg,var(--page-accent,#2563eb),color-mix(in srgb,var(--page-accent,#2563eb) 14%,white));
-}
-body:not(.vmi-page) .page.active .panel > .panel-title:first-child::after {
-  content:"";
-  display:block;
-  width:30px;
-  height:2px;
-  margin-top:5px;
-  border-radius:99px;
-  background:linear-gradient(90deg,var(--page-accent,#2563eb),color-mix(in srgb,var(--page-accent,#2563eb) 14%,white));
-}
-body:not(.vmi-page) .page.active .panel-sub { color:#5f7287; line-height:1.55; }
-
-/* KPI Header: name, value and source/time stay visually distinct and aligned. */
-body:not(.vmi-page) .page.active .kpi-head {
-  align-items:flex-start;
-  gap:10px;
-  color:#52677e;
-  font-size:12px;
-  font-weight:700;
-  line-height:1.4;
-}
-body:not(.vmi-page) .page.active .kpi-head > span:first-child {
-  padding-left:9px;
-  border-left:2px solid var(--kpi-accent,var(--page-accent,#2563eb));
-  text-wrap:balance;
-}
-body:not(.vmi-page) .page.active .kpi-value { font-variant-numeric:tabular-nums; }
-body:not(.vmi-page) .page.active .kpi-foot { color:#5c7187; font-size:11px; line-height:1.45; }
-
-/* Reveal nested headers in order when a dashboard section becomes active. */
-body:not(.vmi-page) .page.active .panel > .section-head:first-child {
-  animation:vmest-header-arrive .38s var(--vmest-heading-ease) 90ms backwards;
-}
-body:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title,
-body:not(.vmi-page) .page.active .panel > .panel-title:first-child {
-  animation:vmest-heading-rise .36s var(--vmest-heading-ease) 140ms backwards;
-}
-body:not(.vmi-page) .page.active .panel-title:not(:first-child) {
-  animation:vmest-heading-rise .34s var(--vmest-heading-ease) 180ms backwards;
-}
-body:not(.vmi-page) .page.active .kpis > .kpi {
-  animation:vmest-card-arrive .38s var(--vmest-heading-ease) backwards;
-}
-body:not(.vmi-page) .page.active .kpis > .kpi:nth-child(1) { animation-delay:100ms; }
-body:not(.vmi-page) .page.active .kpis > .kpi:nth-child(2) { animation-delay:160ms; }
-body:not(.vmi-page) .page.active .kpis > .kpi:nth-child(3) { animation-delay:220ms; }
-body:not(.vmi-page) .page.active .kpis > .kpi:nth-child(4) { animation-delay:280ms; }
-body:not(.vmi-page) .page.active .kpis > .kpi:nth-child(n+5) { animation-delay:340ms; }
-
-/* The palette and hierarchy follow the active section in both themes. */
-body.dark:not(.vmi-page) .page.active > .section-head {
-  border-left-color:var(--page-accent,#60a5fa);
-  background:var(--page-surface,#142337);
-}
-body.dark:not(.vmi-page) .page.active > .section-head::before { background:none; }
-body.dark:not(.vmi-page) .page.active > .section-head h2 { color:var(--page-deep,#f0f5fb); }
-body.dark:not(.vmi-page) .page.active > .section-head > .sub,
-body.dark:not(.vmi-page) .page.active > .section-head > div:first-child > .sub { color:#bdc9d7; }
-body.dark:not(.vmi-page) .page.active .panel > .section-head:first-child {
-  border-left-color:var(--page-accent,#60a5fa);
-  background:var(--page-surface,#142235);
-}
-body.dark:not(.vmi-page) .page.active .panel-sub { color:#aebfd0; }
-body.dark:not(.vmi-page) .page.active .kpi-head,
-body.dark:not(.vmi-page) .page.active .kpi-foot { color:#b6c5d5; }
-
-/* Intro Section Headers reuse the same hierarchy and reveal order on scroll. */
-#vmest-intro .vmi-section-heading .vmi-kicker {
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  width:fit-content;
-  padding:6px 10px;
-  border:1px solid rgba(34,108,153,.16);
-  border-radius:999px;
-  background:color-mix(in srgb,var(--data-surface) 40%,white);
-  color:var(--data-accent);
-}
-#vmest-intro .vmi-section-heading .vmi-kicker::before {
-  content:"";
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:var(--data-accent);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--data-accent) 18%,transparent);
-}
-#vmest-intro .vmi-section-heading h2 {
-  position:relative;
-  width:fit-content;
-  max-width:100%;
-  padding-bottom:12px;
-  color:#20334b;
-  text-wrap:balance;
-}
-#vmest-intro .vmi-section-heading h2::after {
-  content:"";
-  position:absolute;
-  bottom:0;
-  left:0;
-  width:76px;
-  height:3px;
-  border-radius:99px;
-  background:linear-gradient(90deg,var(--analysis-accent),var(--data-accent),var(--model-accent),var(--forecast-accent));
-  transform-origin:left center;
-}
-#vmest-intro .vmi-section-heading.vmi-visible .vmi-kicker { animation:vmest-icon-arrive .3s var(--vmest-heading-ease) backwards; }
-#vmest-intro .vmi-section-heading.vmi-visible h2 { animation:vmest-heading-rise .42s var(--vmest-heading-ease) 70ms backwards; }
-#vmest-intro .vmi-section-heading.vmi-visible h2::after { animation:vmest-underline-draw .58s var(--vmest-heading-ease) 150ms backwards; }
-#vmest-intro .vmi-section-heading.vmi-visible > p { animation:vmest-heading-rise .36s var(--vmest-heading-ease) 220ms backwards; }
-#vmest-intro .vmi-source-heading { position:relative; padding-left:13px; }
-#vmest-intro .vmi-source-heading::before {
-  content:"";
-  position:absolute;
-  top:2px;
-  bottom:2px;
-  left:0;
-  width:3px;
-  border-radius:99px;
-  background:linear-gradient(180deg,var(--analysis-accent),var(--data-accent));
-}
-#vmest-intro #vmi-source-title { position:relative; }
-#vmest-intro #vmi-source-title::after {
-  content:"";
-  display:block;
-  width:38px;
-  height:2px;
-  margin-top:5px;
-  border-radius:99px;
-  background:var(--data-accent);
-}
-#vmest-intro .vmi-process-card.vmi-visible .vmi-step { animation:vmest-heading-rise .38s var(--vmest-heading-ease) backwards; }
-#vmest-intro .vmi-process-card.vmi-visible .vmi-step:nth-of-type(1) { animation-delay:80ms; }
-#vmest-intro .vmi-process-card.vmi-visible .vmi-step:nth-of-type(2) { animation-delay:150ms; }
-#vmest-intro .vmi-process-card.vmi-visible .vmi-step:nth-of-type(3) { animation-delay:220ms; }
-#vmest-intro .vmi-process-card.vmi-visible .vmi-step:nth-of-type(4) { animation-delay:290ms; }
-#vmest-intro .vmi-module { position:relative; }
-#vmest-intro .vmi-module h3,
-#vmest-intro .vmi-step h3 { text-wrap:balance; }
-#vmest-intro .vmi-module h3::after,
-#vmest-intro .vmi-step h3::after {
-  content:"";
-  display:block;
-  width:26px;
-  height:2px;
-  margin-top:5px;
-  border-radius:99px;
-  background:linear-gradient(90deg,var(--card-accent,var(--analysis-accent)),color-mix(in srgb,var(--card-accent,var(--analysis-accent)) 12%,white));
-}
-#vmest-intro .vmi-lab h2,
-#vmest-intro .vmi-final-cta h2 { text-wrap:balance; }
-
-@keyframes vmest-header-arrive { from { opacity:.75; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
-@keyframes vmest-heading-rise { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
-@keyframes vmest-icon-arrive { from { opacity:0; transform:scale(.78); } to { opacity:1; transform:scale(1); } }
-@keyframes vmest-underline-draw { from { opacity:.55; transform:scaleX(0); } to { opacity:1; transform:scaleX(1); } }
-@keyframes vmest-card-arrive { from { opacity:0; transform:translateY(12px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
-
-@media (max-width: 740px) {
-  body:not(.vmi-page) .page.active > .section-head { grid-template-columns:minmax(0,1fr); gap:7px; }
-  body:not(.vmi-page) .page.active > .section-head > .sub,
-  body:not(.vmi-page) .page.active > .section-head > div:first-child > .sub { max-width:none; }
-  body:not(.vmi-page) .page.active > .section-head > .controls { justify-content:flex-start; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body:not(.vmi-page) .page.active > .section-head,
-  body:not(.vmi-page) .page.active > .section-head h2,
-  body:not(.vmi-page) .page.active > .section-head h2::before,
-  body:not(.vmi-page) .page.active > .section-head h2::after,
-  body:not(.vmi-page) .page.active > .section-head > .sub,
-  body:not(.vmi-page) .page.active > .section-head > div:first-child > .sub,
-  body:not(.vmi-page) .welcome h1,
-  body:not(.vmi-page) .welcome h1::before,
-  body:not(.vmi-page) .welcome h1::after,
-  body:not(.vmi-page) .page.active .panel > .section-head:first-child,
-  body:not(.vmi-page) .page.active .panel > .section-head:first-child .panel-title,
-  body:not(.vmi-page) .page.active .panel > .panel-title:first-child,
-  body:not(.vmi-page) .page.active .panel-title:not(:first-child),
-  body:not(.vmi-page) .page.active .kpis > .kpi,
-  #vmest-intro .vmi-section-heading.vmi-visible .vmi-kicker,
-  #vmest-intro .vmi-section-heading.vmi-visible h2,
-  #vmest-intro .vmi-section-heading.vmi-visible h2::after,
-  #vmest-intro .vmi-section-heading.vmi-visible > p,
-  #vmest-intro .vmi-process-card.vmi-visible .vmi-step { animation:none !important; }
 }
 

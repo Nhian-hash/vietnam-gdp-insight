@@ -68,7 +68,7 @@ includes(quality, '2 mục dữ liệu');
 includes(quality, '1 đạt và 1 có trạng thái cần xem lại');
 includes(quality, '1 khóa trùng');
 
-assert.deepEqual(api.analyzeChartData({ kind: 'line', labels: [], series: [] }), []);
+assert.deepEqual(Array.from(api.analyzeChartData({ kind: 'line', labels: [], series: [] })), []);
 assert.equal(api.correlationStrength(0.1), 'rất yếu');
 assert.equal(api.correlationStrength(-0.71), 'mạnh');
 

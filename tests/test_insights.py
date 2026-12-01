@@ -481,7 +481,7 @@ class InsightRulesTests(unittest.TestCase):
         self.assertEqual(len(statements), 2)
         self.assertIn("Năm 2025", statements[0])
         self.assertIn("Tỉnh 62", statements[0])
-        self.assertIn("nhóm 5 đơn vị đầu chiếm", statements[0])
+        self.assertIn("nhóm 5 địa phương đầu chiếm", statements[0])
         self.assertIn("trạng thái ước tính; nguồn NSO PXWeb", statements[0])
         self.assertIn("Vùng 5", statements[1])
         self.assertIn("năm 2025", statements[1])

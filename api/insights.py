@@ -32,6 +32,43 @@ _STATUS_LABELS = {
     "IMF_observed": "quan sát IMF",
 }
 
+_CPI_YOY_COLUMN = "cpi_thay_doi_cung_ky_pct"
+_CPI_YTD_COLUMN = "cpi_binh_quan_luy_ke_yoy_pct"
+_FX_COLUMN = "ty_gia_usd_vnd"
+_IIP_COLUMN = "chi_so_iip_toan_nganh_2015_100"
+
+_GDP_EXPENDITURE_COMPONENTS = (
+    ("dong_gop_von_co_dinh_diem_pct", "vốn cố định"),
+    ("dong_gop_ton_kho_diem_pct", "thay đổi tồn kho"),
+    ("dong_gop_tieu_dung_nha_nuoc_diem_pct", "tiêu dùng nhà nước"),
+    ("dong_gop_tieu_dung_ho_gia_dinh_diem_pct", "tiêu dùng hộ gia đình"),
+    ("dong_gop_can_can_hang_hoa_dich_vu_diem_pct", "cán cân hàng hóa và dịch vụ"),
+    ("dong_gop_chenh_lech_thong_ke_diem_pct", "chênh lệch thống kê"),
+)
+
+_SECTOR_SECTION_LABELS = {
+    "agriculture": "Nông, lâm, thủy sản",
+    "industry": "Công nghiệp và xây dựng",
+    "services": "Dịch vụ",
+}
+
+_REGIONAL_PROVINCE_TYPE = "tinh_thanh_63_truyen_thong"
+_REGIONAL_TYPE = "vung_thong_ke"
+_REGIONAL_EXPECTED_PROVINCES = 63
+_REGIONAL_EXPECTED_REGIONS = 6
+
+_MODEL_LABELS = {
+    "Drift_mean_log_change": "Drift",
+    "Linear_log_trend": "xu hướng log tuyến tính",
+    "Naive_last_value": "Naive",
+    "GRU_logGDP": "GRU",
+    "LSTM_logGDP": "LSTM",
+    "SeasonalDrift": "Seasonal Drift",
+    "ETS_DampedAdditive": "ETS xu hướng giảm tốc",
+    "LogTrendQuarterDummies": "Log trend + biến giả quý",
+    "SeasonalNaive": "Seasonal Naive",
+}
+
 
 def _number(value: Any) -> float | None:
     """Return a finite numeric value; blanks, booleans and invalid values are absent."""
