@@ -77,6 +77,54 @@ class InsightRulesTests(unittest.TestCase):
         )
         self.assertEqual(generate_insights("overview", {"growth_rows": []}), [])
 
+    def test_overview_adds_current_quarter_cpi_and_forecast_without_exceeding_four_statements(self) -> None:
+        statements = generate_insights(
+            "overview",
+            {
+                "growth_rows": [
+                    {"nam": year, "tang_truong_gdp_thuc_pct": float(year - 2009), "trang_thai": "uoc_tinh"}
+                    for year in range(2010, 2020)
+                ] + [{"nam": 2020, "tang_truong_gdp_thuc_pct": 11.0, "trang_thai": "uoc_tinh"}],
+                "source": "World Bank WDI",
+                "quarter_rows": [
+                    {"thoi_gian": "2026-Q1", "tang_truong_gdp_so_voi_cung_ky_pct": 8.15, "trang_thai": "uoc_tinh_chinh_thuc"},
+                    {"thoi_gian": "2026-Q3", "tang_truong_gdp_so_voi_cung_ky_pct": 9.95, "trang_thai": "uoc_tinh_chinh_thuc"},
+                ],
+                "cpi_rows": [
+                    {"thoi_gian": "2026-10-01", "nam": 2026, "thang": 10,
+                     "cpi_binh_quan_luy_ke_yoy_pct": 4.57, "trang_thai": "cong_bo_chinh_thuc_nso"}
+                ],
+                "sector_rows": [
+                    {"nam": 2020, "ty_trong_nong_lam_thuy_san_pct": 12.66,
+                     "ty_trong_cong_nghiep_xay_dung_pct": 36.74,
+                     "ty_trong_dich_vu_pct": 41.83, "trang_thai": "chinh_thuc_theo_bang_nguon"},
+                    {"nam": 2025, "ty_trong_nong_lam_thuy_san_pct": 11.65,
+                     "ty_trong_cong_nghiep_xay_dung_pct": 37.65,
+                     "ty_trong_dich_vu_pct": 42.74, "trang_thai": "uoc_tinh"},
+                ],
+                "forecast_rows": [
+                    {"nam_du_bao": 2030, "mo_hinh": "Drift_mean_log_change", "gdp_thuc_du_bao_usd_2015": 500_000_000_000},
+                    {"nam_du_bao": 2030, "mo_hinh": "Naive_last_value", "gdp_thuc_du_bao_usd_2015": 450_000_000_000},
+                ],
+            },
+        )
+
+        self.assertEqual(len(statements), 4)
+        self.assertIn("xếp thứ 1/11", statements[0])
+        self.assertIn("tăng trưởng gdp so với cùng kỳ", statements[1].lower())
+        self.assertIn("1,80 điểm phần trăm", statements[1])
+        self.assertIn("ước tính chính thức", statements[1])
+        self.assertIn("CPI bình quân lũy kế 10 tháng năm 2026 là 4,57%", statements[1])
+        self.assertIn("công bố chính thức NSO", statements[1])
+        self.assertIn("dịch vụ cao nhất (42,74%)", statements[2])
+        self.assertIn("nông, lâm, thủy sản thấp nhất (11,65%)", statements[2])
+        self.assertIn("+0,91 điểm phần trăm so với năm 2020", statements[2])
+        self.assertIn("ước tính", statements[2])
+        self.assertIn("mô hình", statements[3])
+        self.assertIn("450,00–500,00 tỷ USD", statements[3])
+        self.assertIn("không phải khoảng xác suất", statements[3])
+        self.assert_no_causal_terms(statements)
+
     def test_real_gdp_and_sector_share_keep_units_periods_and_statuses(self) -> None:
         data = {
             "real_rows": [

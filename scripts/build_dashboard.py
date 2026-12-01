@@ -36,7 +36,7 @@ gdp = real.merge(gdp[["nam", "gdp_danh_nghia_usd"]], on="nam", how="left")
 sector = frame("du_lieu_gdp_co_cau_3_nganh.csv")
 sector = sector.sort_values("nam")
 sector_items = [
-    {"year": int(r.nam), "shares": [
+    {"year": int(r.nam), "status": str(r.trang_thai), "shares": [
         {"label": "Nông, lâm, thủy sản", "value": safe_num(r.ty_trong_nong_lam_thuy_san_pct), "color": "#25b886"},
         {"label": "Công nghiệp, xây dựng", "value": safe_num(r.ty_trong_cong_nghiep_xay_dung_pct), "color": "#3288e8"},
         {"label": "Dịch vụ", "value": safe_num(r.ty_trong_dich_vu_pct), "color": "#7856d8"},
@@ -107,6 +107,11 @@ models["MAPE_pct"] = pd.to_numeric(models["MAPE_pct"], errors="coerce")
 models["RMSE_usd_2015"] = pd.to_numeric(models["RMSE_usd_2015"], errors="coerce") / 1e9
 fx = frame("du_lieu_ty_gia_usd_vnd.csv")
 cpi_month = frame("du_lieu_cpi_phan_tich_thang.csv")
+cpi_published = frame("du_lieu_cpi_cong_bo_thang.csv")
+cpi_published["nam"] = pd.to_numeric(cpi_published["nam"], errors="coerce")
+cpi_published["thang"] = pd.to_numeric(cpi_published["thang"], errors="coerce")
+cpi_published["cpi_binh_quan_luy_ke_yoy_pct"] = pd.to_numeric(cpi_published["cpi_binh_quan_luy_ke_yoy_pct"], errors="coerce")
+cpi_published = cpi_published.dropna(subset=["nam", "thang"]).sort_values(["nam", "thang"])
 rolling = frame("du_lieu_du_bao_rolling_origin.csv")
 rolling["nam_du_bao"] = pd.to_numeric(rolling["nam_du_bao"], errors="coerce")
 rolling["gdp_thuc_thuc_te_usd_2015"] = pd.to_numeric(rolling["gdp_thuc_thuc_te_usd_2015"], errors="coerce")
@@ -267,12 +272,15 @@ retail_annual_rows = [{"year": int(row.nam), "totalT": safe_num(row.tong_muc_ban
                       for row in retail_annual.itertuples(index=False)]
 retail_month_rows = [{"month": str(row.thoi_gian)[:7], "totalT": safe_num(row.tong_muc_ban_le_vnd / 1e12),
                       "nominalGrowth": safe_num(row.tang_truong_danh_nghia_yoy_pct),
-                      "realCumulative": safe_num(row.tang_truong_thuc_yoy_luy_ke_pct)}
+                      "realCumulative": safe_num(row.tang_truong_thuc_yoy_luy_ke_pct),
+                      "status": str(row.trang_thai)}
                      for row in retail_monthly.itertuples(index=False)]
 fdi_annual_rows = [{"year": int(row.nam), "registeredB": safe_num(row.von_dang_ky_du_an_fdi_usd / 1e9),
                     "implementedB": safe_num(row.von_fdi_thuc_hien_usd / 1e9)}
                    for row in fdi_annual.itertuples(index=False)]
 fdi_latest_row = fdi_latest.iloc[-1]
+cpi_latest_row = cpi_published.iloc[-1] if not cpi_published.empty else None
+cpi_previous_row = cpi_published.iloc[-2] if len(cpi_published) > 1 else None
 monthly_macro_rows = [{"month": row.thoi_gian.strftime("%Y-%m"), "cpi100": safe_num(row.cpi_index_100),
                        "fx100": safe_num(row.fx_index_100)} for row in cpi_fx.itertuples(index=False)]
 
@@ -363,17 +371,19 @@ data = {
     "fdiLatest": {"period": str(fdi_latest_row.thoi_gian)[:10], "registeredB": safe_num(fdi_latest_row.von_fdi_dang_ky_tong_hop_usd / 1e9),
                    "implementedB": safe_num(fdi_latest_row.von_fdi_thuc_hien_luy_ke_usd / 1e9),
                    "registeredGrowth": safe_num(fdi_latest_row.tang_truong_dang_ky_yoy_pct),
-                   "implementedGrowth": safe_num(fdi_latest_row.tang_truong_thuc_hien_yoy_pct), "periodLabel": str(fdi_latest_row.ky_bao_cao)},
-    "quarterly": [{"period": str(r.thoi_gian), "growth": float(r.tang_truong_gdp_so_voi_cung_ky_pct)} for r in qgdp.itertuples(index=False)],
+                   "implementedGrowth": safe_num(fdi_latest_row.tang_truong_thuc_hien_yoy_pct), "periodLabel": str(fdi_latest_row.ky_bao_cao),
+                   "status": str(fdi_latest_row.trang_thai)},
+    "quarterly": [{"period": str(r.thoi_gian), "growth": float(r.tang_truong_gdp_so_voi_cung_ky_pct), "status": str(r.trang_thai)} for r in qgdp.itertuples(index=False)],
     "quarterlyGDP2010": [{"period": str(r.thoi_gian), "year": int(r.nam), "quarter": int(r.quy), "value": float(r.gdp_thuc_ty_vnd_gia_2010) / 1000} for r in quarter_gdp_2010.itertuples(index=False)],
     "quarterlyGDP2020": [{"period": str(r.thoi_gian), "year": int(r.nam), "quarter": int(r.quy), "value": float(r.gdp_thuc_ty_vnd_gia_2020) / 1000} for r in quarter_gdp_2020.itertuples(index=False)],
     "quarterlyReconciliation": [{"year": int(r.nam), "annual": float(r.gdp_thuc_nam_ty_vnd_gia_2010) / 1000, "quarterSum": float(r.tong_4_quy_ty_vnd_gia_2010) / 1000, "differencePct": float(r.chenh_lech_pct), "status": str(r.trang_thai_doi_chieu)} for r in quarter_reconciliation.itertuples(index=False)],
     "quarterlyMetrics": [{"horizon": int(r.chan_troi_quy), "model": str(r.mo_hinh), "n": int(r.so_diem_kiem_thu), "mape": float(r.MAPE_pct), "maeT": float(r.MAE_ty_vnd) / 1000, "rmseT": float(r.RMSE_ty_vnd) / 1000, "mase": float(r.MASE_mua_vu)} for r in quarter_metrics.itertuples(index=False)],
     "quarterlyBacktest": [{"target": str(r.ky_du_bao), "origin": str(r.ky_goc_du_bao), "horizon": int(r.chan_troi_quy), "model": str(r.mo_hinh), "actualT": float(r.gdp_thuc_thuc_te_ty_vnd_gia_2010) / 1000, "forecastT": float(r.gdp_thuc_du_bao_ty_vnd_gia_2010) / 1000} for r in quarter_backtest.itertuples(index=False)],
     "trade": [{"month": str(r.thoi_gian)[:7], "export": round(float(r.kim_ngach_xuat_khau_usd), 3),
-               "import": round(float(r.kim_ngach_nhap_khau_usd), 3), "balance": round(float(r.can_can_thuong_mai_usd), 3)}
+               "import": round(float(r.kim_ngach_nhap_khau_usd), 3), "balance": round(float(r.can_can_thuong_mai_usd), 3),
+               "status": str(r.trang_thai)}
               for r in trade.itertuples(index=False)],
-    "iip": [{"month": str(r.thoi_gian)[:7], "index": float(r.chi_so_iip_toan_nganh_2015_100)} for r in iip.itertuples(index=False)],
+    "iip": [{"month": str(r.thoi_gian)[:7], "index": float(r.chi_so_iip_toan_nganh_2015_100), "mom": safe_num(r.tang_truong_mom_pct), "yoy": safe_num(r.tang_truong_yoy_pct), "status": str(r.trang_thai)} for r in iip.itertuples(index=False)],
     "grdpYears": grdp_years,
     "regions": regions_by_year,
     "provinces": provinces_by_year,
@@ -395,13 +405,20 @@ data = {
     "versionManifest": version,
     "catalog": data_catalog,
     "latest": {
-        "nominalUsdB": round(float(gdp.loc[gdp["nam"].eq(2025), "gdp_danh_nghia_usd"].iloc[0]) / 1e9, 2),
-        "realGrowth": round(float(real.loc[real["nam"].eq(2025), "tang_truong_gdp_thuc_pct"].iloc[0]), 2),
+        "nominalUsdB": round(float(gdp.iloc[-1]["gdp_danh_nghia_usd"]) / 1e9, 2),
+        "nominalYear": int(gdp.iloc[-1]["nam"]),
+        "realGrowth": round(float(real.iloc[-1]["tang_truong_gdp_thuc_pct"]), 2),
+        "realYear": int(real.iloc[-1]["nam"]),
         "quarterGrowth": [float(v) for v in qgdp["tang_truong_gdp_so_voi_cung_ky_pct"].dropna().tolist()],
-        "cpiNineMonth": 4.52,
+        "cpiPublishedRate": safe_num(cpi_latest_row.cpi_binh_quan_luy_ke_yoy_pct) if cpi_latest_row is not None else None,
+        "cpiMonthCount": int(cpi_latest_row.thang) if cpi_latest_row is not None else None,
+        "cpiStatus": str(cpi_latest_row.trang_thai) if cpi_latest_row is not None else None,
+        "cpiPreviousPublishedRate": safe_num(cpi_previous_row.cpi_binh_quan_luy_ke_yoy_pct) if cpi_previous_row is not None else None,
+        "cpiPreviousMonthCount": int(cpi_previous_row.thang) if cpi_previous_row is not None else None,
         "fxDate": str(fx.iloc[-1]["thoi_gian"])[:7],
         "fxValue": float(fx.iloc[-1]["ty_gia_usd_vnd"]),
-        "cpiDate": str(cpi_month.iloc[-1]["thoi_gian"])[:7],
+        "cpiDate": str(cpi_latest_row.thoi_gian)[:7] if cpi_latest_row is not None else "",
+        "cpiIndexDate": str(cpi_month.iloc[-1]["thoi_gian"])[:7] if not cpi_month.empty else "",
         "provinceCount": int(province_rows["ten_tinh"].nunique()), "regionCount": int(region_rows["ten_vung_kinh_te"].nunique()),
     },
 }
@@ -593,14 +610,81 @@ body{color:#43516a}
     </header>
     <div class="content">
       <section id="overview" class="section page active" style="margin-top:0">
-        <div class="welcome"><div><h1>Chào mừng đến với <span class="brand-highlight">V-MEST</span></h1><p>Theo dõi tăng trưởng, biến động vĩ mô và dự báo trên dữ liệu có nguồn gốc.</p></div><div class="welcome-note">◷ &nbsp; <b>Mốc dữ liệu mới nhất</b><br>GDP năm 2025 · GDP quý III/2026 · CPI tháng 9/2026</div></div>
-        <div class="kpis">
-          <article class="kpi"><div class="kpi-head"><span>GDP danh nghĩa</span><span class="kpi-icon">▤</span></div><div class="kpi-value" id="nominal-kpi">—</div><div class="kpi-foot">USD hiện hành · 2025 · World Bank</div></article>
-          <article class="kpi"><div class="kpi-head"><span>Tăng trưởng GDP thực</span><span class="kpi-icon">↗</span></div><div class="kpi-value" id="real-kpi">—</div><div class="kpi-foot">USD cố định 2015 · 2025</div></article>
-          <article class="kpi"><div class="kpi-head"><span>GDP tăng trưởng quý III</span><span class="kpi-icon">▥</span></div><div class="kpi-value" id="q3-kpi">—</div><div class="kpi-foot">So với cùng kỳ · ước tính NSO</div></article>
-          <article class="kpi"><div class="kpi-head"><span>CPI bình quân 9 tháng</span><span class="kpi-icon">◎</span></div><div class="kpi-value" id="cpi-kpi">—</div><div class="kpi-foot">So với cùng kỳ · 2026 · NSO</div></article>
+        <div class="welcome">
+          <div><h1>Tổng quan kinh tế Việt Nam</h1><p>Theo dõi thực trạng, xu hướng tăng trưởng và triển vọng kinh tế Việt Nam thông qua dữ liệu và kết quả dự báo.</p></div>
+          <div class="welcome-note overview-freshness"><b>Mốc dữ liệu mới nhất</b><span id="overview-freshness">Đang đọc thời điểm dữ liệu…</span></div>
         </div>
-        <div class="grid-equal"><article class="panel"><div class="panel-title">Tăng trưởng GDP theo quý năm 2026</div><div class="panel-sub">% so với cùng kỳ · ước tính NSO · dữ liệu quý, không quy đổi thành mức GDP</div><div class="chart-wrap small"><canvas id="quarter-chart" role="img" aria-label="Tăng trưởng GDP theo quý năm 2026"></canvas></div></article><article class="panel"><div class="panel-title">Phạm vi dữ liệu và cách đọc dự báo</div><div class="data-footer"><div class="data-box"><b>41 năm</b><span>GDP thực quan sát<br>1985–2025</span></div><div class="data-box"><b>8 năm</b><span>GRDP địa phương<br>2018–2025</span></div><div class="data-box"><b>5 mô hình</b><span>Backtest 2005–25<br>dự báo đến 2030</span></div><div class="data-box"><b id="overview-fx">—</b><span>Tỷ giá VND/USD<br>kỳ quan sát gần nhất</span></div></div><div class="footnote">Backtest năm có 21 origin ở chân trời một năm; Drift đang có sai số thấp nhất trong mẫu lịch sử này. Dự báo 2026–2030 là kịch bản mô hình, không phải số liệu chính thức.</div></article></div>
+        <div class="kpis overview-kpis">
+          <article class="kpi"><div class="kpi-head"><span>GDP danh nghĩa</span><span class="kpi-icon">▤</span></div><div class="kpi-value" id="nominal-kpi">—</div><div class="kpi-foot" id="nominal-foot">World Bank WDI · USD hiện hành</div><div class="overview-kpi-change" id="nominal-change">Đang tổng hợp</div></article>
+          <article class="kpi"><div class="kpi-head"><span>Tăng trưởng GDP thực</span><span class="kpi-icon">↗</span></div><div class="kpi-value" id="real-kpi">—</div><div class="kpi-foot" id="real-foot">World Bank WDI · USD cố định 2015</div><div class="overview-kpi-change" id="real-change">Đang tổng hợp</div></article>
+          <article class="kpi"><div class="kpi-head"><span>GDP tăng trưởng theo quý</span><span class="kpi-icon">▥</span></div><div class="kpi-value" id="q3-kpi">—</div><div class="kpi-foot" id="quarter-foot">So với cùng kỳ · NSO</div><div class="overview-kpi-change" id="quarter-change">Đang tổng hợp</div></article>
+          <article class="kpi"><div class="kpi-head"><span>CPI bình quân lũy kế</span><span class="kpi-icon">◎</span></div><div class="kpi-value" id="cpi-kpi">—</div><div class="kpi-foot" id="cpi-foot">NSO · tỷ lệ bình quân lũy kế</div><div class="overview-kpi-change" id="cpi-change">Đang tổng hợp</div></article>
+        </div>
+
+        <article class="panel overview-panel overview-history">
+          <div class="section-head"><div><div class="panel-title">Xu hướng GDP thực Việt Nam</div><div class="panel-sub" id="overview-gdp-subtitle">USD cố định năm 2015 · tỷ USD · World Bank WDI</div></div><div class="controls"><select id="overview-gdp-range" class="select" aria-label="Chọn phạm vi lịch sử GDP"><option value="all">Toàn bộ lịch sử</option><option value="20">20 năm gần nhất</option><option value="10">10 năm gần nhất</option></select><a class="overview-link" href="dashboard.html#macro">Xem phân tích chi tiết</a></div></div>
+          <div class="chart-wrap"><canvas id="overview-gdp-chart" data-vmest-insight-managed="true" role="img" aria-label="Xu hướng GDP thực Việt Nam theo năm"></canvas></div>
+          <p class="overview-inline-insight" id="overview-gdp-insight" aria-live="polite">Đang tổng hợp dữ liệu lịch sử…</p>
+        </article>
+
+        <div class="overview-grid overview-two">
+          <article class="panel overview-panel overview-data-accent">
+            <div class="panel-title">Tăng trưởng GDP theo quý</div><div class="panel-sub" id="overview-quarter-subtitle">So với cùng kỳ · NSO</div>
+            <div class="chart-wrap small"><canvas id="quarter-chart" data-vmest-insight-managed="true" role="img" aria-label="Tăng trưởng GDP theo quý, so với cùng kỳ"></canvas></div>
+            <p class="overview-inline-insight" id="overview-quarter-insight" aria-live="polite">Đang tổng hợp dữ liệu quý…</p>
+          </article>
+          <article class="panel overview-panel overview-data-accent">
+            <div class="section-head"><div><div class="panel-title">Cơ cấu nền kinh tế Việt Nam</div><div class="panel-sub" id="overview-sector-subtitle">Tỷ trọng GDP theo giá hiện hành · NSO</div></div><a class="overview-link" href="dashboard.html#macro">Xem EDA</a></div>
+            <div id="overview-sector-pie" class="overview-sector-pie"></div>
+            <p class="overview-inline-insight" id="overview-sector-insight" aria-live="polite">Đang tổng hợp cơ cấu…</p>
+            <div class="overview-source-note">Thuế sản phẩm ròng được trình bày riêng, không tính là khu vực kinh tế.</div>
+          </article>
+        </div>
+
+        <article class="panel overview-panel overview-data-accent overview-macro-panel">
+          <div class="section-head"><div><div class="panel-title">Bức tranh kinh tế vĩ mô</div><div class="panel-sub">Giá trị và kỳ quan sát gần nhất theo từng nguồn; các chỉ tiêu không cùng tần suất được ghi riêng.</div></div><div class="controls"><a class="overview-link" href="dashboard.html#trade">Thương mại & IIP</a><a class="overview-link" href="dashboard.html#retail-fdi">Bán lẻ & FDI</a></div></div>
+          <div class="overview-macro-grid">
+            <div class="overview-metric"><span>Tỷ giá VND/USD</span><strong id="overview-fx">Chưa có dữ liệu</strong><small id="overview-fx-meta">—</small></div>
+            <div class="overview-metric"><span>Xuất khẩu</span><strong id="overview-export-value">Chưa có dữ liệu</strong><small id="overview-export-meta">—</small></div>
+            <div class="overview-metric"><span>Nhập khẩu</span><strong id="overview-import-value">Chưa có dữ liệu</strong><small id="overview-import-meta">—</small></div>
+            <div class="overview-metric"><span>Cán cân thương mại</span><strong id="overview-balance-value">Chưa có dữ liệu</strong><small id="overview-balance-meta">—</small></div>
+            <div class="overview-metric"><span>Chỉ số sản xuất công nghiệp</span><strong id="overview-iip-value">Chưa có dữ liệu</strong><small id="overview-iip-meta">—</small></div>
+            <div class="overview-metric"><span>Tổng mức bán lẻ</span><strong id="overview-retail-value">Chưa có dữ liệu</strong><small id="overview-retail-meta">—</small></div>
+            <div class="overview-metric"><span>FDI đăng ký lũy kế</span><strong id="overview-fdi-registered">Chưa có dữ liệu</strong><small id="overview-fdi-registered-meta">—</small></div>
+            <div class="overview-metric"><span>FDI thực hiện lũy kế</span><strong id="overview-fdi-implemented">Chưa có dữ liệu</strong><small id="overview-fdi-implemented-meta">—</small></div>
+          </div>
+          <p class="overview-inline-insight" id="overview-macro-insight" aria-live="polite"></p>
+        </article>
+
+        <div class="overview-grid overview-two overview-model-row">
+          <article class="panel overview-panel overview-forecast-accent">
+            <div class="section-head"><div><div class="panel-title">Triển vọng GDP Việt Nam đến năm 2030</div><div class="panel-sub" id="overview-forecast-subtitle">GDP thực · USD cố định năm 2015</div></div><div class="controls"><label class="overview-control-label" for="overview-forecast-model">Mô hình</label><select id="overview-forecast-model" class="select" aria-label="Chọn mô hình dự báo GDP"></select></div></div>
+            <div class="chart-wrap small"><canvas id="overview-forecast-chart" data-vmest-insight-managed="true" role="img" aria-label="GDP thực quan sát và dự báo đến năm 2030"></canvas></div>
+            <p class="overview-inline-insight" id="overview-forecast-insight" aria-live="polite">Đang đọc kết quả dự báo đã lưu…</p>
+            <div class="overview-source-note">Dải P80 là khoảng thực nghiệm từ backtest, không bảo đảm độ bao phủ và không phải số liệu chính thức.</div>
+            <a class="overview-link" href="dashboard.html#models">Xem chi tiết dự báo trong Training Lab</a>
+          </article>
+          <article class="panel overview-panel overview-model-accent">
+            <div class="section-head"><div><div class="panel-title">Hiệu quả và kiểm định mô hình</div><div class="panel-sub">GDP năm · expanding-window · so sánh cùng chân trời 1 năm</div></div><a class="overview-link" href="dashboard.html#models">Training Lab</a></div>
+            <div class="chart-wrap small"><canvas id="overview-model-chart" data-vmest-insight-managed="true" role="img" aria-label="So sánh RMSE của các mô hình GDP năm tại chân trời một năm"></canvas></div>
+            <p class="overview-inline-insight" id="overview-model-insight" aria-live="polite">Đang đọc kết quả backtest…</p>
+          </article>
+        </div>
+
+        <article class="panel overview-panel overview-data-accent overview-scope-panel">
+          <div class="section-head"><div><div class="panel-title">Phạm vi và chất lượng dữ liệu</div><div class="panel-sub">Nguồn, kỳ quan sát và kiểm tra chất lượng của snapshot đang dùng.</div></div><a class="overview-link" href="dashboard.html#data-status">Xem chi tiết dữ liệu</a></div>
+          <div class="overview-scope-grid">
+            <div><span>GDP thực theo năm</span><strong id="overview-scope-annual">—</strong></div>
+            <div><span>GDP thực theo quý · giá 2010</span><strong id="overview-scope-quarter-level">—</strong></div>
+            <div><span>Tăng trưởng GDP quý</span><strong id="overview-scope-quarter-growth">—</strong></div>
+            <div><span>GRDP địa phương</span><strong id="overview-scope-grdp">—</strong></div>
+            <div><span>Bộ dữ liệu trong catalog</span><strong id="overview-scope-catalog">—</strong></div>
+            <div><span>Phiên bản snapshot</span><strong id="overview-scope-version">—</strong></div>
+            <div><span>Kiểm tra dữ liệu</span><strong id="overview-scope-quality">—</strong></div>
+            <div><span>Nguồn chính</span><strong>World Bank WDI · NSO · IMF IFS</strong></div>
+          </div>
+          <p class="overview-source-note" id="overview-cpi-scope-note"></p>
+        </article>
       </section>
 
       <section id="macro" class="section page">
@@ -743,7 +827,127 @@ const drawLineChart=lineChart,drawBarChart=barChart;
 lineChart=function(id,labels,series,opts={}){const valid=(labels||[]).length>0&&(series||[]).some(s=>(s.values||[]).some(v=>v!==null&&v!==undefined&&Number.isFinite(v)));if(!valid){showChartEmpty(id);return}clearChartEmpty(id);return drawLineChart(id,labels,series,opts)};
 barChart=function(id,labels,values,opts={}){const valid=(labels||[]).length>0&&(values||[]).some(v=>v!==null&&v!==undefined&&Number.isFinite(v));if(!valid){showChartEmpty(id);return}clearChartEmpty(id);return drawBarChart(id,labels,values,opts)};
 function canvasHover(canvas,labels,series,x,y){canvas.onmousemove=e=>{const r=canvas.getBoundingClientRect(),scale=Number(canvas.dataset.vmestScale||1),px=(e.clientX-r.left)/scale;let best=0,dist=1e9;labels.forEach((_,i)=>{const xx=x(i),d=Math.abs(px-xx);if(d<dist){dist=d;best=i}});if(dist>45){$('tooltip').style.opacity=0;return}let items=series.map(s=>s.values[best]===null?'':`${s.name||''}: ${fmt(s.values[best],2)}`).filter(Boolean).join(' · ');$('tooltip').textContent=`${labels[best]} · ${items}`;$('tooltip').style.left=`${e.clientX}px`;$('tooltip').style.top=`${e.clientY}px`;$('tooltip').style.opacity=1};canvas.onmouseleave=()=>$('tooltip').style.opacity=0}
-function renderOverview(){const rows=D.quarterly.filter(x=>Number.isFinite(x.growth)),values=rows.map(x=>x.growth),labels=rows.map(x=>x.period.replace(/^\d{4}-/,'').replace('Q','Quý '));barChart('quarter-chart',labels,values,{min:0,max:Math.max(1,Math.ceil(Math.max(...values)/2)*2),tick:v=>fmt(v,0)+'%',labels:values.map(v=>fmt(v,2)+'%'),series:'Tăng trưởng GDP cùng kỳ (%)'})}
+function overviewSetText(id,value){const node=$(id);if(node)node.textContent=value===null||value===undefined||value===''?'Chưa có dữ liệu':String(value)}
+function overviewFinite(value){return typeof value==='number'&&Number.isFinite(value)}
+function overviewModelAxisLabel(value){return ({Drift_mean_log_change:'Drift',Linear_log_trend:'Log-linear',Naive_last_value:'Naive',GRU_logGDP:'GRU',LSTM_logGDP:'LSTM'})[value]||modelLabel(value)}
+function overviewMonthLabel(value){const text=String(value||'');const match=text.match(/^(\d{4})-(\d{2})/);return match?match[2]+'/'+match[1]:'kỳ chưa xác định'}
+function overviewPeriodName(value){return String(value||'').replace(/_/g,' ').replace(/thang/gi,'tháng').replace(/quy/gi,'quý')}
+function overviewStatus(value,fallback){const labels={so_bo:'sơ bộ',uoc_tinh:'ước tính',chinh_thuc:'chính thức',chinh_thuc_theo_bang_nguon:'chính thức theo bảng nguồn',cong_bo_chinh_thuc_nso:'công bố chính thức NSO',uoc_tinh_chinh_thuc:'ước tính chính thức',uoc_tinh_luy_ke_chinh_thuc:'ước tính lũy kế chính thức',IMF_observed:'quan sát IMF'};return labels[String(value||'')]||fallback||'trạng thái nguồn chưa được ghi nhận'}
+function overviewDeltaText(id,delta,unit,reference){const node=$(id);if(!node)return;if(!overviewFinite(delta)){node.textContent='Chưa đủ kỳ so sánh';return}const sign=delta>0?'+':'';node.textContent=(delta>0?'↑ ':delta<0?'↓ ':'→ ')+sign+fmt(delta,2)+' '+unit+(reference?' · '+reference:'')}
+function overviewPeriodSpan(items,key){if(!items||!items.length)return 'Chưa có dữ liệu';return String(items[0][key])+'–'+String(items[items.length-1][key])}
+function overviewRenderKpis(){
+  const nominalRows=(D.gdp||[]).filter(row=>overviewFinite(row.nominalUsdB)).sort((a,b)=>a.year-b.year),growthRows=(D.gdp||[]).filter(row=>overviewFinite(row.growth)).sort((a,b)=>a.year-b.year);
+  const nominal=nominalRows.at(-1),nominalPrev=nominalRows.at(-2),growth=growthRows.at(-1),growthPrev=growthRows.at(-2),quarterRows=(D.quarterly||[]).filter(row=>overviewFinite(row.growth)).sort((a,b)=>a.period.localeCompare(b.period)),quarter=quarterRows.at(-1),quarterPrev=quarterRows.at(-2),latest=D.latest||{};
+  if(nominal){overviewSetText('nominal-kpi',fmt(nominal.nominalUsdB,2)+' tỷ USD');overviewSetText('nominal-foot','USD hiện hành · '+nominal.year+' · World Bank WDI');overviewDeltaText('nominal-change',nominalPrev?(nominal.nominalUsdB/nominalPrev.nominalUsdB-1)*100:null,'%','so với năm '+(nominalPrev?nominalPrev.year:''))}
+  if(growth){overviewSetText('real-kpi',fmt(growth.growth,2)+'%');overviewSetText('real-foot','USD cố định năm 2015 · '+growth.year+' · World Bank WDI');overviewDeltaText('real-change',growthPrev?growth.growth-growthPrev.growth:null,'điểm phần trăm','so với năm '+(growthPrev?growthPrev.year:'trước'))}
+  if(quarter){const quarterLabel=quarter.period.replace(/^(\d{4})-Q(\d)$/,'Quý $2/$1'),quarterPrevLabel=quarterPrev?quarterPrev.period.replace(/^(\d{4})-Q(\d)$/,'Quý $2/$1'):'';overviewSetText('q3-kpi',fmt(quarter.growth,2)+'%');overviewSetText('quarter-foot','So với cùng kỳ · '+quarterLabel+' · '+overviewStatus(quarter.status,'ước tính chính thức')+' · NSO');overviewDeltaText('quarter-change',quarterPrev?quarter.growth-quarterPrev.growth:null,'điểm phần trăm',quarterPrev?'so với tốc độ cùng kỳ tại '+quarterPrevLabel:null)}
+  const cpiRate=overviewFinite(latest.cpiPublishedRate)?latest.cpiPublishedRate:null,cpiMonths=Number(latest.cpiMonthCount),cpiDate=latest.cpiDate;
+  if(cpiRate!==null){overviewSetText('cpi-kpi',fmt(cpiRate,2)+'%');overviewSetText('cpi-foot','Bình quân lũy kế T1–T'+(cpiMonths||'')+' · '+String(cpiDate||'').slice(0,4)+' · '+overviewStatus(latest.cpiStatus,'công bố chính thức NSO'))}
+  const cpiPrevious=overviewFinite(latest.cpiPreviousPublishedRate)?latest.cpiPreviousPublishedRate:null,previousMonths=latest.cpiPreviousMonthCount;
+  overviewDeltaText('cpi-change',cpiRate!==null&&cpiPrevious!==null?cpiRate-cpiPrevious:null,'điểm phần trăm',previousMonths?'so với bình quân lũy kế '+previousMonths+' tháng của năm '+String(cpiDate||'').slice(0,4):'so với kỳ công bố trước');
+  const quarterPeriod=quarter?quarter.period:'chưa có';const cpiPeriod=cpiDate?overviewMonthLabel(cpiDate):'chưa có';const fxPeriod=latest.fxDate?overviewMonthLabel(latest.fxDate):'chưa có';
+  overviewSetText('overview-freshness','GDP năm '+(nominal?nominal.year:'—')+' · Tăng trưởng quý '+quarterPeriod+' · CPI công bố '+cpiPeriod+' · Tỷ giá '+fxPeriod);
+}
+function overviewRenderHistory(){
+  const all=(D.gdp||[]).filter(row=>overviewFinite(row.realB)).sort((a,b)=>a.year-b.year),selector=$('overview-gdp-range'),count=selector&&selector.value==='10'?10:selector&&selector.value==='20'?20:all.length,rows=all.slice(-count);
+  lineChart('overview-gdp-chart',rows.map(row=>String(row.year)),[{name:'GDP thực (tỷ USD cố định 2015)',values:rows.map(row=>row.realB),color:colors.blue}],{min:0,tick:value=>fmt(value,0)});
+  if(rows.length<2){overviewSetText('overview-gdp-insight','Chưa đủ quan sát hợp lệ để so sánh đầu và cuối giai đoạn.');return}
+  const first=rows[0],last=rows.at(-1),absolute=last.realB-first.realB,relative=first.realB>0?(last.realB/first.realB-1)*100:null;
+  overviewSetText('overview-gdp-subtitle','Tỷ USD theo giá cố định năm 2015 · '+first.year+'–'+last.year+' · World Bank WDI');
+  overviewSetText('overview-gdp-insight','Trong giai đoạn '+first.year+'–'+last.year+', GDP thực tăng từ '+fmt(first.realB,2)+' lên '+fmt(last.realB,2)+' tỷ USD; chênh lệch '+(absolute>0?'+':'')+fmt(absolute,2)+' tỷ USD'+(relative!==null?' ('+(relative>0?'+':'')+fmt(relative,2)+'%).':' ; chưa đủ cơ sở tính tỷ lệ.')+' So sánh hai đầu kỳ, không hàm ý GDP tăng liên tục.');
+}
+function overviewRenderQuarter(){
+  const rows=(D.quarterly||[]).filter(row=>overviewFinite(row.growth)).sort((a,b)=>a.period.localeCompare(b.period)),values=rows.map(row=>row.growth),labels=rows.map(row=>row.period.replace(/^(\d{4})-Q/,'Quý '));
+  if(values.length)barChart('quarter-chart',labels,values,{min:Math.min(0,...values),max:Math.max(1,...values),tick:value=>fmt(value,0)+'%',labels:values.map(value=>fmt(value,2)+'%'),series:'Tăng trưởng GDP so với cùng kỳ (%)'});
+  if(!rows.length){overviewSetText('overview-quarter-insight','Chưa có dữ liệu tăng trưởng GDP theo quý.');return}
+  const highest=rows.reduce((a,b)=>b.growth>a.growth?b:a),lowest=rows.reduce((a,b)=>b.growth<a.growth?b:a),range=highest.growth-lowest.growth,last=rows.at(-1),status=overviewStatus(last.status,'ước tính chính thức');
+  const label=row=>'Quý '+String(row.period).split('-Q')[1]+'/'+String(row.period).slice(0,4);
+  overviewSetText('overview-quarter-subtitle','Tăng trưởng so với cùng kỳ · '+rows[0].period+'–'+last.period+' · '+status+' · NSO');
+  let note=label(highest)+' ghi nhận mức tăng GDP so với cùng kỳ cao nhất trong các quý đang có dữ liệu, đạt '+fmt(highest.growth,2)+'%; '+label(lowest)+' thấp nhất với '+fmt(lowest.growth,2)+'%. Chênh lệch giữa hai mức là '+fmt(range,2)+' điểm phần trăm.';
+  if(rows.length>1&&last!==rows[0]){const difference=last.growth-rows[0].growth,relation=difference>0?'cao hơn':difference<0?'thấp hơn':'bằng';note+=' Tại '+label(last)+', tốc độ tăng '+relation+' quý đầu kỳ '+fmt(Math.abs(difference),2)+' điểm phần trăm; đây là so sánh các mức tăng cùng kỳ, không phải quý liền trước.'}
+  note+=' Trạng thái '+status+'; nguồn NSO.';
+  overviewSetText('overview-quarter-insight',note);
+}
+function overviewRenderSectors(){
+  const record=(D.sectors||[]).filter(row=>Array.isArray(row.shares)&&row.shares.some(item=>overviewFinite(item.value))).sort((a,b)=>a.year-b.year).at(-1);
+  if(!record){overviewSetText('overview-sector-insight','Chưa có dữ liệu cơ cấu GDP hợp lệ.');return}
+  const items=(record.shares||[]).filter(item=>overviewFinite(item.value)),economy=items.filter(item=>!String(item.label).toLowerCase().includes('thuế'));
+  const host=$('overview-sector-pie');if(host)host.innerHTML=renderSectorPie(items);
+  if(!economy.length){overviewSetText('overview-sector-insight','Chưa đủ dữ liệu cho ba khu vực kinh tế.');return}
+  const high=economy.reduce((a,b)=>b.value>a.value?b:a),low=economy.reduce((a,b)=>b.value<a.value?b:a),baseline=(D.sectors||[]).find(row=>row.year===record.year-5),baselineValue=baseline&&baseline.shares.find(item=>item.label===high.label);
+  let note='Năm '+record.year+', '+high.label.toLowerCase()+' chiếm tỷ trọng cao nhất trong ba khu vực ('+fmt(high.value,2)+'%), còn '+low.label.toLowerCase()+' thấp nhất ('+fmt(low.value,2)+'%).';
+  if(baselineValue&&overviewFinite(baselineValue.value))note+=' Tỷ trọng '+high.label.toLowerCase()+' thay đổi '+(high.value-baselineValue.value>0?'+':'')+fmt(high.value-baselineValue.value,2)+' điểm phần trăm so với năm '+baseline.year+'.';
+  note+=' Giá hiện hành; trạng thái '+overviewStatus(record.status,'theo bảng nguồn')+'; nguồn NSO/GSO.';
+  overviewSetText('overview-sector-subtitle','Tỷ trọng GDP theo giá hiện hành · '+record.year+' · '+overviewStatus(record.status,'theo bảng nguồn')+' · NSO/GSO');
+  overviewSetText('overview-sector-insight',note);
+}
+function overviewMetric(valueId,metaId,value,unit,meta){
+  overviewSetText(valueId,overviewFinite(value)?fmt(value,2)+' '+unit:'Chưa có dữ liệu');
+  overviewSetText(metaId,meta||'Kỳ hoặc trạng thái chưa được ghi nhận');
+}
+function overviewMonthIndex(value){const match=String(value||'').match(/^(\d{4})-(\d{2})/);return match?Number(match[1])*12+Number(match[2]):null}
+function overviewRenderMacro(){
+  const latest=D.latest||{},fxMonth=latest.fxDate,fxValue=latest.fxValue;
+  overviewMetric('overview-fx','overview-fx-meta',fxValue,'VND/USD','Bình quân tháng '+overviewMonthLabel(fxMonth)+' · quan sát IMF');
+  const trade=(D.trade||[]).filter(row=>overviewFinite(row.export)&&overviewFinite(row.import)&&overviewFinite(row.balance)).sort((a,b)=>a.month.localeCompare(b.month)),current=trade.at(-1),previous=trade.at(-2),consecutive=current&&previous&&overviewMonthIndex(current.month)-overviewMonthIndex(previous.month)===1;
+  const status=current?overviewStatus(current.status,'sơ bộ'):'';
+  if(current){
+    const ref=' · '+overviewMonthLabel(current.month)+' · '+status+' · NSO';
+    const change=(key)=>consecutive?' · '+(current[key]-previous[key]>0?'+':'')+fmt(current[key]-previous[key],2)+' tỷ USD so với '+overviewMonthLabel(previous.month):'';
+    overviewMetric('overview-export-value','overview-export-meta',current.export,'tỷ USD',ref+change('export'));
+    overviewMetric('overview-import-value','overview-import-meta',current.import,'tỷ USD',ref+change('import'));
+    overviewMetric('overview-balance-value','overview-balance-meta',current.balance,'tỷ USD',ref+change('balance'));
+  }
+  const iipRows=(D.iip||[]).filter(row=>overviewFinite(row.index)).sort((a,b)=>a.month.localeCompare(b.month)),iip=iipRows.at(-1),iipStatus=iip?overviewStatus(iip.status,'sơ bộ'):'';
+  if(iip)overviewMetric('overview-iip-value','overview-iip-meta',iip.index,'điểm','2015=100 · '+overviewMonthLabel(iip.month)+' · '+(overviewFinite(iip.mom)?'tăng '+fmt(iip.mom,2)+'% so với tháng trước · ':'')+(overviewFinite(iip.yoy)?fmt(iip.yoy,2)+'% so với cùng kỳ · ':'')+iipStatus+' · NSO');
+  const retailRows=(D.retailMonthly||[]).filter(row=>overviewFinite(row.totalT)).sort((a,b)=>a.month.localeCompare(b.month)),retail=retailRows.at(-1);
+  if(retail)overviewMetric('overview-retail-value','overview-retail-meta',retail.totalT,'nghìn tỷ VND','Giá hiện hành · '+overviewMonthLabel(retail.month)+' · danh nghĩa YoY '+(overviewFinite(retail.nominalGrowth)?fmt(retail.nominalGrowth,2)+'%':'chưa có')+' · thực lũy kế '+(overviewFinite(retail.realCumulative)?fmt(retail.realCumulative,2)+'%':'chưa có')+' · '+overviewStatus(retail.status,'ước tính chính thức')+' · NSO');
+  const fdi=D.fdiLatest||{},fdiMonth=overviewMonthLabel(fdi.period);
+  const fdiPeriod=overviewPeriodName(fdi.periodLabel||'lũy kế');
+  overviewMetric('overview-fdi-registered','overview-fdi-registered-meta',fdi.registeredB,'tỷ USD','Đăng ký lũy kế · '+fdiPeriod+' '+String(fdi.period||'').slice(0,4)+' · YoY '+(overviewFinite(fdi.registeredGrowth)?fmt(fdi.registeredGrowth,2)+'%':'chưa có')+' · '+overviewStatus(fdi.status,'ước tính lũy kế chính thức')+' · NSO');
+  overviewMetric('overview-fdi-implemented','overview-fdi-implemented-meta',fdi.implementedB,'tỷ USD','Thực hiện lũy kế · '+fdiPeriod+' '+String(fdi.period||'').slice(0,4)+' · YoY '+(overviewFinite(fdi.implementedGrowth)?fmt(fdi.implementedGrowth,2)+'%':'chưa có')+' · '+overviewStatus(fdi.status,'ước tính lũy kế chính thức')+' · NSO');
+  overviewSetText('overview-macro-insight','Các chỉ tiêu vĩ mô có kỳ gần nhất khác nhau: tỷ giá '+overviewMonthLabel(fxMonth)+'; thương mại, IIP và bán lẻ '+overviewMonthLabel(current&&current.month)+'; FDI lũy kế '+fdiMonth+'. Số liệu được trình bày theo đúng đơn vị, trạng thái và tần suất của từng nguồn.');
+}
+function overviewRenderForecast(){
+  const allRows=D.forecast2030||[],models=Array.from(new Set(allRows.map(row=>row.model).filter(Boolean))),trainingSelect=$('forecast-model'),selector=$('overview-forecast-model');
+  if(!models.length){overviewSetText('overview-forecast-insight','Chưa có artifact dự báo để hiển thị.');return}
+  const rank=(D.metricsByHorizon||[]).filter(row=>row.horizon===1&&overviewFinite(row.rmse)).sort((a,b)=>a.rmse-b.rmse),defaultModel=trainingSelect&&models.includes(trainingSelect.value)?trainingSelect.value:(rank[0]&&models.includes(rank[0].model)?rank[0].model:models[0]);
+  if(selector){selector.innerHTML='';models.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=modelLabel(name);selector.appendChild(option)});selector.value=defaultModel}
+  const model=selector&&models.includes(selector.value)?selector.value:defaultModel,rows=allRows.filter(row=>row.model===model&&overviewFinite(row.valueB)).sort((a,b)=>a.year-b.year),actualRows=(D.gdp||[]).filter(row=>overviewFinite(row.realB)).sort((a,b)=>a.year-b.year);
+  if(!rows.length||!actualRows.length){overviewSetText('overview-forecast-insight','Chưa đủ dữ liệu quan sát và dự báo để vẽ biểu đồ.');return}
+  const lastActual=actualRows.at(-1),forecastLast=rows.at(-1),years=Array.from(new Set(actualRows.map(row=>row.year).concat(rows.map(row=>row.year)))).sort((a,b)=>a-b),forecastMap=new Map(rows.map(row=>[row.year,row.valueB])),lowerMap=new Map(rows.map(row=>[row.year,row.lower80B])),upperMap=new Map(rows.map(row=>[row.year,row.upper80B])),lower=years.map(year=>lowerMap.has(year)?lowerMap.get(year):null),upper=years.map(year=>upperMap.has(year)?upperMap.get(year):null);
+  lineChart('overview-forecast-chart',years.map(String),[{name:'GDP thực quan sát',values:years.map(year=>(D.gdp.find(row=>row.year===year)||{}).realB??null),color:colors.blue},{name:'Dự báo '+modelLabel(model),values:years.map(year=>forecastMap.get(year)??null),color:colors.orange,dash:[7,5],noPoints:true}],{min:0,tick:value=>fmt(value,0),band:{lower,upper,color:colors.purple}});
+  overviewSetText('overview-forecast-subtitle','Tỷ USD theo giá cố định năm 2015 · quan sát đến '+lastActual.year+' · dự báo đến '+forecastLast.year);
+  const difference=forecastLast.valueB-lastActual.realB,percentage=lastActual.realB>0?difference/lastActual.realB*100:null,p80=overviewFinite(forecastLast.lower80B)&&overviewFinite(forecastLast.upper80B)?' Khoảng P80 thực nghiệm: '+fmt(forecastLast.lower80B,2)+'–'+fmt(forecastLast.upper80B,2)+' tỷ USD; cỡ mẫu hiệu chuẩn '+(forecastLast.calibrationN||'không ghi nhận')+'.':'';
+  overviewSetText('overview-forecast-insight','Theo mô hình '+modelLabel(model)+', GDP thực dự báo năm '+forecastLast.year+' là '+fmt(forecastLast.valueB,2)+' tỷ USD, thay đổi '+(difference>0?'+':'')+fmt(difference,2)+' tỷ USD ('+(percentage>0?'+':'')+fmt(percentage,2)+'%) so với quan sát năm '+lastActual.year+'.'+p80+' Kết quả mô hình mang tính tham khảo.');
+}
+function overviewRenderModelEvaluation(){
+  const rows=(D.metricsByHorizon||[]).filter(row=>row.horizon===1&&overviewFinite(row.rmse)).sort((a,b)=>a.rmse-b.rmse),values=rows.map(row=>row.rmse);
+  if(!rows.length){overviewSetText('overview-model-insight','Chưa có kết quả backtest ở chân trời một năm.');return}
+  const chart=$('overview-model-chart');if(chart)chart.setAttribute('aria-label','So sánh RMSE của các mô hình GDP năm: '+rows.map(row=>modelLabel(row.model)).join(', '));
+  barChart('overview-model-chart',rows.map(row=>overviewModelAxisLabel(row.model)),values,{min:0,max:Math.ceil(Math.max.apply(null,values)*1.15)||1,tick:value=>fmt(value,0),labels:values.map(value=>fmt(value,2)),colors:rows.map((row,index)=>index===0?colors.orange:colors.blue),series:'RMSE (tỷ USD cố định năm 2015)'});
+  const best=rows[0],baseline=rows.find(row=>row.model==='Naive_last_value'),origins=(D.rollingHorizons||[]).filter(row=>row.horizon===1).map(row=>row.year).filter(Number.isFinite),first=origins.length?Math.min.apply(null,origins):null,last=origins.length?Math.max.apply(null,origins):null;
+  let text=modelLabel(best.model)+' ghi nhận RMSE thấp nhất ở chân trời một năm: '+fmt(best.rmse,2)+' tỷ USD; MAE '+fmt(best.mae,2)+' tỷ USD, MAPE '+fmt(best.mape,2)+'%, với '+best.n+' origin.';
+  if(first!==null&&last!==null)text+=' Phạm vi kiểm định '+first+'–'+last+'.';
+  if(baseline&&best.model!=='Naive_last_value')text+=' RMSE thấp hơn baseline Naive '+fmt(baseline.rmse-best.rmse,2)+' tỷ USD trên cùng chân trời.';
+  text+=' Kết quả này chỉ xếp hạng theo RMSE ở cửa sổ đang hiển thị, không khẳng định tốt nhất trên mọi chân trời.';
+  overviewSetText('overview-model-insight',text);
+}
+function overviewRenderScope(){
+  const annual=(D.gdp||[]).slice().sort((a,b)=>a.year-b.year),quarterLevels=D.quarterlyGDP2010||[],quarterGrowth=D.quarterly||[],grdp=D.grdpYears||[],quality=D.quality||[],passed=quality.filter(row=>row.status==='dat').length,created=String(D.version&&D.version.created||'').slice(0,10);
+  overviewSetText('overview-scope-annual',annual.length?overviewPeriodSpan(annual,'year')+' · '+annual.length+' quan sát':'Chưa có dữ liệu');
+  overviewSetText('overview-scope-quarter-level',quarterLevels.length?quarterLevels[0].period+'–'+quarterLevels.at(-1).period+' · '+quarterLevels.length+' quan sát':'Chưa có dữ liệu');
+  overviewSetText('overview-scope-quarter-growth',quarterGrowth.length?quarterGrowth[0].period+'–'+quarterGrowth.at(-1).period+' · '+quarterGrowth.length+' quý':'Chưa có dữ liệu');
+  overviewSetText('overview-scope-grdp',grdp.length?grdp[0]+'–'+grdp.at(-1)+' · '+(D.latest&&D.latest.provinceCount||'')+' địa phương':'Chưa có dữ liệu');
+  overviewSetText('overview-scope-catalog',(D.catalog||[]).length+' bộ dữ liệu');
+  overviewSetText('overview-scope-version',(D.version&&D.version.id||'Chưa ghi nhận')+(created?' · '+created:''));
+  overviewSetText('overview-scope-quality',quality.length?passed+'/'+quality.length+' mục kiểm tra đạt':'Chưa có kết quả kiểm tra');
+  const cutoffs=D.version&&D.version.cutoff||{},release=cutoffs.cpi_official_release||D.latest&&D.latest.cpiDate,index=cutoffs.cpi||D.latest&&D.latest.cpiIndexDate;
+  overviewSetText('overview-cpi-scope-note','CPI công bố tỷ lệ đến '+overviewMonthLabel(release)+'; chuỗi chỉ số CPI dùng cho phân tích theo tháng có phạm vi riêng đến '+overviewMonthLabel(index)+'.');
+}
+function renderOverview(){
+  overviewRenderKpis();overviewRenderHistory();overviewRenderQuarter();overviewRenderSectors();overviewRenderMacro();overviewRenderForecast();overviewRenderModelEvaluation();overviewRenderScope();
+}
 function renderQuarterlyGDP(){const q10=D.quarterlyGDP2010,q20=D.quarterlyGDP2020,q20Chart=[...q20.filter(x=>x.period<='2025-Q3'),{period:'2025-Q4',value:null},...q20.filter(x=>x.period>='2026-Q1')];lineChart('quarterly-gdp-2010-chart',q10.map(x=>x.period),[{name:'GDP thực (nghìn tỷ VND, giá 2010)',values:q10.map(x=>x.value),color:colors.blue}],{min:0,tick:v=>fmt(v,0)});lineChart('quarterly-gdp-2020-chart',q20Chart.map(x=>x.period),[{name:'GDP thực (nghìn tỷ VND, giá 2020)',values:q20Chart.map(x=>x.value),color:colors.green}],{min:0,tick:v=>fmt(v,0)});$('quarterly-reconciliation-table').innerHTML=`<table class="table"><thead><tr><th>Năm</th><th>GDP năm (nghìn tỷ VND)</th><th>Tổng bốn quý</th><th>Chênh lệch</th><th>Kiểm tra</th></tr></thead><tbody>${D.quarterlyReconciliation.map(x=>`<tr><td>${x.year}</td><td>${fmt(x.annual,2)}</td><td>${fmt(x.quarterSum,2)}</td><td>${x.differencePct>0?'+':''}${fmt(x.differencePct,4)}%</td><td>${x.status}</td></tr>`).join('')}</tbody></table>`}
 function renderGdp(){const start=Number($('start-year').value),metric=$('gdp-metric').value,rows=D.gdp.filter(x=>x.year>=start),labels=rows.map(x=>String(x.year)),growth=metric==='growth';$('gdp-subtitle').textContent=growth?'Tăng trưởng GDP thực so với năm trước · %':'USD cố định 2015 · tỷ USD · World Bank';$('gdp-legend').textContent=growth?'Tăng trưởng GDP thực':'GDP thực';const values=rows.map(x=>x[metric]);lineChart('gdp-chart',labels,[{name:growth?'Tăng trưởng GDP thực (%)':'GDP thực (tỷ USD)',values,color:colors.blue}],growth?{tick:v=>fmt(v,0)+'%'}:{min:0,max:Math.ceil(Math.max(...values)/50)*50,tick:v=>fmt(v,0)});}
 function sectorPiePath(cx,cy,r,start,end){const sx=cx+r*Math.cos(start),sy=cy+r*Math.sin(start),ex=cx+r*Math.cos(end),ey=cy+r*Math.sin(end),large=end-start>Math.PI?1:0;return ['M',cx,cy,'L',sx.toFixed(3),sy.toFixed(3),'A',r,r,0,large,1,ex.toFixed(3),ey.toFixed(3),'Z'].join(' ')}
@@ -838,7 +1042,7 @@ function renderQuality(){const passed=D.quality.filter(x=>x.status==='dat').leng
 function renderCatalog(){$('data-catalog').innerHTML=`<table class="table"><thead><tr><th>Bộ dữ liệu</th><th>Tệp</th><th>Nguồn</th><th>Tần suất</th><th>Giai đoạn</th><th>Trường dữ liệu chính</th><th>Lưu ý</th></tr></thead><tbody>${D.catalog.map(x=>`<tr><td>${x.dataset}</td><td>${x.file}</td><td><a href="${x.url}" target="_blank" rel="noopener">${x.source} ↗</a></td><td>${x.frequency}</td><td>${x.coverage}</td><td>${x.fields}</td><td>${x.note}</td></tr>`).join('')}</tbody></table>`;renderQuality();$('data-version-id').textContent=D.version.id;$('version-pill').textContent=`Version ${D.version.id}`;$('version-archive-link').href=D.version.archive||'#'}
 function renderProjectInfo(){const p=D.projectInfo;$('project-file-count').textContent=Number(p.dataFileCount).toLocaleString('vi-VN');$('project-url-count').textContent=Number(p.sourceUrls.length).toLocaleString('vi-VN');$('project-source-count').textContent=Number(p.sourceGroups.length).toLocaleString('vi-VN');$('project-source-groups').textContent=`Nguồn ngoài: ${p.sourceGroups.join(' · ')}`;const models=$('project-models');models.replaceChildren();for(const [i,item] of p.models.entries()){const li=document.createElement('li');li.textContent=item.label;models.appendChild(li)}const quarterlyModels=$('project-quarterly-models');quarterlyModels.replaceChildren();for(const item of p.quarterlyModels){const li=document.createElement('li');li.textContent=item.label;quarterlyModels.appendChild(li)}const links=$('project-source-links');links.replaceChildren();for(const url of p.sourceUrls){const li=document.createElement('li');const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=url;li.appendChild(a);links.appendChild(li)}}
 function renderCurrentPage(pageOverride){const page=typeof pageOverride==='string'?pageOverride:document.querySelector('.page.active')?.id;if(!page)return;if(page==='overview'){renderOverview()}else if(page==='macro'){renderGdp();renderSectors();renderQuarterlyGDP()}else if(page==='macro-compare'){renderMacro()}else if(page==='growth-drivers'){renderGrowthDrivers()}else if(page.startsWith('sector-')){renderDetailedSectorByPage(page)}else if(page==='trade'){renderTrade();renderIip()}else if(page==='retail-fdi'){renderRetail()}else if(page==='regional'){renderRegions();renderProvinces()}else if(page==='models'){renderModels();renderQuarterlyModels();renderForecast()}else if(page==='data-status'){renderCatalog()}else if(page==='project-info'){renderProjectInfo()}}
-function activatePage(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav-link').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('page-footer').classList.toggle('active',page==='overview');const meta={overview:['Tổng quan GDP Việt Nam','Vietnam · End-to-End Macro Analytics'],macro:['EDA & Phân tích','GDP thực, tăng trưởng và cơ cấu ngành'],'macro-compare':['So sánh vĩ mô','CPI, tỷ giá, thương mại và tăng trưởng · tương quan mô tả'],'growth-drivers':['Động lực GDP','Chi tiêu · ngành · lao động · đầu tư · tài khóa · đối ngoại'],'sector-agriculture':['Nông, lâm, thủy sản','GDP danh nghĩa · tăng trưởng thực · cơ cấu · 9 tháng 2026'],'sector-industry':['Công nghiệp, xây dựng','So sánh các hoạt động và tăng trưởng GDP thực'],'sector-services':['Dịch vụ','So sánh 14 hoạt động dịch vụ bằng GDP và tăng trưởng thực'],trade:['Thương mại & sản xuất','Ngoại thương và IIP · giữ nguyên tần suất tháng'],'retail-fdi':['Bán lẻ & FDI','Tiêu dùng trong nước, vốn đăng ký và vốn thực hiện'],regional:['GRDP địa phương','So sánh sáu vùng và 63 tỉnh truyền thống'],models:['Training Lab','Backtest cuốn chiếu và dự báo GDP thực đến 2030'],'data-status':['Quản lý dữ liệu','Danh mục cấu trúc, nguồn và chất lượng dữ liệu'],'project-info':['Thông tin đề tài','Sinh viên · giảng viên hướng dẫn · dữ liệu · thuật toán']}[page];$('top-title').textContent=meta[0];$('top-subtitle').textContent=meta[1];window.scrollTo({top:0,behavior:'smooth'});renderCurrentPage(page)}
+function activatePage(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav-link').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('page-footer').classList.toggle('active',page==='overview');const meta={overview:['Tổng quan kinh tế Việt Nam','Vietnam · End-to-End Macro Analytics'],macro:['EDA & Phân tích','GDP thực, tăng trưởng và cơ cấu ngành'],'macro-compare':['So sánh vĩ mô','CPI, tỷ giá, thương mại và tăng trưởng · tương quan mô tả'],'growth-drivers':['Động lực GDP','Chi tiêu · ngành · lao động · đầu tư · tài khóa · đối ngoại'],'sector-agriculture':['Nông, lâm, thủy sản','GDP danh nghĩa · tăng trưởng thực · cơ cấu · 9 tháng 2026'],'sector-industry':['Công nghiệp, xây dựng','So sánh các hoạt động và tăng trưởng GDP thực'],'sector-services':['Dịch vụ','So sánh 14 hoạt động dịch vụ bằng GDP và tăng trưởng thực'],trade:['Thương mại & sản xuất','Ngoại thương và IIP · giữ nguyên tần suất tháng'],'retail-fdi':['Bán lẻ & FDI','Tiêu dùng trong nước, vốn đăng ký và vốn thực hiện'],regional:['GRDP địa phương','So sánh sáu vùng và 63 tỉnh truyền thống'],models:['Training Lab','Backtest cuốn chiếu và dự báo GDP thực đến 2030'],'data-status':['Quản lý dữ liệu','Danh mục cấu trúc, nguồn và chất lượng dữ liệu'],'project-info':['Thông tin đề tài','Sinh viên · giảng viên hướng dẫn · dữ liệu · thuật toán']}[page];$('top-title').textContent=meta[0];$('top-subtitle').textContent=meta[1];window.scrollTo({top:0,behavior:'smooth'});renderCurrentPage(page)}
 const PAGE_ROUTE_IDS=new Set([...document.querySelectorAll('.page')].map(section=>section.id));
 function showPage(page,{pushHistory=true}={}){if(!PAGE_ROUTE_IDS.has(page))return;if(pushHistory&&location.hash!==`#${page}`)history.pushState({vmestPage:page},'',`#${page}`);if(document.querySelector('.page.active')?.id===page)return;if(window.VmestPageMotion){window.VmestPageMotion.navigate(page,()=>activatePage(page));return}activatePage(page)}
 function syncPageFromUrl(){let page='';try{page=decodeURIComponent(location.hash.slice(1))}catch{}showPage(PAGE_ROUTE_IDS.has(page)?page:'overview',{pushHistory:false})}
@@ -880,7 +1084,7 @@ const saveManifest=()=>downloadJson('data_version_manifest.json',D.versionManife
 }
 function fillOptions(id,values,selected){$(id).innerHTML=values.map(v=>`<option value="${v}"${Number(v)===Number(selected)?' selected':''}>${v}</option>`).join('')}
 fillOptions('sector-year',D.sectors.map(x=>x.year),2025);fillOptions('grdp-year',D.grdpYears,D.grdpYears[D.grdpYears.length-1]);fillOptions('driver-year',D.growthDrivers.contributions.filter(x=>Number.isFinite(x.tong_dong_gop_phan_ra_diem_pct)).map(x=>x.nam),2025);$('scatter-select').innerHTML=D.scatterComparisons.map((x,i)=>`<option value="${i}">${x.title}</option>`).join('');$('forecast-model').innerHTML=[...new Set(D.forecast2030.map(x=>x.model))].map(name=>`<option value="${name}"${name==='Drift_mean_log_change'?' selected':''}>${modelLabel(name)}</option>`).join('');$('version-pill').textContent=`Version ${D.version.id}`;$('data-version-id').textContent=D.version.id;$('version-archive-link').href=D.version.archive||'#';
-bindDownloads();$('quarterly-backtest-horizon').addEventListener('change',renderQuarterlyModels);$('quarterly-model-metric').addEventListener('change',renderQuarterlyModels);$('backtest-horizon').addEventListener('change',()=>{renderModels();renderForecast()});$('start-year').addEventListener('change',renderGdp);$('gdp-metric').addEventListener('change',renderGdp);$('sector-year').addEventListener('change',renderSectors);$('grdp-year').addEventListener('change',()=>{renderRegions();renderProvinces()});$('province-metric').addEventListener('change',renderProvinces);$('province-direction').addEventListener('change',renderProvinces);$('model-metric').addEventListener('change',renderModels);$('forecast-model').addEventListener('change',renderForecast);$('scatter-select').addEventListener('change',renderScatter);$('macro-years').addEventListener('change',renderAnnualMacro);$('driver-year').addEventListener('change',renderGrowthDrivers);$('driver-table-years').addEventListener('change',renderGrowthDrivers);$('theme').addEventListener('click',()=>{document.body.classList.toggle('dark');renderCurrentPage()});let resizeRenderTimer=0;window.addEventListener('resize',()=>{window.clearTimeout(resizeRenderTimer);resizeRenderTimer=window.setTimeout(()=>{renderCurrentPage(document.querySelector('.page.active')?.id);window.VmestPageMotion?.updateSidebar()},120)},{passive:true});document.querySelectorAll('.nav-link[data-page]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.page)));
+bindDownloads();$('overview-gdp-range').addEventListener('change',renderOverview);$('overview-forecast-model').addEventListener('change',()=>{const source=$('forecast-model');if(source)source.value=$('overview-forecast-model').value;renderOverview()});$('quarterly-backtest-horizon').addEventListener('change',renderQuarterlyModels);$('quarterly-model-metric').addEventListener('change',renderQuarterlyModels);$('backtest-horizon').addEventListener('change',()=>{renderModels();renderForecast()});$('start-year').addEventListener('change',renderGdp);$('gdp-metric').addEventListener('change',renderGdp);$('sector-year').addEventListener('change',renderSectors);$('grdp-year').addEventListener('change',()=>{renderRegions();renderProvinces()});$('province-metric').addEventListener('change',renderProvinces);$('province-direction').addEventListener('change',renderProvinces);$('model-metric').addEventListener('change',renderModels);$('forecast-model').addEventListener('change',renderForecast);$('scatter-select').addEventListener('change',renderScatter);$('macro-years').addEventListener('change',renderAnnualMacro);$('driver-year').addEventListener('change',renderGrowthDrivers);$('driver-table-years').addEventListener('change',renderGrowthDrivers);$('theme').addEventListener('click',()=>{document.body.classList.toggle('dark');renderCurrentPage()});let resizeRenderTimer=0;window.addEventListener('resize',()=>{window.clearTimeout(resizeRenderTimer);resizeRenderTimer=window.setTimeout(()=>{renderCurrentPage(document.querySelector('.page.active')?.id);window.VmestPageMotion?.updateSidebar()},120)},{passive:true});document.querySelectorAll('.nav-link[data-page]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.page)));
 document.addEventListener('DOMContentLoaded',()=>{document.body.classList.toggle('dark',window.VmestTheme?.get()==='dark');let initialPage='';try{initialPage=decodeURIComponent(location.hash.slice(1))}catch{}activatePage(PAGE_ROUTE_IDS.has(initialPage)?initialPage:'overview');window.VmestPageMotion?.updateSidebar()},{once:true});
 </script>
 <script src="assets/backtest-arena.js" defer></script>

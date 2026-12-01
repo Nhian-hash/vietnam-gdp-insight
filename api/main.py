@@ -919,7 +919,7 @@ def dashboard() -> Response:
   setTimeout(loadActive,0);
 })();
 </script>'''
-    all_scripts = export_script + operations_script + insight_ui_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-4"></script>'
+    all_scripts = export_script + operations_script + insight_ui_script + '<script src="/assets/vmest-insight-engine.js?v=20261201-5"></script>'
     html, inserted = re.subn(r"</body\s*>", lambda match: all_scripts + match.group(0), html, count=1, flags=re.IGNORECASE)
     if not inserted:
         html += export_script
@@ -1181,13 +1181,30 @@ def automated_insights(section_id: str) -> dict[str, Any]:
         )
 
     if section_id == "overview":
-        file_names = ["du_lieu_gdp_thuc_va_tang_truong.csv"]
+        file_names = [
+            "du_lieu_gdp_thuc_va_tang_truong.csv",
+            "du_lieu_tang_truong_gdp_quy.csv",
+            "du_lieu_cpi_cong_bo_thang.csv",
+            "du_lieu_gdp_co_cau_3_nganh.csv",
+            "du_lieu_du_bao_gdp_thuc_den_2030.csv",
+        ]
         _, growth_rows = read_csv_rows(csv_path(file_names[0]))
+        _, quarter_rows = read_csv_rows(csv_path(file_names[1]))
+        _, cpi_rows = read_csv_rows(csv_path(file_names[2]))
+        _, sector_rows = read_csv_rows(csv_path(file_names[3]))
+        _, forecast_rows = read_csv_rows(csv_path(file_names[4]))
         rule_data: dict[str, Any] = {
             "growth_rows": growth_rows,
             "source": REAL_GDP_SOURCE,
+            "quarter_rows": quarter_rows,
+            "quarter_source": "NSO",
+            "cpi_rows": cpi_rows,
+            "cpi_source": "NSO",
+            "sector_rows": sector_rows,
+            "sector_source": SECTOR_SOURCE,
+            "forecast_rows": forecast_rows,
         }
-        title = "Tổng quan GDP Việt Nam"
+        title = "Tổng quan kinh tế Việt Nam"
     elif section_id == "gdp-real-structure":
         file_names = [
             "du_lieu_gdp_thuc_va_tang_truong.csv",

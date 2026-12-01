@@ -504,3 +504,59 @@ body.vmi-page.dark #vmest-intro .vmi-final-cta[data-category="forecast"]>div>p:l
   #vmest-intro .vmi-module:hover { transform:none !important; }
 }
 
+/* Overview economic dashboard: concise, source-aware panels */
+#overview .welcome { align-items: center; }
+#overview .welcome-note.overview-freshness { display: grid; gap: 4px; min-width: min(390px, 42%); }
+#overview .overview-freshness b { color: #243b5c; }
+#overview .overview-freshness span { color: #53657d; line-height: 1.55; }
+#overview .overview-panel { margin-top: 0; }
+#overview .overview-history { margin-top: 0; }
+#overview .overview-macro-panel,
+#overview .overview-scope-panel { margin-top: 14px; }
+#overview .overview-grid { display: grid; gap: 14px; margin-top: 14px; }
+#overview .overview-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#overview .overview-inline-insight { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid #2580d8; border-radius: 0 8px 8px 0; background: #eef5fc; color: #33465f; font-size: 12px; line-height: 1.65; }
+#overview .overview-data-accent .overview-inline-insight { border-left-color: #149476; }
+#overview .overview-forecast-accent .overview-inline-insight { border-left-color: #bd4957; }
+#overview .overview-model-accent .overview-inline-insight { border-left-color: #d28a1e; }
+#overview .overview-kpi-change { margin-top: 7px; color: #345b83; font-size: 11px; line-height: 1.4; }
+#overview .overview-link { display: inline-flex; align-items: center; white-space: nowrap; color: #1d66b3; font-size: 11px; font-weight: 700; text-decoration: none; }
+#overview .overview-link:hover { text-decoration: underline; }
+#overview .overview-control-label { color: var(--muted); font-size: 11px; }
+#overview .overview-macro-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 18px; border-top: 1px solid var(--line); }
+#overview .overview-metric { display: grid; align-content: start; gap: 5px; min-width: 0; padding: 13px 4px 12px; border-bottom: 1px solid var(--line); }
+#overview .overview-metric > span { color: var(--muted); font-size: 11px; }
+#overview .overview-metric > strong { color: #243b5c; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+#overview .overview-metric > small { color: #61728a; font-size: 10px; line-height: 1.55; }
+#overview .overview-source-note { margin: 10px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+#overview .overview-scope-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 18px; border-top: 1px solid var(--line); }
+#overview .overview-scope-grid > div { display: grid; gap: 5px; min-width: 0; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+#overview .overview-scope-grid span { color: var(--muted); font-size: 11px; }
+#overview .overview-scope-grid strong { color: #243b5c; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+#overview .overview-sector-pie .sector-pie { margin-top: 4px; }
+#overview .overview-model-row .chart-wrap { min-height: 190px; }
+.dark #overview .overview-freshness b,
+.dark #overview .overview-scope-grid strong,
+.dark #overview .overview-metric > strong { color: #e6ebf3; }
+.dark #overview .overview-freshness span,
+.dark #overview .overview-metric > small { color: #b3c0d1; }
+.dark #overview .overview-inline-insight { background: #1c2c3d; color: #dce6f2; border-left-color: #5fa7ee; }
+.dark #overview .overview-data-accent .overview-inline-insight { border-left-color: #52c3a3; }
+.dark #overview .overview-forecast-accent .overview-inline-insight { border-left-color: #f07e88; }
+.dark #overview .overview-model-accent .overview-inline-insight { border-left-color: #e4ad57; }
+.dark #overview .overview-kpi-change { color: #b8d5f4; }
+.dark #overview .overview-link { color: #9ecbff; }
+@media (max-width: 1080px) {
+  #overview .overview-macro-grid,
+  #overview .overview-scope-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 740px) {
+  #overview .welcome { align-items: stretch; flex-direction: column; }
+  #overview .welcome-note.overview-freshness { min-width: 0; }
+  #overview .overview-two { grid-template-columns: minmax(0, 1fr); }
+  #overview .section-head { align-items: flex-start; flex-wrap: wrap; }
+  #overview .overview-macro-grid,
+  #overview .overview-scope-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #overview .overview-macro-panel .controls { flex-wrap: wrap; }
+}
+

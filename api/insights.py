@@ -183,6 +183,11 @@ def _overview(data: Mapping[str, Any]) -> list[str]:
         f"Tăng trưởng GDP thực năm {latest_year} đạt {format_vi(latest_growth)}% — {qualifier}."
     ]
 
+    has_overview_detail = any(
+        isinstance(data.get(key), Sequence) and not isinstance(data.get(key), (str, bytes))
+        for key in ("quarter_rows", "cpi_rows", "sector_rows", "forecast_rows")
+    )
+
     reference_years = range(latest_year - OVERVIEW_REFERENCE_YEARS, latest_year)
     if all(year in growth_by_year for year in reference_years):
         reference_values = [
@@ -210,12 +215,182 @@ def _overview(data: Mapping[str, Any]) -> list[str]:
         first_year = min(growth_by_year)
         last_year = max(growth_by_year)
         count = len(growth_by_year)
-        statements.append(
+        rank_statement = (
             f"Năm {latest_year} xếp thứ {rank}/{count} trong chuỗi {first_year}–{last_year}, "
             f"tính từ mức tăng cao nhất — {qualifier}."
         )
+        if has_overview_detail:
+            rank_clause = (
+                f"năm {latest_year} xếp thứ {rank}/{count} trong chuỗi {first_year}–{last_year}, "
+                "tính từ mức tăng cao nhất"
+            )
+            statements[0] = statements[0].rstrip(".") + "; " + rank_clause + "."
+        else:
+            statements.append(rank_statement)
 
-    return statements
+    quarter_statement: str | None = None
+    quarter_rows = data.get("quarter_rows")
+    if isinstance(quarter_rows, Sequence) and not isinstance(quarter_rows, (str, bytes)):
+        def quarter_label(period: str) -> str:
+            year, _, quarter = period.partition("-Q")
+            roman = {"1": "I", "2": "II", "3": "III", "4": "IV"}.get(quarter, quarter)
+            return f"quý {roman}/{year}" if year and quarter else period
+
+        valid_quarters: dict[str, dict[str, Any]] = {}
+        for row in quarter_rows:
+            if not isinstance(row, Mapping):
+                continue
+            period = str(row.get("thoi_gian") or row.get("period") or "").strip()
+            value = _number(row.get("tang_truong_gdp_so_voi_cung_ky_pct", row.get("growth")))
+            if period and value is not None:
+                valid_quarters[period] = dict(row)
+        ordered_quarters = [valid_quarters[key] for key in sorted(valid_quarters)]
+        if ordered_quarters:
+            latest_quarter = ordered_quarters[-1]
+            latest_period = str(latest_quarter.get("thoi_gian") or latest_quarter.get("period"))
+            latest_quarter_value = _number(
+                latest_quarter.get("tang_truong_gdp_so_voi_cung_ky_pct", latest_quarter.get("growth"))
+            )
+            latest_quarter_year = latest_period[:4]
+            same_year = [
+                row for row in ordered_quarters
+                if str(row.get("thoi_gian") or row.get("period") or "").startswith(latest_quarter_year)
+            ]
+            first_quarter = same_year[0] if same_year else None
+            first_quarter_value = _number(
+                first_quarter.get("tang_truong_gdp_so_voi_cung_ky_pct", first_quarter.get("growth"))
+            ) if first_quarter else None
+            latest_label = quarter_label(latest_period)
+            quarter_source = _source(data, "quarter_source", "NSO")
+            quarter_clause = _status_clause(latest_quarter, quarter_source)
+            if latest_quarter_value is not None:
+                sentence = (
+                    f"Tăng trưởng GDP so với cùng kỳ tại {latest_label} đạt "
+                    f"{format_vi(latest_quarter_value)}%"
+                )
+                if first_quarter is not None and first_quarter is not latest_quarter and first_quarter_value is not None:
+                    first_period = str(first_quarter.get("thoi_gian") or first_quarter.get("period"))
+                    first_label = quarter_label(first_period)
+                    difference = latest_quarter_value - first_quarter_value
+                    relation = "cao hơn" if difference > 0 else "thấp hơn" if difference < 0 else "bằng"
+                    sentence += (
+                        f", {relation} {format_vi(abs(difference))} điểm phần trăm "
+                        f"so với {first_label}"
+                    )
+                quarter_statement = f"{sentence}; {quarter_clause}."
+
+    cpi_statement: str | None = None
+    cpi_rows = data.get("cpi_rows")
+    if isinstance(cpi_rows, Sequence) and not isinstance(cpi_rows, (str, bytes)):
+        valid_cpi = [
+            dict(row) for row in cpi_rows
+            if isinstance(row, Mapping)
+            and _number(row.get(_CPI_YTD_COLUMN)) is not None
+            and str(row.get("thoi_gian") or "").strip()
+        ]
+        if valid_cpi:
+            latest_cpi = max(valid_cpi, key=lambda row: str(row.get("thoi_gian") or ""))
+            cpi_value = _number(latest_cpi.get(_CPI_YTD_COLUMN))
+            cpi_year = _year(latest_cpi.get("nam"))
+            cpi_month = _year(latest_cpi.get("thang"))
+            if cpi_year is None or cpi_month is None:
+                period = str(latest_cpi.get("thoi_gian") or "")
+                try:
+                    cpi_year, cpi_month = int(period[:4]), int(period[5:7])
+                except (TypeError, ValueError):
+                    cpi_year = cpi_month = None
+            if cpi_value is not None and cpi_year is not None and cpi_month is not None:
+                cpi_statement = (
+                    f"CPI bình quân lũy kế {cpi_month} tháng năm {cpi_year} là {format_vi(cpi_value)}%; "
+                    f"{_status_clause(latest_cpi, _source(data, 'cpi_source', 'NSO'))}."
+                )
+
+    sector_statement: str | None = None
+    sector_by_year = _annual_rows(
+        data.get("sector_rows"),
+        tuple(column for column, _ in _SECTOR_SHARES),
+    )
+    if sector_by_year:
+        sector_year = max(sector_by_year)
+        sector_row = sector_by_year[sector_year]
+        shares = [
+            (column, label, _number(sector_row.get(column)))
+            for column, label in _SECTOR_SHARES
+            if _number(sector_row.get(column)) is not None
+        ]
+        if shares:
+            highest = max(shares, key=lambda item: item[2])
+            lowest = min(shares, key=lambda item: item[2])
+            sector_source = _source(data, "sector_source", SECTOR_SOURCE)
+            baseline_year = sector_year - 5
+            baseline = sector_by_year.get(baseline_year)
+            baseline_share = _number(baseline.get(highest[0])) if baseline else None
+            sentence = (
+                f"Cơ cấu GDP giá hiện hành năm {sector_year}: khu vực {highest[1]} cao nhất "
+                f"({format_vi(highest[2])}%), còn {lowest[1]} thấp nhất ({format_vi(lowest[2])}%)"
+            )
+            if baseline is not None and baseline_share is not None:
+                sentence += (
+                    f"; tỷ trọng {highest[1]} chênh {_format_signed_vi(highest[2] - baseline_share)} "
+                    f"điểm phần trăm so với năm {baseline_year}"
+                )
+                release = _status_pair_clause(
+                    sector_row, baseline, sector_year, baseline_year, sector_source
+                )
+            else:
+                release = _status_clause(sector_row, sector_source)
+            sector_statement = f"{sentence}; {release}."
+
+    forecast_statement: str | None = None
+    forecast_rows = data.get("forecast_rows")
+    if isinstance(forecast_rows, Sequence) and not isinstance(forecast_rows, (str, bytes)):
+        valid_forecasts = [
+            dict(row) for row in forecast_rows
+            if isinstance(row, Mapping)
+            and _number(row.get("gdp_thuc_du_bao_usd_2015")) is not None
+            and _year(row.get("nam_du_bao")) is not None
+        ]
+        if valid_forecasts:
+            last_forecast_year = max(_year(row.get("nam_du_bao")) for row in valid_forecasts)
+            final_rows = [
+                row for row in valid_forecasts
+                if _year(row.get("nam_du_bao")) == last_forecast_year
+            ]
+            values_b = [
+                value / _REAL_GDP_SCALE
+                for row in final_rows
+                if (value := _number(row.get("gdp_thuc_du_bao_usd_2015"))) is not None
+            ]
+            model_count = len({str(row.get("mo_hinh") or "") for row in final_rows if row.get("mo_hinh")}) or len(values_b)
+            if values_b:
+                if len(values_b) > 1:
+                    forecast_statement = (
+                        f"Theo chuỗi GDP thực World Bank WDI, đến năm {last_forecast_year}, "
+                        f"{model_count} mô hình hiện có cho mức GDP dự báo "
+                        f"trong khoảng {format_vi(min(values_b))}–{format_vi(max(values_b))} tỷ USD "
+                        "theo giá cố định năm 2015; đây là khoảng giữa các mô hình, không phải khoảng xác suất."
+                    )
+                else:
+                    model = str(final_rows[0].get("mo_hinh") or "mô hình hiện có")
+                    forecast_statement = (
+                        f"Mức GDP thực dự báo năm {last_forecast_year} của {model} là "
+                        f"{format_vi(values_b[0])} tỷ USD theo giá cố định năm 2015; "
+                        "đây là kết quả mô hình, không phải số liệu chính thức."
+                    )
+
+    details: list[str] = []
+    if quarter_statement and cpi_statement:
+        details.append(f"{quarter_statement} {cpi_statement}")
+    elif quarter_statement:
+        details.append(quarter_statement)
+    elif cpi_statement:
+        details.append(cpi_statement)
+    if sector_statement:
+        details.append(sector_statement)
+    if forecast_statement:
+        details.append(forecast_statement)
+
+    return (statements + details)[:4] if has_overview_detail else statements
 
 def _gdp_real_structure(data: Mapping[str, Any]) -> list[str]:
     real_by_year = _annual_rows(

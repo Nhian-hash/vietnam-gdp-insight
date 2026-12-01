@@ -416,6 +416,7 @@
 
   function renderCanvasInsight(canvas) {
     if (!canvas || !canvas.__vmestInsightSnapshot) return;
+    if (canvas.dataset && canvas.dataset.vmestInsightManaged === 'true') return;
     var page = canvas.closest ? canvas.closest('.page') : null;
     if (!page) return;
     if (canvas.id === 'macro-scatter-chart' && page.querySelector('#scatter-summary')) return;
