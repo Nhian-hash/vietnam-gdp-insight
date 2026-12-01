@@ -146,6 +146,11 @@ body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-
 body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-content li strong { color:#fff; }
 body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-source { color:#bac9d8; border-color:rgba(219,230,240,.24); }
 body:not(.vmi-page) .page.active > .vmest-page-summary--overview .vmest-insight-source strong { color:#f5f8fc; }
+/* Keep the latest-data note readable on the pale overview surface. */
+body:not(.dark):not(.vmi-page) #overview .welcome-note { color:#2b3e54; border-left-color:#7189a4; font-size:13px; font-weight:550; }
+body:not(.dark):not(.vmi-page) #overview .welcome-note b { color:#174775; font-weight:750; }
+body.dark:not(.vmi-page) #overview .welcome-note { color:#e5edf6; border-left-color:#83a7cc; font-size:13px; font-weight:550; }
+body.dark:not(.vmi-page) #overview .welcome-note b { color:#c5ddfb; font-weight:750; }
 body:not(.vmi-page) .vmest-insight-card {
   display:block;
   min-width:0;

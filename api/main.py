@@ -585,6 +585,7 @@ def dashboard() -> Response:
             html = html[:models_end] + "\n        " + arena_fragment + "\n      " + html[models_end:]
     if "assets/backtest-arena.css" not in html:
         html = html.replace("</head>", '<link rel="stylesheet" href="/assets/backtest-arena.css">\n</head>', 1)
+    html = html.replace("vmest-ui-system.css?v=20261201-1", "vmest-ui-system.css?v=20261201-3")
     html = html.replace("backtest-arena.js?v=20261126-1", "backtest-arena.js?v=20261126-2")
     html = html.replace('src="assets/backtest-arena.js"', 'src="assets/backtest-arena.js?v=20261126-2"')
     html = html.replace('src="/assets/backtest-arena.js"', 'src="/assets/backtest-arena.js?v=20261126-2"')
