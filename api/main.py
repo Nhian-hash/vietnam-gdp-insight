@@ -26,6 +26,7 @@ from api.insights import (
     SUPPORTED_INSIGHT_SECTIONS,
     generate_insights,
 )
+from api.insight_config import HP_NEAR_TREND_THRESHOLD_PCT
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1169,7 +1170,11 @@ async def package_candidate(
 
 
 @app.get(f"{API_PREFIX}/insights/{{section_id}}", tags=["Nhận định tự động"])
-def automated_insights(section_id: str) -> dict[str, Any]:
+def automated_insights(
+    section_id: str,
+    from_year: int | None = Query(None, ge=1900, le=2200),
+    to_year: int | None = Query(None, ge=1900, le=2200),
+) -> dict[str, Any]:
     """Return deterministic insight sentences for one dashboard section."""
     if section_id not in SUPPORTED_INSIGHT_SECTIONS:
         raise HTTPException(
@@ -1179,6 +1184,9 @@ def automated_insights(section_id: str) -> dict[str, Any]:
                 "available_sections": sorted(SUPPORTED_INSIGHT_SECTIONS),
             },
         )
+
+    if from_year is not None and to_year is not None and from_year > to_year:
+        raise HTTPException(status_code=422, detail="from_year phải nhỏ hơn hoặc bằng to_year.")
 
     if section_id == "overview":
         file_names = [
@@ -1285,6 +1293,16 @@ def automated_insights(section_id: str) -> dict[str, Any]:
             "source": "NSO PXWeb",
         }
         title = "GRDP địa phương"
+    elif section_id == "hp-cycle":
+        file_names = ["du_lieu_phan_ra_gdp_thuc_hang_nam.csv"]
+        _, hp_rows = read_csv_rows(csv_path(file_names[0]))
+        rule_data = {
+            "hp_rows": hp_rows,
+            "from_year": from_year,
+            "to_year": to_year,
+            "source": "World Bank WDI; chuỗi phân rã GDP thực V-MEST, HP λ=6,25",
+        }
+        title = "Xu hướng và chu kỳ GDP thực"
     else:  # Training Lab reads saved backtest artifacts; it never fits models on Render.
         file_names = [
             "so_sanh_hieu_qua_mo_hinh_theo_chan_troi.csv",
@@ -1301,7 +1319,7 @@ def automated_insights(section_id: str) -> dict[str, Any]:
 
     statements = generate_insights(section_id, rule_data)
     manifest = read_manifest(VERSION_FILE)
-    return {
+    response = {
         "section_id": section_id,
         "section_title": title,
         "insight_status": "ready" if statements else "insufficient_data",
@@ -1311,6 +1329,12 @@ def automated_insights(section_id: str) -> dict[str, Any]:
         "data_cutoff": manifest.get("data_cutoff", {}),
         "source_files": file_names,
     }
+    if section_id == "hp-cycle":
+        response["display_rules"] = {
+            "near_trend_abs_pct": HP_NEAR_TREND_THRESHOLD_PCT,
+            "note": "Ngưỡng phân loại hiển thị; không phải ngưỡng kiểm định thống kê.",
+        }
+    return response
 
 
 @app.get(f"{API_PREFIX}/summary", tags=["Phân tích"])

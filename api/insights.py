@@ -5,9 +5,9 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from .insight_config import OVERVIEW_REFERENCE_YEARS
+from .insight_config import HP_NEAR_TREND_THRESHOLD_PCT, OVERVIEW_REFERENCE_YEARS
 
-SUPPORTED_INSIGHT_SECTIONS = frozenset({"overview", "gdp-real-structure", "macro", "growth-drivers", "trade", "agriculture", "industry", "services", "retail-fdi", "regional", "models"})
+SUPPORTED_INSIGHT_SECTIONS = frozenset({"overview", "gdp-real-structure", "macro", "growth-drivers", "trade", "agriculture", "industry", "services", "retail-fdi", "regional", "models", "hp-cycle"})
 
 REAL_GDP_SOURCE = "World Bank WDI"
 SECTOR_SOURCE = "NSO/GSO"
@@ -1026,6 +1026,91 @@ def _training_lab(data: Mapping[str, Any]) -> list[str]:
         )
     return statements
 
+def _hp_cycle(data: Mapping[str, Any]) -> list[str]:
+    """Summarize a selected precomputed HP series without refitting the filter."""
+    by_year = _annual_rows(
+        data.get("hp_rows"),
+        (
+            "gdp_thuc_quan_sat_usd_2015",
+            "gdp_xu_huong_hp_usd_2015",
+            "chu_ky_hp_pct_so_voi_xu_huong",
+        ),
+    )
+    first_year = _year(data.get("from_year"))
+    last_year = _year(data.get("to_year"))
+    records = [
+        (year, by_year[year]) for year in sorted(by_year)
+        if (first_year is None or year >= first_year)
+        and (last_year is None or year <= last_year)
+        and _number(by_year[year].get("gdp_xu_huong_hp_usd_2015")) is not None
+    ]
+    if not records:
+        return []
+
+    source = _source(data, "source", "World Bank WDI; HP filter λ=6,25")
+    statements: list[str] = []
+    start_year, first = records[0]
+    end_year, last = records[-1]
+    first_trend = _number(first.get("gdp_xu_huong_hp_usd_2015"))
+    last_trend = _number(last.get("gdp_xu_huong_hp_usd_2015"))
+    if first_trend is not None and last_trend is not None and first_trend > 0:
+        change_pct = (last_trend / first_trend - 1) * 100
+        statements.append(
+            f"Xu hướng HP tăng {format_vi(change_pct)}% từ năm {start_year} đến "
+            f"năm {end_year}; chuỗi tính bằng USD cố định năm 2015 "
+            f"(nguồn {source})."
+        )
+
+    latest_cycle = _number(last.get("chu_ky_hp_pct_so_voi_xu_huong"))
+    if latest_cycle is not None:
+        threshold = HP_NEAR_TREND_THRESHOLD_PCT
+        if latest_cycle > threshold:
+            position = "cao hơn xu hướng HP"
+        elif latest_cycle < -threshold:
+            position = "thấp hơn xu hướng HP"
+        else:
+            position = "nằm trong ngưỡng gần xu hướng HP"
+        statements.append(
+            f"Năm {end_year}, GDP thực quan sát lệch {_format_signed_vi(latest_cycle)}% "
+            f"so với xu hướng và {position}; ngưỡng hiển thị gần xu hướng là "
+            f"±{format_vi(threshold)}% (nguồn {source})."
+        )
+
+    cycle_rows = [
+        (year, _number(row.get("chu_ky_hp_pct_so_voi_xu_huong")))
+        for year, row in records
+        if _number(row.get("chu_ky_hp_pct_so_voi_xu_huong")) is not None
+    ]
+    if cycle_rows:
+        high_year, high_value = max(cycle_rows, key=lambda item: item[1])
+        low_year, low_value = min(cycle_rows, key=lambda item: item[1])
+        statements.append(
+            f"Trong giai đoạn {records[0][0]}–{records[-1][0]}, độ lệch chu kỳ lớn nhất "
+            f"là {_format_signed_vi(high_value)}% năm {high_year}; nhỏ nhất là "
+            f"{_format_signed_vi(low_value)}% năm {low_year} (nguồn {source})."
+        )
+
+    if len(records) >= 6:
+        midpoint = len(records) // 2
+        subperiods = (records[:midpoint], records[midpoint:])
+        rates: list[tuple[int, int, float]] = []
+        for period in subperiods:
+            start_value = _number(period[0][1].get("gdp_xu_huong_hp_usd_2015"))
+            end_value = _number(period[-1][1].get("gdp_xu_huong_hp_usd_2015"))
+            intervals = len(period) - 1
+            if start_value is not None and end_value is not None and start_value > 0 and intervals > 0:
+                rate = ((end_value / start_value) ** (1 / intervals) - 1) * 100
+                rates.append((period[0][0], period[-1][0], rate))
+        if len(rates) == 2:
+            statements.append(
+                f"Tốc độ tăng bình quân năm của xu hướng HP lần lượt là "
+                f"{format_vi(rates[0][2])}% giai đoạn {rates[0][0]}–{rates[0][1]} "
+                f"và {format_vi(rates[1][2])}% giai đoạn {rates[1][0]}–{rates[1][1]} "
+                f"(nguồn {source})."
+            )
+    return statements
+
+
 def generate_insights(section_id: str, data: Mapping[str, Any]) -> list[str]:
     """Generate deterministic, non-causal insight sentences from supplied rows."""
     if not isinstance(data, Mapping):
@@ -1048,4 +1133,6 @@ def generate_insights(section_id: str, data: Mapping[str, Any]) -> list[str]:
         return _regional(data)
     if section_id == "models":
         return _training_lab(data)
+    if section_id == "hp-cycle":
+        return _hp_cycle(data)
     raise ValueError(f"Unsupported insight section: {section_id}")

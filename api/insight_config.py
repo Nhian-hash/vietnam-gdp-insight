@@ -8,6 +8,10 @@ OVERVIEW_REFERENCE_YEARS = 10
 # here rather than applying one threshold to different indicators.
 QUALITATIVE_CHANGE_THRESHOLDS: dict[str, dict[str, float]] = {}
 
+# Display-only rule for the HP diagnostic card. This is not a statistical
+# threshold and does not alter the stored HP series or any forecast model.
+HP_NEAR_TREND_THRESHOLD_PCT = 0.5
+
 # These terms are prohibited in generated insight sentences.
 FORBIDDEN_CAUSAL_PHRASES = (
     "do",
