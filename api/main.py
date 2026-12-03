@@ -468,6 +468,137 @@ def introduction() -> FileResponse:
     return FileResponse(page, media_type="text/html", headers={"Cache-Control": "no-cache"})
 
 
+def _render_initial_overview_kpis(html: str) -> str:
+    """Render the overview KPI snapshot in HTML so it survives a cold or failed JS boot."""
+    def replace_text(document: str, element_id: str, value: str) -> str:
+        pattern = rf'(<(?:div|span)\b(?=[^>]*\bid="{re.escape(element_id)}")[^>]*>).*?(</(?:div|span)>)'
+        return re.sub(
+            pattern,
+            lambda match: match.group(1) + html_escape(value) + match.group(2),
+            document,
+            count=1,
+            flags=re.DOTALL,
+        )
+
+    def is_number(value: Any) -> bool:
+        return isinstance(value, (int, float)) and math.isfinite(value)
+
+    def vi_number(value: float, digits: int = 2) -> str:
+        formatted = f"{value:,.{digits}f}"
+        return formatted.replace(",", "\0").replace(".", ",").replace("\0", ".")
+
+    def delta_text(value: float | None, unit: str, reference: str | None = None) -> str:
+        if value is None or not math.isfinite(value):
+            return "Chưa đủ kỳ so sánh"
+        arrow = "↑ " if value > 0 else "↓ " if value < 0 else "→ "
+        sign = "+" if value > 0 else ""
+        suffix = f" · {reference}" if reference else ""
+        return f"{arrow}{sign}{vi_number(value)} {unit}{suffix}"
+
+    values = {
+        "nominal-kpi": "Chưa có dữ liệu",
+        "nominal-change": "Chưa đủ kỳ so sánh",
+        "real-kpi": "Chưa có dữ liệu",
+        "real-change": "Chưa đủ kỳ so sánh",
+        "q3-kpi": "Chưa có dữ liệu",
+        "quarter-change": "Chưa đủ kỳ so sánh",
+        "cpi-kpi": "Chưa có dữ liệu",
+        "cpi-change": "Chưa đủ kỳ so sánh",
+    }
+    footnotes: dict[str, str] = {}
+    freshness = "Chưa có dữ liệu"
+
+    try:
+        match = re.search(
+            r"(?:const|let)\s+D\s*=\s*(.*?)\s*;\s*const\s+\$\s*=",
+            html,
+            flags=re.DOTALL,
+        )
+        if not match:
+            raise ValueError("Dashboard snapshot not found")
+        data = json.loads(match.group(1))
+        latest = data.get("latest") or {}
+        gdp_rows = data.get("gdp") or []
+        nominal_rows = sorted(
+            (row for row in gdp_rows if is_number(row.get("nominalUsdB"))),
+            key=lambda row: int(row["year"]),
+        )
+        growth_rows = sorted(
+            (row for row in gdp_rows if is_number(row.get("growth"))),
+            key=lambda row: int(row["year"]),
+        )
+        if nominal_rows:
+            nominal = nominal_rows[-1]
+            values["nominal-kpi"] = f"{vi_number(nominal['nominalUsdB'])} tỷ USD"
+            footnotes["nominal-foot"] = f"USD hiện hành · {nominal['year']} · World Bank WDI"
+            previous = nominal_rows[-2] if len(nominal_rows) > 1 else None
+            delta = (nominal["nominalUsdB"] / previous["nominalUsdB"] - 1) * 100 if previous and previous["nominalUsdB"] else None
+            values["nominal-change"] = delta_text(delta, "%", f"so với năm {previous['year']}" if previous else None)
+        if growth_rows:
+            growth = growth_rows[-1]
+            values["real-kpi"] = f"{vi_number(growth['growth'])}%"
+            footnotes["real-foot"] = f"USD cố định năm 2015 · {growth['year']} · World Bank WDI"
+            previous = growth_rows[-2] if len(growth_rows) > 1 else None
+            delta = growth["growth"] - previous["growth"] if previous else None
+            values["real-change"] = delta_text(delta, "điểm %", f"so với năm {previous['year']}" if previous else None)
+        quarter_rows = sorted(
+            (row for row in data.get("quarterly") or [] if is_number(row.get("growth"))),
+            key=lambda row: str(row.get("period") or ""),
+        )
+        if quarter_rows:
+            quarter = quarter_rows[-1]
+            period = str(quarter.get("period") or "")
+            period_match = re.fullmatch(r"(\d{4})-Q(\d)", period)
+            period_label = f"Quý {period_match.group(2)}/{period_match.group(1)}" if period_match else period
+            status = {
+                "so_bo": "sơ bộ",
+                "uoc_tinh": "ước tính",
+                "chinh_thuc": "chính thức",
+                "uoc_tinh_chinh_thuc": "ước tính chính thức",
+            }.get(str(quarter.get("status") or ""), "ước tính chính thức")
+            values["q3-kpi"] = f"{vi_number(quarter['growth'])}%"
+            footnotes["quarter-foot"] = f"So với cùng kỳ · {period_label} · {status} · NSO"
+            previous = quarter_rows[-2] if len(quarter_rows) > 1 else None
+            delta = quarter["growth"] - previous["growth"] if previous else None
+            previous_period = str(previous.get("period") or "") if previous else ""
+            previous_match = re.fullmatch(r"(\d{4})-Q(\d)", previous_period)
+            previous_label = f"Quý {previous_match.group(2)}/{previous_match.group(1)}" if previous_match else previous_period
+            values["quarter-change"] = delta_text(delta, "điểm %", f"so với tốc độ cùng kỳ tại {previous_label}" if previous else None)
+        cpi_rate = latest.get("cpiPublishedRate")
+        cpi_date = str(latest.get("cpiDate") or "")
+        if is_number(cpi_rate):
+            values["cpi-kpi"] = f"{vi_number(cpi_rate)}%"
+            cpi_months = latest.get("cpiMonthCount")
+            cpi_year = cpi_date[:4] if cpi_date else ""
+            cpi_status = "chính thức" if latest.get("cpiStatus") == "cong_bo_chinh_thuc_nso" else "ước tính"
+            footnotes["cpi-foot"] = f"Bình quân lũy kế T1–T{cpi_months or ''} · {cpi_year} · {cpi_status} NSO"
+        previous_cpi = latest.get("cpiPreviousPublishedRate")
+        previous_months = latest.get("cpiPreviousMonthCount")
+        cpi_delta = cpi_rate - previous_cpi if is_number(cpi_rate) and is_number(previous_cpi) else None
+        cpi_reference = f"so với bình quân lũy kế {previous_months} tháng của năm {cpi_date[:4]}" if previous_months else "so với kỳ công bố trước"
+        values["cpi-change"] = delta_text(cpi_delta, "điểm %", cpi_reference)
+
+        def month_label(value: Any) -> str:
+            text = str(value or "")
+            month_match = re.match(r"^(\d{4})-(\d{2})", text)
+            return f"{month_match.group(2)}/{month_match.group(1)}" if month_match else "chưa có"
+
+        latest_period = quarter_rows[-1].get("period") if quarter_rows else "chưa có"
+        freshness = (
+            f"GDP năm {nominal_rows[-1]['year'] if nominal_rows else 'chưa có'} · "
+            f"Tăng trưởng quý {latest_period} · CPI công bố {month_label(cpi_date)} · "
+            f"Tỷ giá {month_label(latest.get('fxDate'))}"
+        )
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError, OverflowError):
+        # Never leave the initial loading copy in place if a snapshot is damaged.
+        pass
+
+    for element_id, value in values.items():
+        html = replace_text(html, element_id, value)
+    for element_id, value in footnotes.items():
+        html = replace_text(html, element_id, value)
+    return replace_text(html, "overview-freshness", freshness)
+
 @app.get("/dashboard", include_in_schema=False)
 @app.get("/dashboard.html", include_in_schema=False)
 def dashboard() -> Response:
@@ -477,6 +608,7 @@ def dashboard() -> Response:
         raise HTTPException(status_code=404, detail="Chưa có tệp dashboard.html.")
 
     html = page.read_text(encoding="utf-8")
+    html = _render_initial_overview_kpis(html)
     html = re.sub(r'<span id="version-pill" class="pill">.*?</span>', "", html, count=1)
     html = html.replace("$('version-pill').textContent=`Version ${D.version.id}`;", "")
     # Add strokes to the existing canvas marks; values and chart calculations stay untouched.
@@ -607,10 +739,11 @@ def dashboard() -> Response:
         "20261130-10",
     ):
         html = html.replace(f"vmest-motion.css?v={old_version}", "vmest-motion.css?v=20261201-1")
+    html = html.replace("vmest-motion.css?v=20261201-1", "vmest-motion.css?v=20261203-11")
     html = html.replace('href="assets/vmest-motion.css"', 'href="assets/vmest-motion.css?v=20261201-1"')
     html = html.replace('href="/assets/vmest-motion.css"', 'href="/assets/vmest-motion.css?v=20261201-1"')
     if "assets/vmest-motion.css" not in html:
-        html = html.replace("</head>", '<link rel="stylesheet" href="/assets/vmest-motion.css?v=20261201-1">\n</head>', 1)
+        html = html.replace("</head>", '<link rel="stylesheet" href="/assets/vmest-motion.css?v=20261203-11">\n</head>', 1)
     for old_version in ("20261126-2", "20261126-3", "20261126-4", "20261126-5", "20261126-6", "20261127-1", "20261127-2", "20261127-3", "20261127-4", "20261130-4", "20261130-5", "20261130-6", "20261130-7", "20261130-8", "20261130-9", "20261130-10"):
         html = html.replace(f"vmest-motion.js?v={old_version}", "vmest-motion.js?v=20261201-1")
     html = html.replace('src="assets/vmest-motion.js"', 'src="assets/vmest-motion.js?v=20261201-1"')
@@ -629,8 +762,9 @@ def dashboard() -> Response:
     html = html.replace('src="/assets/chart-interactions.js"', 'src="/assets/chart-interactions.js?v=20261130-10"')
     if "assets/chart-interactions.js" not in html:
         html = html.replace("</body>", '<script src="/assets/chart-interactions.js?v=20261130-10" defer></script>\n</body>', 1)
+    html = html.replace("vmest-live.js?v=20261203-10", "vmest-live.js?v=20261203-11")
     if "assets/vmest-live.js" not in html:
-        html = html.replace("</body>", '<script src="/assets/vmest-live.js?v=20261130-9" defer></script>\n</body>', 1)
+        html = html.replace("</body>", '<script src="/assets/vmest-live.js?v=20261203-11" defer></script>\n</body>', 1)
     if 'id="project-info"' not in html:
         nav_item, info_section = _project_info_markup()
         html = html.replace("</nav>", nav_item + "</nav>", 1)

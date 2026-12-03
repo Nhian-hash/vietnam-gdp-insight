@@ -567,3 +567,27 @@ body {
   html,body { scroll-behavior:auto !important; }
   *,*::before,*::after { animation:none !important; transition:none !important; }
 }
+
+
+/* Keep the title and sync status readable when the dashboard is in a narrow desktop view. */
+.topbar-leading{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0}
+.topbar-title-group{flex:1 1 auto;min-width:0}
+.top-title{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{flex:0 1 auto;min-width:0;max-width:48%}
+.data-sync-status{flex:0 1 auto;min-width:0;max-width:min(340px,100%)}
+.sync-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1120px){
+  .topbar{gap:10px;padding-left:16px;padding-right:14px}
+  .topbar-leading{gap:9px}
+  .topbar-title-group{flex:1 1 0}
+  .top-title{max-width:100%;font-size:15px}
+  .top-sub{display:none}
+  .top-actions{flex:0 1 46%;max-width:46%;gap:5px}
+  .data-sync-status{max-width:calc(100% - 48px);padding-inline:8px}
+}
+@media(max-width:740px){
+  .topbar-leading{gap:7px}
+  .dashboard-home-link .dashboard-home-label{display:none}
+  .dashboard-home-link{width:38px;min-width:38px;justify-content:center;padding-inline:0}
+  .top-actions{flex:0 1 52%;max-width:52%}
+}

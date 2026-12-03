@@ -7,7 +7,7 @@
   const slowMs = 5_000;
   let running = false;
   let timer = null;
-  let retryDelay = 15_000;
+  let retryDelay = 5_000;
   const root = document.getElementById("data-sync-status");
   const label = root?.querySelector(".sync-label");
   const time = root?.querySelector(".sync-time");
@@ -35,6 +35,8 @@
           : `Máy chủ phản hồi HTTP ${response.status}.`;
       const error = new Error(message);
       error.serverDetail = serverDetail;
+      error.status = response.status;
+      error.path = path;
       throw error;
     }
     return response.json();
@@ -68,16 +70,27 @@
       }
       retryDelay = intervalMs;
     } catch (error) {
+      const hasEmbeddedSnapshot = Boolean(
+        window.VmestDashboardData?.getVersion?.() ||
+        (document.getElementById("nominal-kpi")?.textContent.trim() &&
+          document.getElementById("nominal-kpi")?.textContent.trim() !== "—")
+      );
+      const cachedCopy = hasEmbeddedSnapshot ? " · đang hiển thị dữ liệu đã tải" : "";
+      const failedSnapshotRequest = error?.path === "dashboard-data";
       const detail = error?.name === "AbortError"
-        ? (slow ? "Máy chủ khởi động quá lâu. Nhấn thử lại." : "Hết thời gian chờ. Nhấn thử lại.")
-        : error?.message === "Yêu cầu đồng bộ chưa hợp lệ (HTTP 400)."
-          ? "Yêu cầu đồng bộ chưa hợp lệ (400)."
-          : error?.message === "Máy chủ tạm thời chưa sẵn sàng."
-            ? "Máy chủ đang khởi động hoặc tạm thời chưa sẵn sàng."
-            : `Chưa kết nối được máy chủ. ${String(error?.message || "")}`;
+        ? `${slow ? "Máy chủ khởi động quá lâu." : "Hết thời gian chờ."}${cachedCopy} Nhấn thử lại.`
+        : error?.status === 400
+          ? failedSnapshotRequest
+            ? `Máy chủ từ chối yêu cầu tải dữ liệu mới (HTTP 400)${cachedCopy}.`
+            : "Máy chủ từ chối yêu cầu kiểm tra (HTTP 400)."
+          : error?.status === 502 || error?.status === 503 || error?.status === 504
+            ? failedSnapshotRequest
+              ? `Bản dữ liệu mới chưa sẵn sàng${cachedCopy}.`
+              : `Máy chủ đang khởi động hoặc tạm thời chưa sẵn sàng${cachedCopy}.`
+            : `Chưa kết nối được máy chủ${cachedCopy}. ${String(error?.message || "")}`;
       show("error", detail);
       if (error?.serverDetail && root) root.title = `${detail} · Chi tiết máy chủ: ${error.serverDetail}`;
-      retryDelay = Math.min(Math.max(15_000, retryDelay * 1.5), 120_000);
+      retryDelay = Math.min(retryDelay * 2, 60_000);
     } finally {
       clearTimeout(slowTimer);
       clearTimeout(timeout);
