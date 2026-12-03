@@ -762,7 +762,11 @@ def dashboard() -> Response:
     html = html.replace('src="/assets/chart-interactions.js"', 'src="/assets/chart-interactions.js?v=20261130-10"')
     if "assets/chart-interactions.js" not in html:
         html = html.replace("</body>", '<script src="/assets/chart-interactions.js?v=20261130-10" defer></script>\n</body>', 1)
-    html = html.replace("vmest-live.js?v=20261203-10", "vmest-live.js?v=20261203-11")
+    html = re.sub(
+        r'((?:src|href)="[^"]*vmest-live\.js\?v=)[^"]+(")',
+        r'\g<1>20261203-11\2',
+        html,
+    )
     if "assets/vmest-live.js" not in html:
         html = html.replace("</body>", '<script src="/assets/vmest-live.js?v=20261203-11" defer></script>\n</body>', 1)
     if 'id="project-info"' not in html:
