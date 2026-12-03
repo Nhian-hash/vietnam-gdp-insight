@@ -1,12 +1,12 @@
 {
-  "version_id": "gdp-706125e1322a",
-  "fingerprint_sha256": "706125e1322a907883cf81001fb247a58b91d35adba3cf4a3a67a553f6f84c2a",
-  "created_utc": "2026-12-03T18:05:37Z",
-  "retrieved_at_utc": "2026-12-03T18:03:53Z",
-  "base_sources_retrieved_at_utc": "2026-12-03T18:03:53Z",
-  "expanded_sources_retrieved_at_utc": "2026-12-03T18:03:32.100Z",
+  "version_id": "gdp-a8acbecc2d38",
+  "fingerprint_sha256": "a8acbecc2d38f6c4efee7a7ac79b5076a2ce7d20a9932d859675f3cf60227223",
+  "created_utc": "2026-12-03T18:41:26Z",
+  "retrieved_at_utc": "2026-12-03T18:38:11Z",
+  "base_sources_retrieved_at_utc": "2026-12-03T18:38:11Z",
+  "expanded_sources_retrieved_at_utc": "2026-12-03T18:37:59.984Z",
   "quarterly_gdp_source_retrieved_at_utc": "2026-11-10T16:07:20Z",
-  "nso_release_sources_retrieved_at_utc": "2026-12-03T18:03:53Z",
+  "nso_release_sources_retrieved_at_utc": "2026-12-03T18:38:11Z",
   "data_cutoff": {
     "annual_gdp": 2025,
     "quarterly_gdp_growth": "2026-Q3",
@@ -25,7 +25,7 @@
     "cpi_annual_wdi": 2025,
     "iip_growth_monthly": "2026-11"
   },
-  "archive": "data_versions/gdp-706125e1322a.zip",
+  "archive": "data_versions/gdp-a8acbecc2d38.zip",
   "files": [
     {
       "file": "GDP_VNM.xlsx",
@@ -204,8 +204,8 @@
     {
       "file": "auto_refresh_lineage.csv",
       "path": "data/derived/quality/auto_refresh_lineage.csv",
-      "bytes": 17733,
-      "sha256": "96cd9dba934cb4c3742e985b51aba21d8ee2a2c6d7c96b58877daae0268e4b47"
+      "bytes": 20391,
+      "sha256": "d1dfcf0f8cd7e33799c575a451cdba088319c9e5f63e3196988c25549439e9ef"
     },
     {
       "file": "du_lieu_chi_so_kinh_te_hang_nam.csv",
@@ -326,24 +326,6 @@
       "path": "data/derived/comparison/du_lieu_tuong_quan_dong_luc_gdp.csv",
       "bytes": 3255,
       "sha256": "b79ccdd085e5d712e689d000b631535b5f6582c66f44a155a03908338ace91c9"
-    },
-    {
-      "file": "du_lieu_du_bao_da_bien_rolling_origin.csv",
-      "path": "data/derived/forecast/du_lieu_du_bao_da_bien_rolling_origin.csv",
-      "bytes": 116740,
-      "sha256": "3c2865cbf69607250983593ffd5811b794d063b00863991c2c89567643865918"
-    },
-    {
-      "file": "so_sanh_hieu_qua_du_bao_da_bien_theo_chan_troi.csv",
-      "path": "data/derived/forecast/so_sanh_hieu_qua_du_bao_da_bien_theo_chan_troi.csv",
-      "bytes": 4909,
-      "sha256": "5392b0163f1574abd16572cc3f2d126932af5a2b01ae5401470b6aebdf749e8b"
-    },
-    {
-      "file": "du_bao_gdp_da_bien_den_2030.csv",
-      "path": "data/derived/forecast/du_bao_gdp_da_bien_den_2030.csv",
-      "bytes": 2697,
-      "sha256": "a98bdb3b27978d01b7511099fc46b9e6a8cd89c936c048b1fa0783a9cbd6db21"
     }
   ],
   "vintage_scope": "Snapshot theo thời điểm hệ thống tải nguồn; bản GDP_VNM.xlsx gốc và manifest tải được giữ trong ZIP cùng dữ liệu đã chuẩn hóa.",
