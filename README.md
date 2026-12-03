@@ -146,7 +146,7 @@ Gói dữ liệu bổ sung lấy từ các bảng PXWeb chính thức của Cụ
 - Tín dụng là dư nợ danh nghĩa cuối năm; tài khoản vãng lai thuộc cán cân thanh toán, khác cán cân xuất nhập khẩu hàng hóa. Giá hàng hóa thế giới là giá USD danh nghĩa, không phải giá nhập khẩu thực tế của Việt Nam.
 - NSO gắn nhãn **ước tính** hoặc **sơ bộ** cho một số giá trị 2025. Trạng thái đó được giữ nguyên qua CSV và dashboard; các số sẽ thay đổi khi NSO hiệu chỉnh.
 - Pearson/Spearman được tính trên các năm có đủ cặp số liệu; dashboard hiển thị `n` và giai đoạn từng cặp. Đây là tương quan mô tả trên mẫu ngắn, không chứng minh nhân quả và không tự động xác nhận giá trị dự báo.
-- Bộ dữ liệu mở rộng hiện dùng cho EDA và đối chiếu. Mô hình dự báo đến 2030 đang giữ biến mục tiêu GDP thực và backtest rolling-origin hiện hành; chưa đưa các biến giải thích vào như mô hình đa biến vì chuỗi ngắn, tần suất khác nhau và chưa có kho dữ liệu vintage theo ngày công bố. Muốn nâng mô hình cần dựng tập dữ liệu theo thời điểm thông tin thực sự sẵn có, so sánh baseline ngoài mẫu, kiểm soát rò rỉ và kiểm tra ổn định qua nhiều lần cập nhật.
+
 
 Nguồn chính: [NSO – Tài khoản quốc gia và ngân sách](https://pxweb.nso.gov.vn/pxweb/en/E%2003.%20National%20Accounts%20and%20State%20budget/E%2003.%20National%20Accounts%20and%20State%20budget__Px_E_03/?tablelist=true), [NSO – Dân số và việc làm](https://pxweb.nso.gov.vn/pxweb/en/E%2002.%20Population%20and%20Employment/E%2002.%20Population%20and%20Employment__Px_E_02/?tablelist=true), [NSO – Đầu tư và xây dựng](https://pxweb.nso.gov.vn/pxweb/en/E%2004.%20Investment%20and%20construction/E%2004.%20Investment%20and%20construction__Px_E_04/?tablelist=true), [World Bank – Commodity Markets/Pink Sheet](https://www.worldbank.org/en/research/commodity-markets).
 
