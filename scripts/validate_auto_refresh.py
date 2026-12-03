@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import re
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -29,6 +30,24 @@ def unique_nonempty(rows: list[dict[str, str]], key: str, label: str) -> list[st
     require(bool(values) and all(values), f"{label}: thiếu giá trị khóa {key}")
     require(len(values) == len(set(values)), f"{label}: có khóa trùng ở {key}")
     return values
+
+
+def month_age(period: str) -> int:
+    year, month = map(int, period[:7].split("-"))
+    today = date.today()
+    return (today.year - year) * 12 + today.month - month
+
+
+def validate_monthly_source(name: str, period_key: str, label: str) -> tuple[list[dict[str, str]], list[str]]:
+    rows = read_rows(name)
+    periods = unique_nonempty(rows, period_key, label)
+    require(periods == sorted(periods), f"{label}: chuỗi chưa được sắp xếp theo thời gian")
+    require(periods[-1][:7] <= date.today().strftime("%Y-%m"), f"{label}: có kỳ quan sát nằm trong tương lai")
+    require(month_age(periods[-1]) <= 2, f"{label}: nguồn mới nhất đã cũ hơn hai tháng")
+    latest_row = max(rows, key=lambda row: row.get(period_key, ""))
+    require(latest_row.get("nguon", "").startswith("https://www.nso.gov.vn/"), f"{label}: thiếu URL nguồn NSO ở kỳ mới nhất")
+    require(bool(latest_row.get("trang_thai", "").strip()), f"{label}: thiếu trạng thái công bố ở kỳ mới nhất")
+    return rows, periods
 
 
 def main() -> None:
@@ -74,6 +93,62 @@ def main() -> None:
     require(all(float(row["ty_gia_usd_vnd"]) > 0 for row in fx), "IMF tỷ giá có giá trị không dương")
     require(fx_dates[-1][:7] <= date.today().strftime("%Y-%m"), "IMF tỷ giá có kỳ quan sát nằm trong tương lai")
 
+    trade, trade_periods = validate_monthly_source("du_lieu_xuat_nhap_khau_thang.csv", "thoi_gian", "NSO thương mại tháng")
+    require(len(trade) >= 2, "NSO thương mại tháng có ít hơn hai kỳ")
+    for row in trade:
+        exports = float(row["kim_ngach_xuat_khau_usd"])
+        imports = float(row["kim_ngach_nhap_khau_usd"])
+        balance = float(row["can_can_thuong_mai_usd"])
+        require(exports > 0 and imports > 0, f"Kim ngạch không dương tại {row['thoi_gian']}")
+        require(abs(balance - (exports - imports)) <= 1.0, f"Cán cân thương mại không khớp phép trừ tại {row['thoi_gian']}")
+
+    retail, retail_periods = validate_monthly_source("du_lieu_ban_le_tieu_dung_thang.csv", "thoi_gian", "NSO bán lẻ tháng")
+    require(len(retail) >= 2, "NSO bán lẻ tháng có ít hơn hai kỳ")
+    for row in retail:
+        require(float(row["tong_muc_ban_le_vnd"]) > 0, f"Bán lẻ không dương tại {row['thoi_gian']}")
+        for column in ("tang_truong_danh_nghia_yoy_pct", "tang_truong_thuc_yoy_luy_ke_pct"):
+            require(-50 <= float(row[column]) <= 100, f"{column} ngoài dải kiểm tra tại {row['thoi_gian']}")
+
+    fdi, fdi_periods = validate_monthly_source("du_lieu_fdi_luy_ke.csv", "thoi_gian", "NSO FDI lũy kế")
+    require(len(fdi) >= 2, "NSO FDI lũy kế có ít hơn hai kỳ")
+    for row in fdi:
+        require(float(row["von_fdi_dang_ky_tong_hop_usd"]) > 0, f"FDI đăng ký không dương tại {row['thoi_gian']}")
+        require(float(row["von_fdi_thuc_hien_luy_ke_usd"]) > 0, f"FDI thực hiện không dương tại {row['thoi_gian']}")
+
+    iip_growth, iip_periods = validate_monthly_source("du_lieu_san_xuat_iip_tang_truong_thang.csv", "thoi_gian", "NSO tăng trưởng IIP tháng")
+    for row in iip_growth:
+        for column in ("tang_truong_mom_pct", "tang_truong_yoy_pct", "tang_truong_luy_ke_yoy_pct"):
+            value = float(row[column])
+            require(-60 <= value <= 150, f"{column} ngoài dải kiểm tra tại {row['thoi_gian']}")
+
+    quarterly = read_rows("du_lieu_tang_truong_gdp_quy.csv")
+    quarter_periods = unique_nonempty(quarterly, "thoi_gian", "NSO tăng trưởng GDP quý")
+    require(quarter_periods == sorted(quarter_periods), "NSO GDP quý chưa được sắp xếp theo thời gian")
+    for row in quarterly:
+        value = float(row["tang_truong_gdp_so_voi_cung_ky_pct"])
+        require(0 < value < 30, f"Tăng trưởng GDP quý ngoài dải kiểm tra tại {row['thoi_gian']}")
+        require(row.get("nguon", "").startswith("https://www.nso.gov.vn/"), f"Thiếu URL NSO cho GDP quý {row['thoi_gian']}")
+    latest_quarter = quarter_periods[-1]
+    quarter_year, quarter_num = int(latest_quarter[:4]), int(latest_quarter[-1])
+    today = date.today()
+    current_quarter = (today.month - 1) // 3 + 1
+    quarter_age = (today.year - quarter_year) * 4 + current_quarter - quarter_num
+    require(0 <= quarter_age <= 2, f"Tăng trưởng GDP quý mới nhất ngoài thời hạn kiểm tra: {quarter_age} quý")
+
+    lineage = read_rows("auto_refresh_lineage.csv")
+    require(bool(lineage), "Thiếu lịch sử truy xuất nguồn gốc NSO")
+    lineage_keys = [(row.get("dataset", ""), row.get("period", ""), row.get("source_sha256", "")) for row in lineage]
+    require(all(all(key) for key in lineage_keys), "Lineage thiếu dataset, kỳ hoặc hash nguồn")
+    require(len(lineage_keys) == len(set(lineage_keys)), "Lineage có bản ghi nguồn trùng")
+    for row in lineage:
+        require(bool(re.fullmatch(r"[0-9a-f]{64}", row["source_sha256"])), "Lineage có SHA-256 sai định dạng")
+        require(row.get("source_url", "").startswith("https://www.nso.gov.vn/"), "Lineage thiếu URL NSO")
+        require(bool(row.get("retrieved_at_utc", "")), "Lineage thiếu thời điểm tải UTC")
+        try:
+            datetime.fromisoformat(row["retrieved_at_utc"].replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise RuntimeError("Lineage có thời điểm tải không đúng ISO-8601") from exc
+
     for name in ("kiem_tra_chat_luong_du_lieu.csv", "kiem_tra_du_lieu_mo_rong.csv"):
         try:
             checks = read_rows(name)
@@ -88,7 +163,9 @@ def main() -> None:
     print(
         "Nguồn đạt kiểm tra: "
         f"GDP World Bank đến {annual_years[-1]}, CPI index NSO đến {cpi_dates[-1][:7]}, "
-        f"CPI công bố NSO đến {release_dates[-1][:7]}, tỷ giá IMF đến {fx_dates[-1][:7]}."
+        f"CPI công bố NSO đến {release_dates[-1][:7]}, tỷ giá IMF đến {fx_dates[-1][:7]}, "
+        f"thương mại/bán lẻ/FDI/IIP đến {max(trade_periods[-1], retail_periods[-1], fdi_periods[-1], iip_periods[-1])[:7]}, "
+        f"GDP quý đến {latest_quarter}."
     )
 
 

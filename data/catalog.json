@@ -2,6 +2,11 @@
   "version": 1,
   "description": "Danh mục tệp dữ liệu; các đường dẫn trong path tính từ thư mục dự án. Bổ sung GDP quý NSDP, giữ riêng giá 2010 và giá 2020.",
   "files": {
+    "auto_refresh_lineage.csv": {
+      "path": "data/derived/quality/auto_refresh_lineage.csv",
+      "source": "NSO",
+      "kind": "source lineage"
+    },
     "balance_of_payments.csv": {
       "path": "data/nso/raw/expanded/balance_of_payments.csv",
       "source": "NSO/GSO",
@@ -30,6 +35,11 @@
     "du_lieu_ban_le_tieu_dung_thang_2026.csv": {
       "path": "data/nso/processed/du_lieu_ban_le_tieu_dung_thang_2026.csv",
       "source": "NSO/GSO",
+      "kind": "processed source series"
+    },
+    "du_lieu_ban_le_tieu_dung_thang.csv": {
+      "path": "data/nso/processed/du_lieu_ban_le_tieu_dung_thang.csv",
+      "source": "NSO/GSO monthly releases",
       "kind": "processed source series"
     },
     "du_lieu_ban_le_tieu_dung.csv": {
@@ -110,6 +120,11 @@
     "du_lieu_fdi_luy_ke_2026.csv": {
       "path": "data/nso/processed/du_lieu_fdi_luy_ke_2026.csv",
       "source": "NSO/GSO",
+      "kind": "processed source series"
+    },
+    "du_lieu_fdi_luy_ke.csv": {
+      "path": "data/nso/processed/du_lieu_fdi_luy_ke.csv",
+      "source": "NSO/GSO monthly releases",
       "kind": "processed source series"
     },
     "du_lieu_fx_bien_dong_thang.csv": {
@@ -232,6 +247,11 @@
       "source": "NSO/GSO",
       "kind": "processed source series"
     },
+    "du_lieu_san_xuat_iip_tang_truong_thang.csv": {
+      "path": "data/nso/processed/du_lieu_san_xuat_iip_tang_truong_thang.csv",
+      "source": "NSO/GSO monthly releases",
+      "kind": "processed official release rates"
+    },
     "du_lieu_so_sanh_ban_le_thang_2026.csv": {
       "path": "data/derived/comparison/du_lieu_so_sanh_ban_le_thang_2026.csv",
       "source": "Phân tích hệ thống",
@@ -315,6 +335,11 @@
     "du_lieu_xuat_nhap_khau_thang_2026.csv": {
       "path": "data/nso/processed/du_lieu_xuat_nhap_khau_thang_2026.csv",
       "source": "NSO/GSO",
+      "kind": "processed source series"
+    },
+    "du_lieu_xuat_nhap_khau_thang.csv": {
+      "path": "data/nso/processed/du_lieu_xuat_nhap_khau_thang.csv",
+      "source": "NSO/GSO monthly releases",
       "kind": "processed source series"
     },
     "du_lieu_xuat_nhap_khau.csv": {

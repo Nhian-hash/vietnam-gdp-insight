@@ -1,13 +1,28 @@
 {
   "status": "ok",
-  "last_successful_data_update_utc": "2026-11-22T14:10:23Z",
+  "last_successful_data_update_utc": "2026-12-03T16:33:19Z",
   "check_interval_hours": 6,
   "latest_periods": {
+    "annual_gdp_nominal": "2025",
+    "annual_gdp_real": "2025",
     "cpi_monthly_index": "2025-12-01",
-    "cpi_official_release": "2026-10-01"
+    "cpi_official_release": "2026-10-01",
+    "exchange_rate_monthly": "2026-08-01",
+    "quarterly_gdp_growth": "2026-Q3",
+    "trade_monthly": "2026-11-01",
+    "retail_monthly": "2026-11-01",
+    "fdi_cumulative": "2026-11-30",
+    "iip_growth_monthly": "2026-11-01",
+    "last_lineage_capture_utc": "2026-12-03T16:33:19Z"
   },
   "schedule": "GitHub Actions kiểm tra mỗi 6 giờ; có thể chạy thủ công.",
   "policy": "Chỉ phát hành khi tải nguồn thành công, kiểm tra dữ liệu đạt và nội dung nguồn thay đổi. Không tự tạo quan sát khi nguồn chưa công bố.",
+  "automated_coverage": [
+    "World Bank WDI: GDP danh nghĩa, GDP thực và giá trị ngành theo năm.",
+    "NSO PXWeb: các bảng dữ liệu năm và CPI; IMF IFS: tỷ giá tháng.",
+    "NSO thông cáo: GDP tăng trưởng quý; thương mại, bán lẻ, FDI lũy kế và tốc độ tăng IIP theo tháng.",
+    "Mỗi kỳ NSO mới lưu URL nguồn, SHA-256 nội dung nguồn, thời điểm tải và snapshot dữ liệu."
+  ],
   "sources": {
     "World Bank WDI": {
       "url": "https://api.worldbank.org/v2/country/VNM/indicator/NY.GDP.MKTP.KD?date=1985:2026&format=json&per_page=1000",
@@ -37,6 +52,26 @@
         "du_lieu_cpi_cong_bo_thang.csv"
       ]
     },
+    "NSO monthly economic releases": {
+      "url": "https://www.nso.gov.vn/bai-top/2026/12/bao-cao-tinh-hinh-kinh-te-xa-hoi-thang-muoi-mot-va-11-thang-nam-2026/",
+      "latest_trade_period": "2026-11-01",
+      "latest_retail_period": "2026-11-01",
+      "latest_fdi_period": "2026-11-30",
+      "latest_iip_growth_period": "2026-11-01",
+      "datasets": [
+        "du_lieu_xuat_nhap_khau_thang.csv",
+        "du_lieu_ban_le_tieu_dung_thang.csv",
+        "du_lieu_fdi_luy_ke.csv",
+        "du_lieu_san_xuat_iip_tang_truong_thang.csv"
+      ]
+    },
+    "NSO quarterly GDP release": {
+      "url": "https://www.nso.gov.vn/du-lieu-va-so-lieu-thong-ke/2026/10/thong-cao-bao-chi-tinh-hinh-kinh-te-xa-hoi-quy-iii-va-9-thang-nam-2026/",
+      "latest_period": "2026-Q3",
+      "datasets": [
+        "du_lieu_tang_truong_gdp_quy.csv"
+      ]
+    },
     "IMF Exchange Rates": {
       "url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/ER/+/VNM.XDC_USD.PA_RT.M?startPeriod=1980-01&endPeriod=2026-12&format=jsondata",
       "latest_observation": "2026-08-01",
@@ -54,8 +89,8 @@
     }
   },
   "not_yet_automated": [
-    "Tăng trưởng GDP quý từ thông cáo báo chí NSO",
-    "Thương mại, bán lẻ, IIP và FDI tháng lấy từ workbook/thông cáo NSO theo kỳ"
+    "Mức chỉ số IIP tháng theo nền 2015=100 vẫn lấy từ workbook NSO; hiện phần tăng trưởng tháng/cùng kỳ/lũy kế được đồng bộ từ thông cáo.",
+    "Không thể tái dựng các vintage hoặc hiệu chỉnh lịch sử trước khi hệ thống bắt đầu lưu lineage; các lần hiệu chỉnh mới được giữ riêng theo hash nguồn."
   ],
   "deployment": "Khi có thay đổi nguồn hợp lệ, GitHub lưu phiên bản mới và Render tự triển khai theo commit."
 }

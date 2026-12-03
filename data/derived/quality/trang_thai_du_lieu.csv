@@ -1,8 +1,12 @@
-tep,dong_moc_du_lieu,ghi_chu
+﻿tep,dong_moc_du_lieu,ghi_chu
 GDP_Vietnam_Annual.csv,1985-2025,GDP danh nghia USD hien hanh; quan sat World Bank WDI
 GDP_Vietnam_Monthly.csv,1985-01..2025-12,Noi suy natural cubic spline giua cac moc GDP nam; khong phai GDP quan sat theo thang
-du_lieu_tang_truong_gdp_quy.csv,2026-Q1..Q3,Tang truong GDP so voi cung ky theo uoc tinh chinh thuc NSO; khong phai quy mo GDP
+du_lieu_tang_truong_gdp_quy.csv,2026-Q1..2026-Q3,Tăng trưởng GDP quý theo cùng kỳ từ thông cáo NSO; không phải mức GDP.
 du_lieu_gdp_quoc_gia_co_cau_nganh.csv,1985-2025,GDP va gia tri gia tang nganh theo World Bank WDI; gia tri nganh de trong neu nguon khong co quan sat
 du_lieu_gdp_thuc_va_tang_truong.csv,1985-2025,GDP thuc USD co dinh nam 2015 va tang truong GDP thuc theo World Bank WDI
 du_lieu_lam_phat_cpi.csv,2020-01-01..2025-12-01,Chi so CPI quan sat theo NSO PXWeb; khong noi suy tu ty le cong don
 du_lieu_cpi_cong_bo_thang.csv,2026-06-01..2026-10-01,Ty le CPI do thong cao NSO cong bo; luu rieng voi muc chi so PXWeb
+du_lieu_xuat_nhap_khau_thang.csv,2026-01..2026-11,Xuất nhập khẩu tháng sơ bộ; các tháng mới lấy từ thông cáo NSO.
+du_lieu_ban_le_tieu_dung_thang.csv,2026-01..2026-11,Bán lẻ tháng; tăng trưởng thực là lũy kế theo kỳ công bố NSO.
+du_lieu_fdi_luy_ke.csv,2026-09..2026-11,FDI đăng ký tổng hợp và thực hiện lũy kế theo thông cáo NSO; định nghĩa được giữ riêng khỏi chuỗi năm.
+du_lieu_san_xuat_iip_tang_truong_thang.csv,2026-09..2026-11,Tốc độ IIP tháng/lũy kế theo thông cáo; không suy thành mức chỉ số.

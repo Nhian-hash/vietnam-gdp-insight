@@ -521,19 +521,24 @@ forecast_2030 = pd.DataFrame(forecast_2030_rows)
 write_csv("du_lieu_du_bao_gdp_thuc_den_2030.csv", forecast_2030)
 
 # Comparison-ready retail 2026 and trade 2026 changes, with source-frequency labels.
-retail26 = read_csv("du_lieu_ban_le_tieu_dung_thang_2026.csv")
+retail26 = read_csv("du_lieu_ban_le_tieu_dung_thang.csv")
 retail26["thoi_gian"] = pd.to_datetime(retail26["thoi_gian"], errors="coerce")
+retail26 = retail26.dropna(subset=["thoi_gian"]).sort_values("thoi_gian").reset_index(drop=True)
 retail26["tong_muc_ban_le_vnd"] = numcol(retail26, "tong_muc_ban_le_vnd")
-retail26["tang_truong_danh_nghia_mom_tinh_tu_muc"] = retail26["tong_muc_ban_le_vnd"].pct_change() * 100
+retail_periods = retail26["thoi_gian"].dt.to_period("M")
+retail_mom = retail26["tong_muc_ban_le_vnd"].pct_change() * 100
+retail26["tang_truong_danh_nghia_mom_tinh_tu_muc"] = retail_mom.where(retail_periods.diff().eq(1))
 retail26["ghi_chu_so_sanh"] = "Tăng trưởng thực do NSO công bố là lũy kế theo kỳ, không phải tăng trưởng thực riêng tháng."
 write_csv("du_lieu_so_sanh_ban_le_thang_2026.csv", retail26)
-trade26 = read_csv("du_lieu_xuat_nhap_khau_thang_2026.csv")
+trade26 = read_csv("du_lieu_xuat_nhap_khau_thang.csv")
 trade26["thoi_gian"] = pd.to_datetime(trade26["thoi_gian"], errors="coerce")
+trade26 = trade26.dropna(subset=["thoi_gian"]).sort_values("thoi_gian").reset_index(drop=True)
 for c in ["kim_ngach_xuat_khau_usd", "kim_ngach_nhap_khau_usd", "can_can_thuong_mai_usd"]:
     trade26[c] = numcol(trade26, c)
-trade26["tang_truong_xuat_khau_mom_pct"] = trade26["kim_ngach_xuat_khau_usd"].pct_change() * 100
-trade26["tang_truong_nhap_khau_mom_pct"] = trade26["kim_ngach_nhap_khau_usd"].pct_change() * 100
-trade26["ghi_chu_so_sanh"] = "Số liệu tháng 2026 sơ bộ; chưa tính tăng trưởng cùng kỳ do tệp nguồn tải được chỉ cung cấp bảng 2026 này."
+trade_periods = trade26["thoi_gian"].dt.to_period("M")
+trade26["tang_truong_xuat_khau_mom_pct"] = (trade26["kim_ngach_xuat_khau_usd"].pct_change() * 100).where(trade_periods.diff().eq(1))
+trade26["tang_truong_nhap_khau_mom_pct"] = (trade26["kim_ngach_nhap_khau_usd"].pct_change() * 100).where(trade_periods.diff().eq(1))
+trade26["ghi_chu_so_sanh"] = "Số liệu tháng sơ bộ; biến động tháng chỉ tính khi có đủ hai tháng liên tiếp."
 write_csv("du_lieu_so_sanh_ngoai_thuong_thang_2026.csv", trade26)
 
 # Compact, reproducible quality checks for the refreshed files and analysis outputs.
@@ -560,13 +565,14 @@ def domain_check(name: str, passed: bool, observed: int, expected: int, note: st
 quality("du_lieu_gdp_tong_hop.csv", gdp, ["nam"], None, f"GDP năm quan sát {int(gdp['nam'].min())}-{int(gdp['nam'].max())}; phạm vi theo nguồn đang dùng.")
 quality("du_lieu_ty_gia_usd_vnd.csv", fx, ["thoi_gian"], None, f"Tỷ giá tháng quan sát theo IMF đến {str(fx['thoi_gian'].max())[:7]}; không nội suy tháng thiếu.")
 quality("du_lieu_cpi_phan_tich_thang.csv", cpi, ["thoi_gian"], None, f"CPI PXWeb quan sát; biến động được để trống qua điểm phát hiện đổi gốc chỉ số.")
-quality("du_lieu_xuat_nhap_khau_thang_2026.csv", trade26, ["thoi_gian"], 9, "NSO sơ bộ Jan-Sep 2026; USD chuyển đổi từ 1000 USD.")
+quality("du_lieu_xuat_nhap_khau_thang.csv", trade26, ["thoi_gian"], None, "Chuỗi tháng nhiều năm; URL và trạng thái theo thông cáo NSO.")
 quality("du_lieu_san_xuat_iip_thang_2026.csv", read_csv("du_lieu_san_xuat_iip_thang_2026.csv"), ["thoi_gian"], 9, "IIP 2015=100; chỉ Sep có tỷ lệ MoM/YoY trong bảng nguồn.")
+quality("du_lieu_san_xuat_iip_tang_truong_thang.csv", read_csv("du_lieu_san_xuat_iip_tang_truong_thang.csv"), ["thoi_gian"], None, "Tốc độ IIP tháng và lũy kế theo thông cáo NSO; tách khỏi mức chỉ số gốc 2015=100.")
 quality("du_lieu_grdp_63_tinh_thanh.csv", grdp, ["ten_tinh", "nam", "loai_dia_ban"], 552, "63 tỉnh cũ + 6 vùng thống kê, 2018-2025; vùng không cộng cùng tỉnh.")
 quality("du_lieu_ban_le_tieu_dung.csv", retail, ["nam"], 36, "Chuỗi bán lẻ năm 1990-2025; giá trị danh nghĩa theo nguồn NSO.")
-quality("du_lieu_ban_le_tieu_dung_thang_2026.csv", retail26, ["thoi_gian"], 9, "Bán lẻ tháng 2026-01..09; tăng trưởng thực được công bố theo lũy kế kỳ.")
+quality("du_lieu_ban_le_tieu_dung_thang.csv", retail26, ["thoi_gian"], None, "Bán lẻ tháng nhiều năm; tăng trưởng thực được công bố theo lũy kế kỳ.")
 quality("du_lieu_fdi_dau_tu.csv", fdi, ["nam"], 35, "Chuỗi năm bắt đầu 1991; số liệu 1988-1990 gộp riêng.")
-quality("du_lieu_fdi_luy_ke_2026.csv", read_csv("du_lieu_fdi_luy_ke_2026.csv"), ["thoi_gian"], 1, "FDI lũy kế 9 tháng 2026; phạm vi đăng ký khác vốn dự án cấp phép năm.")
+quality("du_lieu_fdi_luy_ke.csv", read_csv("du_lieu_fdi_luy_ke.csv"), ["thoi_gian"], None, "FDI đăng ký tổng hợp và vốn thực hiện lũy kế theo từng kỳ thông cáo; định nghĩa khác chuỗi năm.")
 quality("du_lieu_chi_so_kinh_te_hang_nam.csv", read_csv("du_lieu_chi_so_kinh_te_hang_nam.csv"), ["nam"], None, "Bảng năm hợp nhất GDP, thương mại, CPI, bán lẻ, FDI và các tỷ lệ vĩ mô; phạm vi theo dữ liệu có sẵn.")
 quality("du_lieu_so_sanh_nganh_2025.csv", read_csv("du_lieu_so_sanh_nganh_2025.csv"), ["nhom_nganh"], 4, "So sánh 2024-2025 gồm ba khu vực kinh tế và thuế sản phẩm ròng.")
 quality("du_lieu_du_bao_rolling_origin.csv", forecast_df, ["nam_du_bao", "mo_hinh"], len(forecast_df), "5 mô hình; expanding-window, GDP năm 1985–2025; tối thiểu 20 năm train, kiểm thử 2005–2025.")

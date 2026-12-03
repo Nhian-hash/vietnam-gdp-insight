@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,25 +23,48 @@ def latest(name: str, period_column: str) -> str | None:
     return max(values) if values else None
 
 
-def latest_record(name: str) -> dict[str, str] | None:
+def latest_record(name: str, sort_column: str = "thoi_gian") -> dict[str, str] | None:
     path = data_path(name)
     with path.open("r", encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    return max(rows, key=lambda row: str(row.get("thoi_gian") or ""), default=None)
+    return max(rows, key=lambda row: str(row.get(sort_column) or ""), default=None)
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     cpi_release = latest_record("du_lieu_cpi_cong_bo_thang.csv")
+    trade = latest_record("du_lieu_xuat_nhap_khau_thang.csv")
+    retail = latest_record("du_lieu_ban_le_tieu_dung_thang.csv")
+    fdi = latest_record("du_lieu_fdi_luy_ke.csv")
+    iip_growth = latest_record("du_lieu_san_xuat_iip_tang_truong_thang.csv")
+    quarterly = latest_record("du_lieu_tang_truong_gdp_quy.csv")
+    lineage = latest_record("auto_refresh_lineage.csv", "retrieved_at_utc")
     manifest = {
         "status": "ok",
         "last_successful_data_update_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "check_interval_hours": 6,
         "latest_periods": {
+            "annual_gdp_nominal": latest("GDP_Vietnam_Annual.csv", "Year"),
+            "annual_gdp_real": latest("du_lieu_gdp_thuc_va_tang_truong.csv", "nam"),
             "cpi_monthly_index": latest("du_lieu_lam_phat_cpi.csv", "thoi_gian"),
             "cpi_official_release": cpi_release.get("thoi_gian") if cpi_release else None,
+            "exchange_rate_monthly": latest("du_lieu_ty_gia_usd_vnd.csv", "thoi_gian"),
+            "quarterly_gdp_growth": quarterly.get("thoi_gian") if quarterly else None,
+            "trade_monthly": trade.get("thoi_gian") if trade else None,
+            "retail_monthly": retail.get("thoi_gian") if retail else None,
+            "fdi_cumulative": fdi.get("thoi_gian") if fdi else None,
+            "iip_growth_monthly": iip_growth.get("thoi_gian") if iip_growth else None,
+            "last_lineage_capture_utc": lineage.get("retrieved_at_utc") if lineage else None,
         },
         "schedule": "GitHub Actions kiểm tra mỗi 6 giờ; có thể chạy thủ công.",
         "policy": "Chỉ phát hành khi tải nguồn thành công, kiểm tra dữ liệu đạt và nội dung nguồn thay đổi. Không tự tạo quan sát khi nguồn chưa công bố.",
+        "automated_coverage": [
+            "World Bank WDI: GDP danh nghĩa, GDP thực và giá trị ngành theo năm.",
+            "NSO PXWeb: các bảng dữ liệu năm và CPI; IMF IFS: tỷ giá tháng.",
+            "NSO thông cáo: GDP tăng trưởng quý; thương mại, bán lẻ, FDI lũy kế và tốc độ tăng IIP theo tháng.",
+            "Mỗi kỳ NSO mới lưu URL nguồn, SHA-256 nội dung nguồn, thời điểm tải và snapshot dữ liệu.",
+        ],
         "sources": {
             "World Bank WDI": {
                 "url": "https://api.worldbank.org/v2/country/VNM/indicator/NY.GDP.MKTP.KD?date=1985:2026&format=json&per_page=1000",
@@ -61,6 +85,24 @@ def main() -> None:
                 "note": "Tỷ lệ CPI tháng được sao chép nguyên trạng từ thông cáo NSO; tách khỏi mức chỉ số.",
                 "datasets": ["du_lieu_cpi_cong_bo_thang.csv"],
             },
+            "NSO monthly economic releases": {
+                "url": trade.get("nguon") if trade else "https://www.nso.gov.vn/bao-cao-tinh-hinh-kinh-te-xa-hoi-hang-thang/",
+                "latest_trade_period": trade.get("thoi_gian") if trade else None,
+                "latest_retail_period": retail.get("thoi_gian") if retail else None,
+                "latest_fdi_period": fdi.get("thoi_gian") if fdi else None,
+                "latest_iip_growth_period": iip_growth.get("thoi_gian") if iip_growth else None,
+                "datasets": [
+                    "du_lieu_xuat_nhap_khau_thang.csv",
+                    "du_lieu_ban_le_tieu_dung_thang.csv",
+                    "du_lieu_fdi_luy_ke.csv",
+                    "du_lieu_san_xuat_iip_tang_truong_thang.csv",
+                ],
+            },
+            "NSO quarterly GDP release": {
+                "url": quarterly.get("nguon") if quarterly else "https://www.nso.gov.vn/tai-khoan-quoc-gia/thong-cao-bao-chi/",
+                "latest_period": quarterly.get("thoi_gian") if quarterly else None,
+                "datasets": ["du_lieu_tang_truong_gdp_quy.csv"],
+            },
             "IMF Exchange Rates": {
                 "url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/ER/+/VNM.XDC_USD.PA_RT.M?startPeriod=1980-01&endPeriod=2026-12&format=jsondata",
                 "latest_observation": latest("du_lieu_ty_gia_usd_vnd.csv", "thoi_gian"),
@@ -72,8 +114,8 @@ def main() -> None:
             },
         },
         "not_yet_automated": [
-            "Tăng trưởng GDP quý từ thông cáo báo chí NSO",
-            "Thương mại, bán lẻ, IIP và FDI tháng lấy từ workbook/thông cáo NSO theo kỳ",
+            "Mức chỉ số IIP tháng theo nền 2015=100 vẫn lấy từ workbook NSO; hiện phần tăng trưởng tháng/cùng kỳ/lũy kế được đồng bộ từ thông cáo.",
+            "Không thể tái dựng các vintage hoặc hiệu chỉnh lịch sử trước khi hệ thống bắt đầu lưu lineage; các lần hiệu chỉnh mới được giữ riêng theo hash nguồn.",
         ],
         "deployment": "Khi có thay đổi nguồn hợp lệ, GitHub lưu phiên bản mới và Render tự triển khai theo commit.",
     }

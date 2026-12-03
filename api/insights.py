@@ -652,24 +652,44 @@ def _trade(data: Mapping[str, Any]) -> list[str]:
     iip_source = _source(data, "iip_source", "NSO")
     iip_by_month = _monthly_rows(
         data.get("iip_rows"),
-        (_IIP_COLUMN, "tang_truong_mom_pct", "tang_truong_yoy_pct"),
+        (
+            _IIP_COLUMN,
+            "tang_truong_mom_pct",
+            "tang_truong_yoy_pct",
+            "tang_truong_luy_ke_yoy_pct",
+        ),
     )
     if iip_by_month:
         period = max(iip_by_month)
         row = iip_by_month[period]
         index_value = _number(row.get(_IIP_COLUMN))
+        details: list[str] = []
+        mom_value = _number(row.get("tang_truong_mom_pct"))
+        yoy_value = _number(row.get("tang_truong_yoy_pct"))
+        ytd_value = _number(row.get("tang_truong_luy_ke_yoy_pct"))
+        def growth_detail(value: float, period_label: str) -> str:
+            if value > 0:
+                return f"tăng {format_vi(value)}% {period_label}"
+            if value < 0:
+                return f"giảm {format_vi(abs(value))}% {period_label}"
+            return f"không đổi {period_label}"
+
+        if mom_value is not None:
+            details.append(growth_detail(mom_value, "so với tháng trước"))
+        if yoy_value is not None:
+            details.append(growth_detail(yoy_value, "so với cùng kỳ"))
+        if ytd_value is not None:
+            details.append(f"lũy kế từ đầu năm {format_vi(ytd_value)}% so với cùng kỳ")
+        comparison = f"; {', '.join(details)}" if details else ""
         if index_value is not None:
-            details: list[str] = []
-            mom_value = _number(row.get("tang_truong_mom_pct"))
-            yoy_value = _number(row.get("tang_truong_yoy_pct"))
-            if mom_value is not None:
-                details.append(f"so với tháng trước {_format_signed_vi(mom_value)}%")
-            if yoy_value is not None:
-                details.append(f"so với cùng kỳ {_format_signed_vi(yoy_value)}%")
-            comparison = f"; {', '.join(details)}" if details else ""
             statements.append(
                 f"IIP tháng {_month_label(period)} đạt {format_vi(index_value)} điểm, năm gốc 2015=100"
                 f"{comparison} — {_status_clause(row, iip_source)}."
+            )
+        elif details:
+            statements.append(
+                f"IIP tháng {_month_label(period)}: {', '.join(details)}"
+                f" — {_status_clause(row, iip_source)}."
             )
     return statements
 

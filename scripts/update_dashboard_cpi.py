@@ -59,7 +59,9 @@ def main() -> None:
 
     dashboard_path = ROOT / "dashboard.html"
     html = dashboard_path.read_text(encoding="utf-8")
-    match = re.search(r"const D=(.*?);\s*const \$=id=>", html, flags=re.DOTALL)
+    # The current dashboard declares mutable `let D` so snapshot swaps can
+    # replace it; accept older generated pages that used `const D` as well.
+    match = re.search(r"(?:const|let)\s+D\s*=\s*(.*?);\s*const \$=id=>", html, flags=re.DOTALL)
     if not match:
         raise RuntimeError("Could not locate embedded dashboard data object")
     data = json.loads(match.group(1))
@@ -105,15 +107,23 @@ def main() -> None:
         'D.latest.cpiNineMonth',
         'D.latest.cpiPublishedRate',
     )
-    old_label = "CPI bình quân 9 tháng"
     new_label = f"CPI bình quân {month} tháng" if has_ytd_average else f"CPI cùng kỳ tháng {month}"
-    html = replace_once(html, old_label, new_label)
+    label_pattern = r"CPI bình quân (?:lũy kế|\d+ tháng)"
+    if len(re.findall(label_pattern, html)) != 1:
+        raise RuntimeError("Could not locate the dashboard's CPI summary label")
+    html = re.sub(label_pattern, new_label, html, count=1)
     old_period_text = "D.latest.cpiDate+' · CPI tái tạo'"
     new_period_text = "D.latest.cpiDate+' · NSO chính thức; mức chỉ số đến '+D.latest.cpiIndexDate"
     html = replace_once(html, old_period_text, new_period_text)
+    # Newer dashboard builds already explain the separate official release rate
+    # and index series. Update the legacy note only when that old wording exists.
     old_note = "Chỉ số CPI 2026 được tái tạo từ tỷ lệ lũy kế chính thức làm tròn."
-    new_note = "Tỷ lệ CPI tháng lấy nguyên trạng từ thông cáo NSO; chỉ số mức PXWeb được giữ riêng."
-    html = replace_once(html, old_note, new_note)
+    if old_note in html:
+        html = replace_once(
+            html,
+            old_note,
+            "Tỷ lệ CPI tháng lấy nguyên trạng từ thông cáo NSO; chỉ số mức PXWeb được giữ riêng.",
+        )
     html = replace_once(
         html,
         "CPI (01/2020=100)",

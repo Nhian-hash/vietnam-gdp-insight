@@ -104,11 +104,41 @@ DATASET_INFO: dict[str, dict[str, str]] = {
         "source": "NSO",
         "description": "Số sơ bộ tháng 1–9/2026; giữ nguyên trạng thái nguồn.",
     },
+    "du_lieu_xuat_nhap_khau_thang.csv": {
+        "title": "Xuất nhập khẩu theo tháng",
+        "frequency": "monthly",
+        "source": "Thông cáo NSO",
+        "description": "Chuỗi nhiều năm; kỳ mới nhất được trích từ thông cáo, có trạng thái và URL nguồn.",
+    },
+    "du_lieu_ban_le_tieu_dung_thang.csv": {
+        "title": "Bán lẻ tiêu dùng theo tháng",
+        "frequency": "monthly",
+        "source": "Thông cáo NSO",
+        "description": "Chuỗi nhiều năm; tăng trưởng thực được lưu theo lũy kế đúng cách công bố.",
+    },
+    "du_lieu_fdi_luy_ke.csv": {
+        "title": "FDI lũy kế theo kỳ báo cáo",
+        "frequency": "monthly / year-to-date",
+        "source": "Thông cáo NSO",
+        "description": "Vốn FDI đăng ký tổng hợp và vốn thực hiện lũy kế, có URL nguồn từng kỳ.",
+    },
     "du_lieu_san_xuat_iip_thang_2026.csv": {
         "title": "Chỉ số sản xuất công nghiệp năm 2026",
         "frequency": "monthly",
         "source": "NSO",
         "description": "IIP theo chỉ số gốc 2015=100; không đồng nhất với giá trị tăng thêm ngành.",
+    },
+    "du_lieu_san_xuat_iip_tang_truong_thang.csv": {
+        "title": "Tăng trưởng IIP theo tháng",
+        "frequency": "monthly",
+        "source": "Thông cáo NSO",
+        "description": "Mức tăng theo tháng, cùng kỳ và lũy kế; tách khỏi chuỗi mức chỉ số IIP.",
+    },
+    "auto_refresh_lineage.csv": {
+        "title": "Nguồn gốc dữ liệu cập nhật tự động",
+        "frequency": "release-based",
+        "source": "NSO",
+        "description": "URL thông cáo và SHA-256 nội dung được dùng để cập nhật từng kỳ dữ liệu.",
     },
 }
 
@@ -1439,8 +1469,8 @@ def automated_insights(
         title = "Động lực GDP"
     elif section_id == "trade":
         file_names = [
-            "du_lieu_xuat_nhap_khau_thang_2026.csv",
-            "du_lieu_san_xuat_iip_thang_2026.csv",
+            "du_lieu_xuat_nhap_khau_thang.csv",
+            "du_lieu_san_xuat_iip_tang_truong_thang.csv",
         ]
         _, trade_rows = read_csv_rows(csv_path(file_names[0]))
         _, iip_rows = read_csv_rows(csv_path(file_names[1]))
@@ -1461,8 +1491,8 @@ def automated_insights(
         title = SECTORS[section_id]
     elif section_id == "retail-fdi":
         file_names = [
-            "du_lieu_ban_le_tieu_dung_thang_2026.csv",
-            "du_lieu_fdi_luy_ke_2026.csv",
+            "du_lieu_ban_le_tieu_dung_thang.csv",
+            "du_lieu_fdi_luy_ke.csv",
         ]
         _, retail_rows = read_csv_rows(csv_path(file_names[0]))
         _, fdi_rows = read_csv_rows(csv_path(file_names[1]))

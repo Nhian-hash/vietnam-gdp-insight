@@ -1,0 +1,334 @@
+{
+  "version_id": "gdp-dbc7502ccb4e",
+  "fingerprint_sha256": "dbc7502ccb4e83d065ff979b79d4d20b558cd140fc470acf32349e24b4ffb873",
+  "created_utc": "2026-12-03T16:33:19Z",
+  "retrieved_at_utc": "2026-12-03T16:33:19Z",
+  "base_sources_retrieved_at_utc": "2026-12-03T16:33:19Z",
+  "expanded_sources_retrieved_at_utc": "2026-11-22T14:08:42.214Z",
+  "quarterly_gdp_source_retrieved_at_utc": "2026-11-10T16:07:20Z",
+  "nso_release_sources_retrieved_at_utc": "2026-12-03T16:33:19Z",
+  "data_cutoff": {
+    "annual_gdp": 2025,
+    "quarterly_gdp_growth": "2026-Q3",
+    "cpi": "2025-12",
+    "cpi_official_release": "2026-10",
+    "fx_monthly": "2026-08",
+    "grdp_local": "2018-2025",
+    "trade_annual": 2025,
+    "trade_monthly": "2026-11",
+    "retail_annual": 2025,
+    "retail_monthly": "2026-11",
+    "fdi_annual": 2025,
+    "fdi_latest": "2026-11",
+    "iip_annual": 2025,
+    "iip_monthly": "2026-09",
+    "cpi_annual_wdi": 2025,
+    "iip_growth_monthly": "2026-11"
+  },
+  "archive": "data_versions/gdp-dbc7502ccb4e.zip",
+  "files": [
+    {
+      "file": "GDP_VNM.xlsx",
+      "path": "data/nso/raw/quarterly/GDP_VNM.xlsx",
+      "bytes": 137886,
+      "sha256": "5e1b4edb822f64938d529181e1169c11babb6571b2c9981ff9a9f3cf32dd14ef"
+    },
+    {
+      "file": "quarterly_gdp_download_manifest.json",
+      "path": "data/nso/raw/quarterly/quarterly_gdp_download_manifest.json",
+      "bytes": 576,
+      "sha256": "a5acae6d6e173c9b80bb4112f5aefd2e8b4d0803269f2e351c428f7120d54bd5"
+    },
+    {
+      "file": "quarterly_gdp_source_manifest.json",
+      "path": "data/nso/processed/quarterly_gdp_source_manifest.json",
+      "bytes": 1979,
+      "sha256": "31b1d1f4dd252cc0ccb544cabe09002bfa56a41a75231709bb26170ac47ccfaa"
+    },
+    {
+      "file": "du_lieu_gdp_quy_muc_thuc_gia_2010.csv",
+      "path": "data/nso/processed/du_lieu_gdp_quy_muc_thuc_gia_2010.csv",
+      "bytes": 19936,
+      "sha256": "e73cd59422ba0e01a11a229e634ca6d0693d9560c14f1deea1ba3e91434c0bd8"
+    },
+    {
+      "file": "du_lieu_gdp_quy_muc_thuc_gia_2020.csv",
+      "path": "data/nso/processed/du_lieu_gdp_quy_muc_thuc_gia_2020.csv",
+      "bytes": 2019,
+      "sha256": "893f1a4b45d86bcf2d1c71cec1ae51815ec6bc0876529b3dd67146f96c288926"
+    },
+    {
+      "file": "doi_chieu_gdp_thuc_quy_va_nam.csv",
+      "path": "data/derived/quality/doi_chieu_gdp_thuc_quy_va_nam.csv",
+      "bytes": 3439,
+      "sha256": "1e633034dc69998b8c51e2525e2a546552c2cc3015ca7caedbb2038e7f85577e"
+    },
+    {
+      "file": "du_lieu_du_bao_gdp_quy_backtest.csv",
+      "path": "data/derived/forecast/du_lieu_du_bao_gdp_quy_backtest.csv",
+      "bytes": 166326,
+      "sha256": "a7de9996fdb1e05ad7a6145e4cb3ee0c7b6f7677c84796b698dae1a2c1425013"
+    },
+    {
+      "file": "so_sanh_hieu_qua_mo_hinh_gdp_quy.csv",
+      "path": "data/derived/forecast/so_sanh_hieu_qua_mo_hinh_gdp_quy.csv",
+      "bytes": 5112,
+      "sha256": "d86b81773ac75ddf1a554ce08ab95db90882485c5357339da90950142d253c99"
+    },
+    {
+      "file": "manifest_phan_tich_gdp_quy.json",
+      "path": "data/derived/forecast/manifest_phan_tich_gdp_quy.json",
+      "bytes": 1816,
+      "sha256": "1d79945f004340d4bad5844e9f97f3ababb9ea44ac0a42214eecee0e1c7666ae"
+    },
+    {
+      "file": "kiem_tra_chat_luong_du_lieu.csv",
+      "path": "data/derived/quality/kiem_tra_chat_luong_du_lieu.csv",
+      "bytes": 8257,
+      "sha256": "2a3085a255c4143b2acc0961f69c3c9533833e1e3aec3653e3de88fe1bf58754"
+    },
+    {
+      "file": "GDP_Vietnam_Annual.csv",
+      "path": "data/world_bank/processed/GDP_Vietnam_Annual.csv",
+      "bytes": 1986,
+      "sha256": "e55502061e8d18d9815efd32bcc5019d19772c0234afba4174b8694795214b2b"
+    },
+    {
+      "file": "du_lieu_gdp_tong_hop.csv",
+      "path": "data/derived/combined/du_lieu_gdp_tong_hop.csv",
+      "bytes": 3880,
+      "sha256": "687152ffe2d3fdb3695227a0cc1a0476604f22b9f226860d4245da916069038e"
+    },
+    {
+      "file": "du_lieu_gdp_thuc_va_tang_truong.csv",
+      "path": "data/world_bank/processed/du_lieu_gdp_thuc_va_tang_truong.csv",
+      "bytes": 1291,
+      "sha256": "b7710bc35d2febfd205d0716b5867fc8a59a077d03b8468c6313926959b977b0"
+    },
+    {
+      "file": "du_lieu_gdp_co_cau_3_nganh.csv",
+      "path": "data/nso/processed/du_lieu_gdp_co_cau_3_nganh.csv",
+      "bytes": 4847,
+      "sha256": "05b62d70991d471220bfaed3e6f73ed842ac6122663408b94ebd1d2225c4734e"
+    },
+    {
+      "file": "du_lieu_tang_truong_gdp_quy.csv",
+      "path": "data/nso/processed/du_lieu_tang_truong_gdp_quy.csv",
+      "bytes": 697,
+      "sha256": "f4203025d9bed1e056ef09430f5937de4bf9f1904b2d93e6ebab4b1e0a649bc7"
+    },
+    {
+      "file": "du_lieu_lam_phat_cpi.csv",
+      "path": "data/nso/processed/du_lieu_lam_phat_cpi.csv",
+      "bytes": 1383,
+      "sha256": "591337a65027e2ae5aa4847c420f42e13db7380694ce7dca8103d9723ec5aba0"
+    },
+    {
+      "file": "du_lieu_cpi_cong_bo_thang.csv",
+      "path": "data/nso/processed/du_lieu_cpi_cong_bo_thang.csv",
+      "bytes": 1995,
+      "sha256": "447e79a904a84ed51fb6e8efda897f4ede3d76e3a30ae9e04f51ae140ff1e750"
+    },
+    {
+      "file": "du_lieu_cpi_phan_tich_thang.csv",
+      "path": "data/derived/macro/du_lieu_cpi_phan_tich_thang.csv",
+      "bytes": 13325,
+      "sha256": "a1f9591e5825a82e497954338ded744fbfa124f0bb844b07e11a95aaef0a7484"
+    },
+    {
+      "file": "du_lieu_ty_gia_usd_vnd.csv",
+      "path": "data/imf/processed/du_lieu_ty_gia_usd_vnd.csv",
+      "bytes": 36885,
+      "sha256": "c6cb50b592fb1d8025b24c1da9624d7d0f899a7f0fcd8a0592e1d3b8dc217840"
+    },
+    {
+      "file": "du_lieu_xuat_nhap_khau_thang.csv",
+      "path": "data/nso/processed/du_lieu_xuat_nhap_khau_thang.csv",
+      "bytes": 1386,
+      "sha256": "82047c3b48970c650b9f00f035028b9b11d37f8d123b9e894815a6cc69ce5969"
+    },
+    {
+      "file": "du_lieu_xuat_nhap_khau_thang_2026.csv",
+      "path": "data/nso/processed/du_lieu_xuat_nhap_khau_thang_2026.csv",
+      "bytes": 943,
+      "sha256": "ff9013932db69139227f87a0a3378f2312d4acf93560c4d31ebaf7040a618ac6"
+    },
+    {
+      "file": "du_lieu_san_xuat_iip_thang_2026.csv",
+      "path": "data/nso/processed/du_lieu_san_xuat_iip_thang_2026.csv",
+      "bytes": 711,
+      "sha256": "005be595724fd3acdaecceb733aac07983b51d3681ded7876ea9d895f07e63c3"
+    },
+    {
+      "file": "du_lieu_san_xuat_iip_tang_truong_thang.csv",
+      "path": "data/nso/processed/du_lieu_san_xuat_iip_tang_truong_thang.csv",
+      "bytes": 533,
+      "sha256": "6c1349d21808554e9e507f938ceffcadc5e7faf387ab2f30e14522c4902874a2"
+    },
+    {
+      "file": "du_lieu_ban_le_tieu_dung_thang.csv",
+      "path": "data/nso/processed/du_lieu_ban_le_tieu_dung_thang.csv",
+      "bytes": 1564,
+      "sha256": "d03d111dd5220f4f348486838ca8044535170fec041655693e7b8ece397de2bb"
+    },
+    {
+      "file": "du_lieu_grdp_63_tinh_thanh.csv",
+      "path": "data/nso/processed/du_lieu_grdp_63_tinh_thanh.csv",
+      "bytes": 87843,
+      "sha256": "2c4e4c9809718b728c24f5d8cc428da094aee591a27519d80966ebdea7205787"
+    },
+    {
+      "file": "du_lieu_ban_le_tieu_dung_thang_2026.csv",
+      "path": "data/nso/processed/du_lieu_ban_le_tieu_dung_thang_2026.csv",
+      "bytes": 1193,
+      "sha256": "5350c55199d16b0e3de372945c989e74e76a0d9db8f13e0a5cee369981cb1cd1"
+    },
+    {
+      "file": "du_lieu_fdi_dau_tu.csv",
+      "path": "data/nso/processed/du_lieu_fdi_dau_tu.csv",
+      "bytes": 4829,
+      "sha256": "8b60fe8ff0fa0b2a9bca6f37ba8e6b9e33fc3de791ff1da8ea741f751dcbf472"
+    },
+    {
+      "file": "du_lieu_fdi_luy_ke.csv",
+      "path": "data/nso/processed/du_lieu_fdi_luy_ke.csv",
+      "bytes": 984,
+      "sha256": "6fa047e45f29c04ea19be938eb8823f1a6231b63c985b53c390fa499c8bae4cd"
+    },
+    {
+      "file": "du_lieu_fdi_luy_ke_2026.csv",
+      "path": "data/nso/processed/du_lieu_fdi_luy_ke_2026.csv",
+      "bytes": 350,
+      "sha256": "5130a7001030c61c7c0581934d60a4fa039cd314e892d391c22507587130b0f8"
+    },
+    {
+      "file": "auto_refresh_lineage.csv",
+      "path": "data/derived/quality/auto_refresh_lineage.csv",
+      "bytes": 12417,
+      "sha256": "50130e14372e5deb60a770692b6dcf1bee7846b8f1d0d380bd7f4a433f38b93d"
+    },
+    {
+      "file": "du_lieu_chi_so_kinh_te_hang_nam.csv",
+      "path": "data/derived/combined/du_lieu_chi_so_kinh_te_hang_nam.csv",
+      "bytes": 35056,
+      "sha256": "905771562eb0b9e715ddb3c6f9354718d3623f98bde9973e38c048bfa6458299"
+    },
+    {
+      "file": "du_lieu_gdp_theo_chi_tieu.csv",
+      "path": "data/nso/processed/du_lieu_gdp_theo_chi_tieu.csv",
+      "bytes": 41546,
+      "sha256": "6c4c4f934caf17171f8142d1f1129fade1de1b51cbf8f1ae85ef0f73cc14d9f4"
+    },
+    {
+      "file": "du_lieu_dong_gop_gdp_theo_chi_tieu.csv",
+      "path": "data/nso/processed/du_lieu_dong_gop_gdp_theo_chi_tieu.csv",
+      "bytes": 5811,
+      "sha256": "c5f4fe6328412bdf8662b0d89b6cc6446c4c67bbae45e3fde3881db12f7cdd14"
+    },
+    {
+      "file": "du_lieu_gdp_thuc_theo_nganh.csv",
+      "path": "data/nso/processed/du_lieu_gdp_thuc_theo_nganh.csv",
+      "bytes": 12957,
+      "sha256": "99d4d7090cb8d450a3434489aa8c3b05e567d4aba0e95a460a62c22015cc874d"
+    },
+    {
+      "file": "du_lieu_gdp_nganh_chi_tiet.csv",
+      "path": "data/nso/processed/du_lieu_gdp_nganh_chi_tiet.csv",
+      "bytes": 219118,
+      "sha256": "99f2e0afb172dea7ab19252b74f7c18501bbbc292e49814c6d37c458a93c6d2a"
+    },
+    {
+      "file": "du_lieu_gdp_nganh_chi_tiet_2026.csv",
+      "path": "data/nso/processed/du_lieu_gdp_nganh_chi_tiet_2026.csv",
+      "bytes": 7981,
+      "sha256": "d1bcd56b2edd14b690a90fd720fc587673bd46b8a5fcdae63ff6eb4f8c45df87"
+    },
+    {
+      "file": "du_lieu_lao_dong_theo_nganh.csv",
+      "path": "data/nso/processed/du_lieu_lao_dong_theo_nganh.csv",
+      "bytes": 87007,
+      "sha256": "96ec779ef9766b7dfa753e04ade2e179bbb83e9cccd223a62242c1274a880182"
+    },
+    {
+      "file": "du_lieu_nang_suat_lao_dong.csv",
+      "path": "data/nso/processed/du_lieu_nang_suat_lao_dong.csv",
+      "bytes": 110598,
+      "sha256": "14619a1a5d88bc05664fc2b75c7de6b0e059fff4294af00bf1f435dec3b2e686"
+    },
+    {
+      "file": "du_lieu_nang_suat_thuc_theo_khu_vuc.csv",
+      "path": "data/derived/combined/du_lieu_nang_suat_thuc_theo_khu_vuc.csv",
+      "bytes": 27253,
+      "sha256": "ace26f6f19741c464130c313dd3c0a88acf0616d15af20cca8f58c21b166244b"
+    },
+    {
+      "file": "du_lieu_that_nghiep_vung.csv",
+      "path": "data/nso/processed/du_lieu_that_nghiep_vung.csv",
+      "bytes": 18897,
+      "sha256": "b071aa49fbecd2e21caf8e8a37e418be5b1be279c516b3fc0ba0ec7a4beda653"
+    },
+    {
+      "file": "du_lieu_dau_tu_theo_loai_hinh.csv",
+      "path": "data/nso/processed/du_lieu_dau_tu_theo_loai_hinh.csv",
+      "bytes": 21594,
+      "sha256": "c1285b3203739cf3586d8c4fecfa2a4fbdbf779a69e3dbfd30e220198fb45be0"
+    },
+    {
+      "file": "du_lieu_dau_tu_theo_nganh_thuc.csv",
+      "path": "data/nso/processed/du_lieu_dau_tu_theo_nganh_thuc.csv",
+      "bytes": 38018,
+      "sha256": "da7d6e4ef3e0942ac96d9371cd446db97c5ad904b8914b47a6c7915c698e6df0"
+    },
+    {
+      "file": "du_lieu_tai_khoa_ngan_sach.csv",
+      "path": "data/nso/processed/du_lieu_tai_khoa_ngan_sach.csv",
+      "bytes": 133931,
+      "sha256": "62c3137125abab849aeacd0a3ce641287bcea615a5a7d3526a74e7352be95d91"
+    },
+    {
+      "file": "du_lieu_tin_dung_du_no.csv",
+      "path": "data/nso/processed/du_lieu_tin_dung_du_no.csv",
+      "bytes": 15609,
+      "sha256": "8c69b4241c1906cb955aa41f6ee2693b49d3e7a9db2ce07332aeaabf91e629ae"
+    },
+    {
+      "file": "du_lieu_lai_suat_ngan_hang.csv",
+      "path": "data/nso/processed/du_lieu_lai_suat_ngan_hang.csv",
+      "bytes": 15506,
+      "sha256": "e960e0b7f5641b1e168d007115b3e7e12c328bb5c092044219645893bdf9ce78"
+    },
+    {
+      "file": "du_lieu_can_can_thanh_toan.csv",
+      "path": "data/nso/processed/du_lieu_can_can_thanh_toan.csv",
+      "bytes": 20944,
+      "sha256": "30d0e70fa8e27b530b31cc580d27b737ac4b112170a12a288a528d71b86e577d"
+    },
+    {
+      "file": "du_lieu_dong_gop_tfp.csv",
+      "path": "data/nso/processed/du_lieu_dong_gop_tfp.csv",
+      "bytes": 605,
+      "sha256": "ab10d5ff950f3e98c1ed8de29aa7421d488be9b6f8caf4076b63e29a3c9cdd22"
+    },
+    {
+      "file": "du_lieu_gia_hang_hoa_quoc_te.csv",
+      "path": "data/world_bank/processed/du_lieu_gia_hang_hoa_quoc_te.csv",
+      "bytes": 488824,
+      "sha256": "180cf4904ae89eee6ef002ed5180aa210a2a20a23958c3253116e0120dac362e"
+    },
+    {
+      "file": "du_lieu_so_sanh_dong_luc_gdp.csv",
+      "path": "data/derived/comparison/du_lieu_so_sanh_dong_luc_gdp.csv",
+      "bytes": 18374,
+      "sha256": "8bd9beeebcaab73ab7074ad25e8dcae2407ef617d464a4792f6a02cdbe56352d"
+    },
+    {
+      "file": "du_lieu_tuong_quan_dong_luc_gdp.csv",
+      "path": "data/derived/comparison/du_lieu_tuong_quan_dong_luc_gdp.csv",
+      "bytes": 3264,
+      "sha256": "1fb9278dc4cfa67f79e6632647f88192de0338d0d76f6c961c1c138c5b628a66"
+    }
+  ],
+  "vintage_scope": "Snapshot theo thời điểm hệ thống tải nguồn; bản GDP_VNM.xlsx gốc và manifest tải được giữ trong ZIP cùng dữ liệu đã chuẩn hóa.",
+  "vintage_note": "Nguồn NSDP hiện cung cấp trạng thái Published nhưng không kèm các bản sửa đổi lịch sử theo ngày công bố. Snapshot hỗ trợ tái lập các lần tải về sau này; không tái dựng được vintage lịch sử trước khi bắt đầu lưu trữ.",
+  "versioning_note": "Một phiên bản mới được tạo khi nội dung tệp đầu vào trong snapshot thay đổi. Tệp ZIP giữ dữ liệu chuẩn hóa và workbook GDP quý gốc để truy vết, tái lập phân tích."
+}

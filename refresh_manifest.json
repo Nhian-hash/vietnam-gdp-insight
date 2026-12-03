@@ -1,5 +1,5 @@
 {
-  "retrieved_at_utc": "2026-11-22T14:08:20.382Z",
+  "retrieved_at_utc": "2026-12-03T16:33:19Z",
   "data_cutoff": {
     "annual_gdp": 2025,
     "quarterly_gdp_growth": "2026-Q3",
@@ -8,14 +8,15 @@
     "fx_monthly": "2026-08",
     "grdp_local": "2018-2025",
     "trade_annual": 2025,
-    "trade_monthly": "2026-09",
+    "trade_monthly": "2026-11",
     "retail_annual": 2025,
-    "retail_monthly": "2026-09",
+    "retail_monthly": "2026-11",
     "fdi_annual": 2025,
-    "fdi_latest": "2026-09",
+    "fdi_latest": "2026-11",
     "iip_annual": 2025,
     "iip_monthly": "2026-09",
-    "cpi_annual_wdi": 2025
+    "cpi_annual_wdi": 2025,
+    "iip_growth_monthly": "2026-11"
   },
   "sources": {
     "world_bank_api": "https://api.worldbank.org/v2/country/VNM/indicator/{indicator}?date=1985:2026&format=json&per_page=1000",
@@ -51,7 +52,9 @@
       "https://www.nso.gov.vn/en/data-and-statistics/2026/08/report-socio-economic-performance-in-july-and-7-months-of-2026/",
       "https://www.nso.gov.vn/en/data-and-statistics/2026/09/report-socio-economic-performance-in-august-and-8-months-of-2026/",
       "https://www.nso.gov.vn/en/data-and-statistics/2026/10/report-socio-economic-performance-in-third-quarter-and-nine-months-of-2026/"
-    ]
+    ],
+    "nso_quarterly_gdp_growth_latest": "https://www.nso.gov.vn/du-lieu-va-so-lieu-thong-ke/2026/10/thong-cao-bao-chi-tinh-hinh-kinh-te-xa-hoi-quy-iii-va-9-thang-nam-2026/",
+    "nso_monthly_economic_release_latest": "https://www.nso.gov.vn/bai-top/2026/12/bao-cao-tinh-hinh-kinh-te-xa-hoi-thang-muoi-mot-va-11-thang-nam-2026/"
   },
   "indicators": {
     "gdpUsd": "NY.GDP.MKTP.CD",
@@ -73,6 +76,9 @@
     "retail_frequency": "Historical retail is annual; the 2026 monthly file contains monthly estimates and official cumulative real growth rates. The cumulative real growth column is not a monthly rate.",
     "iip_frequency": "Annual IIP uses prior-year=100 indexes (2012-2025); 2026 monthly IIP uses 2015=100. These are separate grains and bases.",
     "fdi_comparability": "Annual NSO E04.11 observations begin in 1991 because the source groups 1988-1990 into one three-year total stored separately in du_lieu_fdi_giai_doan_1988_1990.csv. Historical registered capital is licensed project capital; the 2026 cumulative registered total includes new registration, adjustments, and capital contributions/share purchases, so those definitions are not directly comparable.",
-    "modeling": "Never use cubic-spline monthly GDP values as observed targets for ADF, training, or test metrics. Forecast evaluation uses observed annual real GDP only."
+    "modeling": "Never use cubic-spline monthly GDP values as observed targets for ADF, training, or test metrics. Forecast evaluation uses observed annual real GDP only.",
+    "quarterly_gdp_growth": "Tăng trưởng GDP quý so với cùng kỳ theo thông cáo NSO; không phải mức GDP quý.",
+    "monthly_trade_retail_fdi": "Giá trị tháng/lũy kế được trích từ thông cáo NSO; mỗi dòng mới giữ URL nguồn.",
+    "monthly_iip_growth": "Tốc độ IIP tháng và lũy kế được công bố trong thông cáo; tách khỏi mức IIP gốc 2015=100."
   }
 }

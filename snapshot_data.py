@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import csv
 import json
 import zipfile
 from datetime import datetime, timezone
@@ -17,12 +18,17 @@ SNAPSHOT_FILES = [
     "du_lieu_tang_truong_gdp_quy.csv",
     "du_lieu_cpi_phan_tich_thang.csv",
     "du_lieu_ty_gia_usd_vnd.csv",
+    "du_lieu_xuat_nhap_khau_thang.csv",
     "du_lieu_xuat_nhap_khau_thang_2026.csv",
     "du_lieu_san_xuat_iip_thang_2026.csv",
+    "du_lieu_san_xuat_iip_tang_truong_thang.csv",
+    "du_lieu_ban_le_tieu_dung_thang.csv",
     "du_lieu_grdp_63_tinh_thanh.csv",
     "du_lieu_ban_le_tieu_dung_thang_2026.csv",
     "du_lieu_fdi_dau_tu.csv",
+    "du_lieu_fdi_luy_ke.csv",
     "du_lieu_fdi_luy_ke_2026.csv",
+    "auto_refresh_lineage.csv",
     "du_lieu_chi_so_kinh_te_hang_nam.csv",
     "du_lieu_gdp_theo_chi_tieu.csv",
     "du_lieu_dong_gop_gdp_theo_chi_tieu.csv",
@@ -80,6 +86,17 @@ def main() -> None:
     expanded_refresh = json.loads(expanded_manifest_path.read_text(encoding="utf-8")) if expanded_manifest_path.exists() else {}
     retrieved_candidates = [value for value in [refresh.get("retrieved_at_utc"), expanded_refresh.get("retrieved_at_utc")] if value]
     latest_retrieved = max(retrieved_candidates) if retrieved_candidates else None
+    lineage_path = data_path("auto_refresh_lineage.csv")
+    latest_lineage_capture = None
+    if lineage_path.is_file():
+        with lineage_path.open("r", encoding="utf-8-sig", newline="") as stream:
+            lineage_rows = list(csv.DictReader(stream))
+        latest_lineage_capture = max(
+            (row.get("retrieved_at_utc", "") for row in lineage_rows),
+            default="",
+        ) or None
+        if latest_lineage_capture and (latest_retrieved is None or latest_lineage_capture > latest_retrieved):
+            latest_retrieved = latest_lineage_capture
     version_id = f"gdp-{fingerprint[:12]}"
     archive_relative = f"data_versions/{version_id}.zip"
     archive_path = ROOT / archive_relative
@@ -97,6 +114,7 @@ def main() -> None:
         "retrieved_at_utc": latest_retrieved,
         "base_sources_retrieved_at_utc": refresh.get("retrieved_at_utc"),
         "expanded_sources_retrieved_at_utc": expanded_refresh.get("retrieved_at_utc"),
+        "nso_release_sources_retrieved_at_utc": latest_lineage_capture,
         "data_cutoff": refresh.get("data_cutoff", {}),
         "archive": archive_relative.replace("\\", "/"),
         "files": content_files,

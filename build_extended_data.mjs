@@ -53,6 +53,30 @@ function parseCsv(text) {
   if (cell.length || row.length) { row.push(cell.replace(/\r$/, '')); rows.push(row); }
   return rows;
 }
+async function writeMonthlySeedPreservingHistory(name, seedRows, keyColumn = 'thoi_gian') {
+  let existing = [];
+  try { existing = parseCsv(await readFile(await dataPath(name), 'utf8')); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  const seedHeader = seedRows[0] ?? [], oldHeader = existing[0] ?? [];
+  const header = [...new Set([...seedHeader, ...oldHeader])];
+  const keyIndex = header.indexOf(keyColumn), combined = new Map();
+  // Keep already refreshed official rows. Seed data is only a bootstrap for
+  // periods that have not yet been populated by the scheduled source updater.
+  for (const row of existing.slice(1)) {
+    const mapped = header.map(column => {
+      const index = oldHeader.indexOf(column);
+      return index >= 0 ? (row[index] ?? '') : '';
+    });
+    if (mapped[keyIndex]) combined.set(mapped[keyIndex], mapped);
+  }
+  for (const row of seedRows.slice(1)) if (row[seedHeader.indexOf(keyColumn)] && !combined.has(row[seedHeader.indexOf(keyColumn)])) {
+    const mapped = Array(header.length).fill('');
+    seedHeader.forEach((column, index) => { mapped[header.indexOf(column)] = row[index] ?? ''; });
+    combined.set(mapped[keyIndex], mapped);
+  }
+  const rows = [...combined.values()].sort((a, b) => String(a[keyIndex]).localeCompare(String(b[keyIndex])));
+  await writeDataset(name, makeCsv([header, ...rows]));
+}
 function htmlAttrs(tag) { return Object.fromEntries([...tag.matchAll(/([\w:$-]+)="([^"]*)"/g)].map(m => [m[1].toLowerCase(), m[2]])); }
 async function fetchPxWebCsv(url) {
   const page = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; Vietnam-GDP-data-refresh/1.0)' }, signal: AbortSignal.timeout(30000) });
@@ -226,7 +250,7 @@ if(fdiEarly) await writeDataset('du_lieu_fdi_giai_doan_1988_1990.csv',makeCsv([
   ['1988-1990',fmt(num(fdiEarly[1]),0),fmt(num(fdiEarly[2])*1e6,0),fmt(num(fdiEarly[3])*1e6,0),'3_nam_gop','chinh_thuc_theo_bang_nguon','Nguồn chỉ công bố gộp giai đoạn; không phân bổ thành các năm riêng.'],
 ]));
 const fdi2026=[['thoi_gian','nam','ky_bao_cao','von_fdi_dang_ky_tong_hop_usd','von_fdi_thuc_hien_luy_ke_usd','tang_truong_dang_ky_yoy_pct','tang_truong_thuc_hien_yoy_pct','trang_thai','dinh_nghia'],['2026-09-30',2026,'9_thang',50360000000,21070000000,76.4,12.1,'uoc_tinh_luy_ke_chinh_thuc','Đăng ký gồm cấp mới + điều chỉnh + góp vốn/mua cổ phần; giải ngân lũy kế']];
-await writeDataset('du_lieu_fdi_luy_ke_2026.csv',makeCsv(fdi2026));
+await writeMonthlySeedPreservingHistory('du_lieu_fdi_luy_ke_2026.csv',fdi2026);
 
 // Historical industrial production index (index vs previous year = 100), by activity and year.
 const iipRows=tables.nso_iip_annual;
@@ -304,7 +328,7 @@ const retailMonthly=[
   ['2026-08-01',679800000000000,14.9,7.6,'thang','uoc_tinh_chinh_thuc','NSO monthly report Aug 2026; real growth is cumulative Jan-Aug'],
   ['2026-09-01',690600000000000,14.1,7.8,'thang','uoc_tinh_chinh_thuc','NSO/MOIT Sep 2026 release; real growth is cumulative Jan-Sep'],
 ];
-await writeDataset('du_lieu_ban_le_tieu_dung_thang_2026.csv',makeCsv(retailMonthly));
+await writeMonthlySeedPreservingHistory('du_lieu_ban_le_tieu_dung_thang_2026.csv',retailMonthly);
 
 const manifestPath=path.join(OUT,'refresh_manifest.json');
 let manifest={};try{manifest=JSON.parse(await readFile(manifestPath,'utf8'));}catch{}
