@@ -13,7 +13,7 @@
 - Cơ cấu tăng GDP sản xuất năm 2025: nông nghiệp 3.78%; công nghiệp-xây dựng 8.95%; dịch vụ 8.62%. Đây là các tốc độ tăng của giá trị gia tăng thực, không phải mức đóng góp điểm phần trăm.
 - Cán cân vãng lai/GDP năm 2025: 6.44% theo bảng cán cân thanh toán NSO.
 - Cơ cấu đầu tư theo sở hữu (giá hiện hành, kỳ mới nhất trong bảng): Nhà nước: 29.7%, Ngoài nhà nước: 53.9%, Khu vực FDI: 16.4%. Tỷ trọng dùng tổng đầu tư làm mẫu số; có trạng thái sơ bộ/ước tính theo nguồn.
-- Dữ liệu giá hàng hóa quốc tế: tới 2026-10, gồm 7 chuỗi được chọn (dầu, than, khí, gạo, urê, quặng sắt, đồng); đơn vị USD danh nghĩa từ Pink Sheet.
+- Dữ liệu giá hàng hóa quốc tế: tới 2026-11, gồm 7 chuỗi được chọn (dầu, than, khí, gạo, urê, quặng sắt, đồng); đơn vị USD danh nghĩa từ Pink Sheet.
 
 ## Những lớp phân tích được bổ sung
 

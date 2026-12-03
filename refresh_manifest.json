@@ -1,10 +1,10 @@
 {
-  "retrieved_at_utc": "2026-12-03T16:33:19Z",
+  "retrieved_at_utc": "2026-12-03T16:43:05Z",
   "data_cutoff": {
     "annual_gdp": 2025,
     "quarterly_gdp_growth": "2026-Q3",
     "cpi": "2025-12",
-    "cpi_official_release": "2026-10",
+    "cpi_official_release": "2026-11",
     "fx_monthly": "2026-08",
     "grdp_local": "2018-2025",
     "trade_annual": 2025,
@@ -23,7 +23,7 @@
     "nso_quarterly_gdp_2026": "https://www.nso.gov.vn/du-lieu-va-so-lieu-thong-ke/2026/10/thong-cao-bao-chi-tinh-hinh-kinh-te-xa-hoi-quy-iii-va-9-thang-nam-2026/",
     "nso_pxweb_cpi": "https://pxweb.nso.gov.vn/pxweb/en/E%2011.%20CPI/E%2011.%20CPI__Px_E_11/E11.07.px/",
     "nso_cpi_release_archive": "https://www.nso.gov.vn/en/cpi/",
-    "nso_cpi_latest_release": "https://www.nso.gov.vn/en/data-and-statistics/2026/11/consumer-price-index-cpi-gold-price-index-and-us-dollar-price-index-in-october-and-ten-months-of-2026/",
+    "nso_cpi_latest_release": "https://www.nso.gov.vn/en/data-and-statistics/2026/12/consumer-price-index-cpi-gold-price-index-and-us-dollar-price-index-in-november-and-in-eleven-months-of-2026/",
     "nso_pxweb": {
       "nso_gdp_sectors": "https://pxweb.nso.gov.vn/pxweb/en/E%2003.%20National%20Accounts%20and%20State%20budget/E%2003.%20National%20Accounts%20and%20State%20budget__Px_E_03/E03.02.px/",
       "nso_grdp_pc": "https://pxweb.nso.gov.vn/pxweb/en/E%2003.%20National%20Accounts%20and%20State%20budget/E%2003.%20National%20Accounts%20and%20State%20budget__Px_E_03/E03.12.px/",
