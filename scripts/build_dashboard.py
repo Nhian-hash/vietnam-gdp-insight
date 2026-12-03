@@ -579,7 +579,7 @@ body{color:#43516a}
 <link rel="stylesheet" href="assets/vmest-intro-transition.css?v=20261130-2">
 <link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261201-4">
 <link rel="stylesheet" href="assets/vmest-brand.css?v=20261130-1">
-<link rel="stylesheet" href="assets/vmest-time-series.css?v=20261203-1">
+<link rel="stylesheet" href="assets/vmest-time-series.css?v=20261203-2">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Bỏ qua điều hướng, đến nội dung</a>
@@ -715,6 +715,34 @@ body{color:#43516a}
           <div class="footnote">Nguồn: chuỗi GDP thực World Bank WDI và tệp phân rã GDP thực V‑MEST. Ngưỡng “gần xu hướng” là quy ước hiển thị ±0,5%, không phải ngưỡng thống kê. Bộ lọc HP nhạy với điểm đầu và cuối; xu hướng HP không phải GDP tiềm năng chính thức, còn độ lệch không được diễn giải là khoảng cách sản lượng chính thức.</div>
         </article>
 <article class="panel"><div class="section-head"><div><div class="panel-title">Cơ cấu GDP theo ngành</div><div class="panel-sub">Giá hiện hành · tỷ trọng GDP · NSO</div></div><div class="controls"><select id="sector-year" class="select" aria-label="Chọn năm cơ cấu GDP"></select><button id="download-sectors" class="select export-btn" type="button">Tải cơ cấu</button></div></div><div id="sector-pie"></div><div class="footnote">Giá trị ngành là danh nghĩa; thuế sản phẩm ròng được tách riêng.</div></article>
+
+        <article class="panel activity-compare-panel" id="activity-comparison-panel" aria-labelledby="activity-comparison-title">
+          <div class="section-head"><div><div class="panel-title" id="activity-comparison-title">So sánh tổng hợp các hoạt động kinh tế</div><div class="panel-sub">Đối chiếu quy mô, tỷ trọng, tăng trưởng thực và đóng góp trên cùng kỳ phân tích.</div></div></div>
+          <div class="activity-filter-grid">
+            <label class="activity-filter">Năm/kỳ phân tích<select id="activity-period" class="select" aria-label="Chọn năm hoặc kỳ phân tích hoạt động kinh tế"><option value="latest">Đang tải kỳ dữ liệu…</option></select></label>
+            <label class="activity-filter">Phạm vi<select id="activity-area" class="select" aria-label="Lọc theo khu vực kinh tế"><option value="all">Tất cả khu vực</option><option value="agriculture">Nông, lâm, thủy sản</option><option value="industry">Công nghiệp và xây dựng</option><option value="services">Dịch vụ</option></select></label>
+            <label class="activity-filter">Cấp so sánh<select id="activity-level" class="select" aria-label="Chọn cấp khu vực hoặc hoạt động"><option value="activity">Hoạt động chi tiết</option><option value="sector">Ba khu vực kinh tế</option></select></label>
+            <label class="activity-filter">Số dòng<select id="activity-limit" class="select" aria-label="Số hoạt động hiển thị"><option value="5">5 dòng</option><option value="10" selected>10 dòng</option><option value="0">Toàn bộ</option></select></label>
+            <label class="activity-filter">Sắp xếp theo<select id="activity-sort" class="select" aria-label="Chọn chỉ tiêu sắp xếp"><option value="nominal">GDP hiện hành</option><option value="share">Tỷ trọng GDP</option><option value="growth">Tăng trưởng thực</option><option value="contribution">Đóng góp tăng trưởng</option></select></label>
+            <label class="activity-filter">Thứ tự<select id="activity-direction" class="select" aria-label="Chọn thứ tự sắp xếp"><option value="desc">Cao đến thấp</option><option value="asc">Thấp đến cao</option></select></label>
+            <label class="activity-filter activity-search">Tìm hoạt động<input id="activity-search" class="select" type="search" maxlength="100" placeholder="Nhập tên hoạt động…" aria-label="Tìm theo tên hoạt động hoặc khu vực"></label>
+            <button id="activity-download" class="select export-btn activity-download" type="button" disabled>Tải CSV</button>
+          </div>
+          <div id="activity-comparison-status" class="activity-status" role="status" aria-live="polite">Đang tải dữ liệu hoạt động kinh tế…</div>
+          <button id="activity-retry" class="select ts-hidden" type="button">Thử tải lại</button>
+          <div id="activity-comparison-content" class="ts-hidden">
+            <div id="activity-comparison-meta" class="activity-meta"></div>
+            <div class="activity-insight-card"><div class="activity-insight-title">Nhận định nhanh theo phạm vi đang xem</div><ul id="activity-comparison-insights" class="activity-insight-list"></ul></div>
+            <div id="activity-comparison-note" class="activity-comparison-note"></div>
+            <article id="activity-share-card" class="activity-chart-card"><div class="panel-title" id="activity-share-title">Tỷ trọng GDP hiện hành</div><div class="panel-sub" id="activity-share-subtitle">Tỷ trọng theo bảng nguồn (%)</div><div id="activity-share-bars" class="activity-bars" role="list" aria-label="So sánh tỷ trọng GDP"></div></article>
+            <div class="activity-chart-grid">
+              <article class="activity-chart-card"><div class="panel-title">Tăng trưởng GDP thực</div><div class="panel-sub" id="activity-growth-subtitle">Tốc độ tăng so với năm trước (%)</div><div id="activity-growth-bars" class="activity-bars" role="list" aria-label="So sánh tăng trưởng GDP thực"></div></article>
+              <article class="activity-chart-card"><div class="panel-title" id="activity-contribution-title">Đóng góp vào tăng trưởng GDP</div><div class="panel-sub" id="activity-contribution-subtitle">Điểm phần trăm theo bảng nguồn</div><div id="activity-contribution-bars" class="activity-bars" role="list" aria-label="So sánh đóng góp vào tăng trưởng"></div></article>
+            </div>
+            <div id="activity-comparison-table" class="table-wrap activity-table-wrap"></div>
+            <div id="activity-comparison-footer" class="footnote activity-footer"></div>
+          </div>
+        </article>
 
         <div class="grid-equal" style="margin-top:14px">
           <article class="panel"><div class="section-head"><div><div class="panel-title">Mức GDP thực quan sát theo quý</div><div class="panel-sub">2010-Q1–2025-Q4 · nghìn tỷ VND · giá so sánh 2010 · NSDP</div></div><button id="download-quarterly-gdp-2010" class="select export-btn" type="button">Tải CSV</button></div><div class="chart-wrap small"><canvas id="quarterly-gdp-2010-chart" role="img" aria-label="Mức GDP thực quý theo giá so sánh 2010"></canvas></div><div class="footnote">64 mức theo quý; tổng bốn quý được đối chiếu với GDP năm cùng workbook. Đây là quan sát quý, không phải chuỗi spline tháng.</div></article>
@@ -975,6 +1003,98 @@ const timeSeriesApiOrigin=(location.hostname==='vietnam-gdp-insight-api.onrender
 const hpDatasetFile='du_lieu_phan_ra_gdp_thuc_hang_nam.csv',adfDatasetFile='ket_qua_kiem_dinh_adf.csv';
 let tsDiagnosticState='idle',tsHpRows=null,tsAdfRows=null,tsHpColumns=[],tsAdfColumns=[],tsHpThreshold=null,tsHpVersion=null,tsInsightSequence=0;
 const tsInsightCache=new Map();
+let activityComparisonSequence=0,activityComparisonPayload=null,activityComparisonKey='',activitySearchTimer=0;
+const activitySectorColors={agriculture:colors.green,industry:colors.blue,services:colors.purple,taxes:colors.orange};
+const activityStatusLabels={uoc_tinh:'Ước tính',so_bo:'Sơ bộ',chinh_thuc:'Chính thức',chinh_thuc_theo_bang_nguon:'Chính thức theo bảng nguồn',cong_bo_chinh_thuc_nso:'Công bố chính thức NSO',uoc_tinh_chinh_thuc:'Ước tính chính thức',uoc_tinh_luy_ke_chinh_thuc:'Ước tính lũy kế chính thức',theo_bang_nguon:'Theo bảng nguồn'};
+function activitySelectedParams(){return {period:$('activity-period').value||'latest',area:$('activity-area').value||'all',level:$('activity-level').value||'activity',limit:$('activity-limit').value||'10',sort_by:$('activity-sort').value||'nominal',direction:$('activity-direction').value||'desc',search:$('activity-search').value||''}}
+function activityRequestKey(params){return new URLSearchParams(params).toString()}
+function activityStatusLabel(value){const raw=String(value||'').trim();return activityStatusLabels[raw]||raw.replaceAll('_',' ')||'Chưa rõ trạng thái'}
+function activityHasNumber(value){return value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value))}
+function activityValue(value,digits=2){return !activityHasNumber(value)?'Chưa có dữ liệu':formatTsNumber(value,digits)}
+function activityValueUnit(value,suffix,digits=2){return activityHasNumber(value)?`${activityValue(value,digits)}${suffix}`:'Chưa có dữ liệu'}
+function activityDisplayLevel(level){return level==='sector'?'ba khu vực kinh tế':'hoạt động chi tiết'}
+function renderActivityBars(id,rows,column,unit,kind='signed'){
+  const target=$(id),valid=rows.map(row=>({row,value:Number(row[column])})).filter(item=>activityHasNumber(item.value));
+  if(!valid.length){target.innerHTML='<div class="activity-bars-empty">Chưa có dữ liệu cho chỉ tiêu này trong kỳ đang chọn.</div>';return}
+  const values=valid.map(item=>item.value),min=kind==='share'?0:Math.min(0,...values),max=Math.max(0,...values),span=Math.max(max-min,1e-9),zeroLeft=kind==='share'?0:(0-min)/span*100,scaleMax=kind==='share'?Math.max(max,1e-9):span;
+  target.innerHTML=valid.map(({row,value})=>{
+    const width=Math.max(value===0?0:1,Math.min(100,Math.abs(value)/scaleMax*100)),left=kind==='share'?0:(value<0?zeroLeft-width:zeroLeft);
+    const tone=value<0?colors.red:(activitySectorColors[row.sector_key]||colors.blue),shown=activityValue(value,2),status=activityStatusLabel(row.status),tip=`${row.activity} · ${row.period_label||row.year||''} · ${shown} ${unit} · ${status}`;
+    return `<div class="activity-bar-row" role="listitem" title="${escapeTsHtml(tip)}"><span class="activity-bar-label" data-category="${escapeTsHtml(row.category_type)}">${escapeTsHtml(row.activity)}</span><span class="activity-bar-track" style="--zero-left:${zeroLeft}%"><i class="activity-bar-zero" aria-hidden="true"></i><i class="activity-bar-fill" style="--bar-left:${left}%;--bar-width:${width}%;--bar-color:${tone}" aria-hidden="true"></i></span><strong class="activity-bar-value">${shown}${unit==='%'?'%':unit==='điểm phần trăm'?' đpt':''}</strong></div>`
+  }).join('');
+}
+function renderActivityComparison(data){
+  activityComparisonPayload=data;
+  const content=$('activity-comparison-content'),status=$('activity-comparison-status'),retry=$('activity-retry');
+  status.textContent='';status.dataset.state='ready';content.classList.remove('ts-hidden');retry.classList.add('ts-hidden');
+  const period=$('activity-period'),previous=period.value;
+  period.innerHTML=(data.available_periods||[]).map(item=>`<option value="${escapeTsHtml(item.value)}">${escapeTsHtml(item.label)}</option>`).join('');
+  period.value=(previous&&data.available_periods.some(item=>String(item.value)===previous))?previous:data.period;
+  const level=$('activity-level');
+  level.innerHTML=(data.available_levels||['activity']).map(value=>`<option value="${value}">${value==='sector'?'Ba khu vực kinh tế':'Hoạt động chi tiết'}</option>`).join('');
+  level.value=data.level;
+  const sort=$('activity-sort');
+  [...sort.options].forEach(option=>{option.disabled=!(data.available_sort_by||[]).includes(option.value)});
+  sort.value=data.sort_by;
+  const partial=data.mode==='partial',hasShare=(data.rows||[]).some(row=>activityHasNumber(row.gdp_share_pct));
+  $('activity-share-card').classList.toggle('ts-hidden',!hasShare);
+  $('activity-share-title').textContent=partial?'Tỷ trọng GDP 9 tháng theo bảng nguồn':'Tỷ trọng GDP theo giá hiện hành';
+  $('activity-share-subtitle').textContent=partial?'Chỉ hiển thị khi bảng nguồn cung cấp tỷ trọng GDP (%)':'Tỷ trọng trong GDP hiện hành (%) · số liệu danh nghĩa';
+  $('activity-growth-subtitle').textContent=partial?'Tốc độ tăng so với cùng kỳ (%)':'Tốc độ tăng so với năm trước (%)';
+  $('activity-contribution-title').textContent=partial?'Tỷ trọng đóng góp vào mức tăng tổng giá trị tăng thêm':'Đóng góp vào tăng trưởng GDP';
+  $('activity-contribution-subtitle').textContent=partial?'Đơn vị % trong mức tăng tổng giá trị tăng thêm; không phải điểm phần trăm GDP':'Đơn vị điểm phần trăm theo bảng nguồn';
+  const rows=data.rows||[];
+  renderActivityBars('activity-share-bars',rows,'gdp_share_pct','%','share');
+  renderActivityBars('activity-growth-bars',rows,'real_growth_pct','%','signed');
+  renderActivityBars('activity-contribution-bars',rows,'growth_contribution',partial?'% trong mức tăng GTTT':'điểm phần trăm','signed');
+  const statements=data.insights||[];
+  $('activity-comparison-insights').innerHTML=statements.length?statements.map(statement=>`<li>${escapeTsHtml(statement)}</li>`).join(''):'<li>Chưa đủ số liệu trong phạm vi đang xem để tạo nhận định.</li>';
+  $('activity-comparison-meta').textContent=`${data.period_label} · ${activityDisplayLevel(data.level)} · ${data.total_matching} dòng phù hợp, đang hiển thị ${data.displayed_count} · ${data.source} · phiên bản ${data.data_version||'không có metadata phiên bản'}`;
+  $('activity-comparison-note').textContent=[data.partial_note,data.detail_note].filter(Boolean).join(' ');
+  const table=$('activity-comparison-table');
+  if(!rows.length){table.innerHTML='<div class="activity-table-empty">Không có dòng dữ liệu phù hợp với bộ lọc hiện tại.</div>'}
+  else if(partial){
+    const hasPartialShare=rows.some(row=>activityHasNumber(row.gdp_share_pct));
+    table.innerHTML=`<table class="table activity-comparison-table"><thead><tr><th>Hoạt động kinh tế</th><th>Khu vực</th><th>Tăng trưởng thực (%)</th><th>Đóng góp vào mức tăng GTTT (%)</th>${hasPartialShare?'<th>Tỷ trọng GDP 9 tháng (%)</th>':''}<th>Trạng thái số liệu</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${escapeTsHtml(row.activity)}</td><td>${escapeTsHtml(row.sector)}</td><td>${activityValueUnit(row.real_growth_pct,'%')}</td><td>${activityValueUnit(row.growth_contribution,'%')}</td>${hasPartialShare?`<td>${activityValueUnit(row.gdp_share_pct,'%')}</td>`:''}<td><span class="activity-status-tag">${escapeTsHtml(activityStatusLabel(row.status))}</span></td></tr>`).join('')}</tbody></table>`;
+  }else{
+    table.innerHTML=`<table class="table activity-comparison-table"><thead><tr><th>Hoạt động kinh tế</th><th>Khu vực</th><th>GDP hiện hành (tỷ VND)</th><th>Tỷ trọng GDP (%)</th><th>Tăng trưởng thực (%)</th><th>Đóng góp tăng trưởng (điểm %)</th><th>Trạng thái số liệu</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${escapeTsHtml(row.activity)}${row.category_type==='gdp_item'?'<small class="activity-table-kind">Khoản mục ngoài ngành sản xuất</small>':''}</td><td>${escapeTsHtml(row.sector)}</td><td>${activityValue(row.nominal_gdp)}</td><td>${activityValueUnit(row.gdp_share_pct,'%')}</td><td>${activityValueUnit(row.real_growth_pct,'%')}</td><td>${activityValue(row.growth_contribution)}</td><td><span class="activity-status-tag">${escapeTsHtml(activityStatusLabel(row.status))}</span></td></tr>`).join('')}</tbody></table>`;
+  }
+  $('activity-download').disabled=!rows.length;
+  $('activity-comparison-footer').textContent=`Nguồn: ${data.source}. Đơn vị và trạng thái được giữ theo từng bảng nguồn; không cộng dòng khu vực với hoạt động thành phần.`;
+  activityComparisonKey=activityRequestKey(activitySelectedParams());
+}
+async function loadActivityComparison(force=false){
+  const params=activitySelectedParams(),key=activityRequestKey(params);
+  if(!force&&activityComparisonPayload&&activityComparisonKey===key){renderActivityComparison(activityComparisonPayload);return}
+  const sequence=++activityComparisonSequence,status=$('activity-comparison-status'),content=$('activity-comparison-content');
+  status.dataset.state='loading';status.textContent='Đang tải dữ liệu so sánh hoạt động kinh tế…';$('activity-retry').classList.add('ts-hidden');content.classList.add('ts-hidden');$('activity-download').disabled=true;
+  try{
+    const query=new URLSearchParams(params),data=await fetchTsJson(`/api/v1/activity-comparison?${query.toString()}`);
+    if(D?.version?.id&&data.data_version&&D.version.id!==data.data_version)throw new Error(`Phiên bản Dashboard (${D.version.id}) không khớp API (${data.data_version}); hãy tải lại trang.`);
+    if(sequence!==activityComparisonSequence)return;
+    renderActivityComparison(data);
+  }catch(error){
+    if(sequence!==activityComparisonSequence)return;
+    status.dataset.state='error';status.textContent=`Không tải được dữ liệu so sánh: ${error.message||'lỗi kết nối API'}`;$('activity-retry').classList.remove('ts-hidden');content.classList.add('ts-hidden');
+  }
+}
+function renderActivityComparisonPage(){loadActivityComparison()}
+function downloadActivityComparison(){
+  const data=activityComparisonPayload;if(!data?.rows?.length)return;
+  const partial=data.mode==='partial',rows=data.rows.map(row=>partial?{
+    activity:row.activity,sector:row.sector,real_growth_pct:row.real_growth_pct,
+    contribution_share_of_total_gva_growth_pct:row.growth_contribution,
+    gdp_share_9_months_pct:row.gdp_share_pct,status:row.status,period:row.period,
+  }:{
+    activity:row.activity,sector:row.sector,nominal_gdp_billion_vnd:row.nominal_gdp,
+    gdp_share_pct:row.gdp_share_pct,real_growth_pct:row.real_growth_pct,
+    growth_contribution_percentage_point:row.growth_contribution,status:row.status,year:row.year,
+  });
+  const headers=partial?['activity','sector','real_growth_pct','contribution_share_of_total_gva_growth_pct','gdp_share_9_months_pct','status','period']:
+    ['activity','sector','nominal_gdp_billion_vnd','gdp_share_pct','real_growth_pct','growth_contribution_percentage_point','status','year'];
+  const period=String(data.period||'comparison').replace(/[^0-9A-Za-z-]/g,'_');
+  downloadCsv(`so_sanh_hoat_dong_kinh_te_${period}.csv`,headers,rows);
+}
 function escapeTsHtml(value){return String(value??'').replace(/[&<>]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[char])).replaceAll('"','&quot;').replaceAll("'",'&#39;')}
 function formatTsNumber(value,digits=2){if(value===null||value===undefined||!Number.isFinite(Number(value)))return 'Chưa có dữ liệu';return Number(value).toLocaleString('vi-VN',{minimumFractionDigits:digits,maximumFractionDigits:digits})}
 function setTsDataState(state,message=''){for(const [id,retryId,label] of [['adf-status','adf-retry','ADF'],['hp-data-status','hp-data-retry','HP']]){const status=$(id),retry=$(retryId);if(status){status.dataset.state=state;status.textContent=message|| (state==='loading'?`Đang tải dữ liệu ${label}…`:'');status.classList.toggle('ts-hidden',state==='ready')}if(retry)retry.classList.toggle('ts-hidden',state!=='error')}for(const id of ['download-adf','download-hp-cycle']){const button=$(id);if(button)button.disabled=state!=='ready'}}
@@ -1082,7 +1202,7 @@ function renderForecast(){const model=$('forecast-model').value,horizon=Number($
 function renderQuality(){const passed=D.quality.filter(x=>x.status==='dat').length,failed=D.quality.length-passed,missing=D.quality.reduce((sum,row)=>sum+(Number(row.missing)||0),0);$('data-quality-summary').textContent=`Kiểm tra khóa, trùng lặp và số dòng: ${passed}/${D.quality.length} đạt · ${failed} cần xem lại · ${missing.toLocaleString('vi-VN')} ô trống được thống kê riêng; trạng thái Đạt không đồng nghĩa mọi ô đều có giá trị.`;$('data-quality').innerHTML=`<table class="table"><thead><tr><th>Tệp/kiểm tra</th><th>Số dòng</th><th>Trùng khóa</th><th>Ô khóa thiếu</th><th>Tổng ô thiếu</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead><tbody>${D.quality.map(x=>`<tr><td>${x.file}</td><td>${x.rows}</td><td>${x.duplicates}</td><td>${x.missingKey}</td><td>${x.missing}</td><td><span class="status-tag${x.status==='dat'?'':' warn'}">${x.status==='dat'?'Đạt':'Xem lại'}</span></td><td>${x.note}</td></tr>`).join('')}</tbody></table>`}
 function renderCatalog(){$('data-catalog').innerHTML=`<table class="table"><thead><tr><th>Bộ dữ liệu</th><th>Tệp</th><th>Nguồn</th><th>Tần suất</th><th>Giai đoạn</th><th>Trường dữ liệu chính</th><th>Lưu ý</th></tr></thead><tbody>${D.catalog.map(x=>`<tr><td>${x.dataset}</td><td>${x.file}</td><td><a href="${x.url}" target="_blank" rel="noopener">${x.source} ↗</a></td><td>${x.frequency}</td><td>${x.coverage}</td><td>${x.fields}</td><td>${x.note}</td></tr>`).join('')}</tbody></table>`;renderQuality();$('data-version-id').textContent=D.version.id;$('version-pill').textContent=`Version ${D.version.id}`;$('version-archive-link').href=D.version.archive||'#'}
 function renderProjectInfo(){const p=D.projectInfo;$('project-file-count').textContent=Number(p.dataFileCount).toLocaleString('vi-VN');$('project-url-count').textContent=Number(p.sourceUrls.length).toLocaleString('vi-VN');$('project-source-count').textContent=Number(p.sourceGroups.length).toLocaleString('vi-VN');$('project-source-groups').textContent=`Nguồn ngoài: ${p.sourceGroups.join(' · ')}`;const models=$('project-models');models.replaceChildren();for(const [i,item] of p.models.entries()){const li=document.createElement('li');li.textContent=item.label;models.appendChild(li)}const quarterlyModels=$('project-quarterly-models');quarterlyModels.replaceChildren();for(const item of p.quarterlyModels){const li=document.createElement('li');li.textContent=item.label;quarterlyModels.appendChild(li)}const links=$('project-source-links');links.replaceChildren();for(const url of p.sourceUrls){const li=document.createElement('li');const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=url;li.appendChild(a);links.appendChild(li)}}
-function renderCurrentPage(pageOverride){const page=typeof pageOverride==='string'?pageOverride:document.querySelector('.page.active')?.id;if(!page)return;if(page==='overview'){renderOverview()}else if(page==='macro'){renderGdp();renderSectors();renderQuarterlyGDP();renderHpDiagnostics()}else if(page==='macro-compare'){renderMacro()}else if(page==='growth-drivers'){renderGrowthDrivers()}else if(page.startsWith('sector-')){renderDetailedSectorByPage(page)}else if(page==='trade'){renderTrade();renderIip()}else if(page==='retail-fdi'){renderRetail()}else if(page==='regional'){renderRegions();renderProvinces()}else if(page==='models'){renderModels();renderQuarterlyModels();renderForecast()}else if(page==='data-status'){renderCatalog()}else if(page==='project-info'){renderProjectInfo()}}
+function renderCurrentPage(pageOverride){const page=typeof pageOverride==='string'?pageOverride:document.querySelector('.page.active')?.id;if(!page)return;if(page==='overview'){renderOverview()}else if(page==='macro'){renderGdp();renderSectors();renderQuarterlyGDP();renderHpDiagnostics();renderActivityComparisonPage()}else if(page==='macro-compare'){renderMacro()}else if(page==='growth-drivers'){renderGrowthDrivers()}else if(page.startsWith('sector-')){renderDetailedSectorByPage(page)}else if(page==='trade'){renderTrade();renderIip()}else if(page==='retail-fdi'){renderRetail()}else if(page==='regional'){renderRegions();renderProvinces()}else if(page==='models'){renderModels();renderQuarterlyModels();renderForecast()}else if(page==='data-status'){renderCatalog()}else if(page==='project-info'){renderProjectInfo()}}
 function activatePage(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav-link').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('page-footer').classList.toggle('active',page==='overview');const meta={overview:['Tổng quan kinh tế Việt Nam','Vietnam · End-to-End Macro Analytics'],macro:['EDA & Phân tích','GDP thực, tăng trưởng và cơ cấu ngành'],'macro-compare':['So sánh vĩ mô','CPI, tỷ giá, thương mại và tăng trưởng · tương quan mô tả'],'growth-drivers':['Động lực GDP','Chi tiêu · ngành · lao động · đầu tư · tài khóa · đối ngoại'],'sector-agriculture':['Nông, lâm, thủy sản','GDP danh nghĩa · tăng trưởng thực · cơ cấu · 9 tháng 2026'],'sector-industry':['Công nghiệp, xây dựng','So sánh các hoạt động và tăng trưởng GDP thực'],'sector-services':['Dịch vụ','So sánh 14 hoạt động dịch vụ bằng GDP và tăng trưởng thực'],trade:['Thương mại & sản xuất','Ngoại thương và IIP · giữ nguyên tần suất tháng'],'retail-fdi':['Bán lẻ & FDI','Tiêu dùng trong nước, vốn đăng ký và vốn thực hiện'],regional:['GRDP địa phương','So sánh sáu vùng và 63 tỉnh truyền thống'],models:['Training Lab','Backtest cuốn chiếu và dự báo GDP thực đến 2030'],'data-status':['Quản lý dữ liệu','Danh mục cấu trúc, nguồn và chất lượng dữ liệu'],'project-info':['Thông tin đề tài','Sinh viên · giảng viên hướng dẫn · dữ liệu · thuật toán']}[page];$('top-title').textContent=meta[0];$('top-subtitle').textContent=meta[1];window.scrollTo({top:0,behavior:'smooth'});renderCurrentPage(page)}
 const PAGE_ROUTE_IDS=new Set([...document.querySelectorAll('.page')].map(section=>section.id));
 function showPage(page,{pushHistory=true}={}){if(!PAGE_ROUTE_IDS.has(page))return;if(pushHistory&&location.hash!==`#${page}`)history.pushState({vmestPage:page},'',`#${page}`);if(document.querySelector('.page.active')?.id===page)return;if(window.VmestPageMotion){window.VmestPageMotion.navigate(page,()=>activatePage(page));return}activatePage(page)}
@@ -1125,7 +1245,7 @@ const saveManifest=()=>downloadJson('data_version_manifest.json',D.versionManife
 }
 function fillOptions(id,values,selected){$(id).innerHTML=values.map(v=>`<option value="${v}"${Number(v)===Number(selected)?' selected':''}>${v}</option>`).join('')}
 fillOptions('sector-year',D.sectors.map(x=>x.year),2025);fillOptions('grdp-year',D.grdpYears,D.grdpYears[D.grdpYears.length-1]);fillOptions('driver-year',D.growthDrivers.contributions.filter(x=>Number.isFinite(x.tong_dong_gop_phan_ra_diem_pct)).map(x=>x.nam),2025);$('scatter-select').innerHTML=D.scatterComparisons.map((x,i)=>`<option value="${i}">${x.title}</option>`).join('');$('forecast-model').innerHTML=[...new Set(D.forecast2030.map(x=>x.model))].map(name=>`<option value="${name}"${name==='Drift_mean_log_change'?' selected':''}>${modelLabel(name)}</option>`).join('');$('version-pill').textContent=`Version ${D.version.id}`;$('data-version-id').textContent=D.version.id;$('version-archive-link').href=D.version.archive||'#';
-bindDownloads();$('download-adf').addEventListener('click',()=>downloadCsv(adfDatasetFile,tsAdfColumns,tsAdfRows||[]));$('download-hp-cycle').addEventListener('click',()=>downloadCsv(hpDatasetFile,tsHpColumns,selectedHpRows()));$('hp-period').addEventListener('change',renderHpDiagnosticsView);$('adf-retry').addEventListener('click',()=>loadTimeSeriesDiagnostics(true));$('hp-data-retry').addEventListener('click',()=>loadTimeSeriesDiagnostics(true));$('hp-insight-retry').addEventListener('click',retryHpInsight);$('overview-gdp-range').addEventListener('change',renderOverview);$('overview-forecast-model').addEventListener('change',()=>{const source=$('forecast-model');if(source)source.value=$('overview-forecast-model').value;renderOverview()});$('quarterly-backtest-horizon').addEventListener('change',renderQuarterlyModels);$('quarterly-model-metric').addEventListener('change',renderQuarterlyModels);$('backtest-horizon').addEventListener('change',()=>{renderModels();renderForecast()});$('start-year').addEventListener('change',renderGdp);$('gdp-metric').addEventListener('change',renderGdp);$('sector-year').addEventListener('change',renderSectors);$('grdp-year').addEventListener('change',()=>{renderRegions();renderProvinces()});$('province-metric').addEventListener('change',renderProvinces);$('province-direction').addEventListener('change',renderProvinces);$('model-metric').addEventListener('change',renderModels);$('forecast-model').addEventListener('change',renderForecast);$('scatter-select').addEventListener('change',renderScatter);$('macro-years').addEventListener('change',renderAnnualMacro);$('driver-year').addEventListener('change',renderGrowthDrivers);$('driver-table-years').addEventListener('change',renderGrowthDrivers);$('theme').addEventListener('click',()=>{document.body.classList.toggle('dark');renderCurrentPage()});let resizeRenderTimer=0;window.addEventListener('resize',()=>{window.clearTimeout(resizeRenderTimer);resizeRenderTimer=window.setTimeout(()=>{renderCurrentPage(document.querySelector('.page.active')?.id);window.VmestPageMotion?.updateSidebar()},120)},{passive:true});document.querySelectorAll('.nav-link[data-page]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.page)));
+bindDownloads();for(const id of ['activity-period','activity-area','activity-level','activity-limit','activity-sort','activity-direction'])$(id).addEventListener('change',()=>loadActivityComparison(true));$('activity-search').addEventListener('input',()=>{window.clearTimeout(activitySearchTimer);activitySearchTimer=window.setTimeout(()=>loadActivityComparison(true),220)});$('activity-retry').addEventListener('click',()=>loadActivityComparison(true));$('activity-download').addEventListener('click',downloadActivityComparison);$('download-adf').addEventListener('click',()=>downloadCsv(adfDatasetFile,tsAdfColumns,tsAdfRows||[]));$('download-hp-cycle').addEventListener('click',()=>downloadCsv(hpDatasetFile,tsHpColumns,selectedHpRows()));$('hp-period').addEventListener('change',renderHpDiagnosticsView);$('adf-retry').addEventListener('click',()=>loadTimeSeriesDiagnostics(true));$('hp-data-retry').addEventListener('click',()=>loadTimeSeriesDiagnostics(true));$('hp-insight-retry').addEventListener('click',retryHpInsight);$('overview-gdp-range').addEventListener('change',renderOverview);$('overview-forecast-model').addEventListener('change',()=>{const source=$('forecast-model');if(source)source.value=$('overview-forecast-model').value;renderOverview()});$('quarterly-backtest-horizon').addEventListener('change',renderQuarterlyModels);$('quarterly-model-metric').addEventListener('change',renderQuarterlyModels);$('backtest-horizon').addEventListener('change',()=>{renderModels();renderForecast()});$('start-year').addEventListener('change',renderGdp);$('gdp-metric').addEventListener('change',renderGdp);$('sector-year').addEventListener('change',renderSectors);$('grdp-year').addEventListener('change',()=>{renderRegions();renderProvinces()});$('province-metric').addEventListener('change',renderProvinces);$('province-direction').addEventListener('change',renderProvinces);$('model-metric').addEventListener('change',renderModels);$('forecast-model').addEventListener('change',renderForecast);$('scatter-select').addEventListener('change',renderScatter);$('macro-years').addEventListener('change',renderAnnualMacro);$('driver-year').addEventListener('change',renderGrowthDrivers);$('driver-table-years').addEventListener('change',renderGrowthDrivers);$('theme').addEventListener('click',()=>{document.body.classList.toggle('dark');renderCurrentPage()});let resizeRenderTimer=0;window.addEventListener('resize',()=>{window.clearTimeout(resizeRenderTimer);resizeRenderTimer=window.setTimeout(()=>{renderCurrentPage(document.querySelector('.page.active')?.id);window.VmestPageMotion?.updateSidebar()},120)},{passive:true});document.querySelectorAll('.nav-link[data-page]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.page)));
 document.addEventListener('DOMContentLoaded',()=>{document.body.classList.toggle('dark',window.VmestTheme?.get()==='dark');let initialPage='';try{initialPage=decodeURIComponent(location.hash.slice(1))}catch{}activatePage(PAGE_ROUTE_IDS.has(initialPage)?initialPage:'overview');window.VmestPageMotion?.updateSidebar()},{once:true});
 </script>
 <script src="assets/backtest-arena.js" defer></script>

@@ -1111,6 +1111,124 @@ def _hp_cycle(data: Mapping[str, Any]) -> list[str]:
     return statements
 
 
+def _activity_comparison(data: Mapping[str, Any]) -> list[str]:
+    """Describe only the currently displayed activities and preserve each unit."""
+    rows = data.get("rows")
+    if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)):
+        return []
+    rows = [dict(row) for row in rows if isinstance(row, Mapping)]
+    if not rows:
+        return []
+
+    source = _source(data, "source", "NSO")
+    period = str(data.get("period_label") or data.get("period") or "kỳ đang chọn")
+    mode = str(data.get("mode") or "annual")
+    level = str(data.get("level") or "activity")
+    activity_rows = [row for row in rows if row.get("category_type") != "gdp_item"]
+    statements: list[str] = []
+
+    def label(row: Mapping[str, Any]) -> str:
+        return str(row.get("activity") or "Hoạt động chưa xác định").strip()
+
+    def status(row: Mapping[str, Any]) -> str:
+        return _status_clause({"trang_thai": row.get("status")}, source)
+
+    def entity(row: Mapping[str, Any]) -> str:
+        return "Khu vực" if row.get("category_type") == "sector" else "Hoạt động"
+
+    growth_rows = [row for row in activity_rows if _number(row.get("real_growth_pct")) is not None]
+    contribution_rows = [row for row in activity_rows if _number(row.get("growth_contribution")) is not None]
+    fastest = max(growth_rows, key=lambda row: _number(row.get("real_growth_pct")) if _number(row.get("real_growth_pct")) is not None else -math.inf) if growth_rows else None
+    slowest = min(growth_rows, key=lambda row: _number(row.get("real_growth_pct")) if _number(row.get("real_growth_pct")) is not None else math.inf) if growth_rows else None
+    contribution_leader = max(
+        contribution_rows,
+        key=lambda row: _number(row.get("growth_contribution")) if _number(row.get("growth_contribution")) is not None else -math.inf,
+    ) if contribution_rows else None
+
+    if mode == "annual":
+        size_rows = [row for row in activity_rows if _number(row.get("nominal_gdp")) is not None]
+        largest = max(size_rows, key=lambda row: _number(row.get("nominal_gdp")) if _number(row.get("nominal_gdp")) is not None else -math.inf) if size_rows else None
+        if largest is not None:
+            share = _number(largest.get("gdp_share_pct"))
+            share_clause = f", tỷ trọng {format_vi(share)}%" if share is not None else ""
+            statements.append(
+                f"{entity(largest)} có GDP hiện hành lớn nhất trong phạm vi đang xem ở {period}: "
+                f"{label(largest)} đạt {format_vi(_number(largest.get('nominal_gdp')) or 0)} tỷ VND"
+                f"{share_clause} — {status(largest)}."
+            )
+
+        if fastest is not None and contribution_leader is not None:
+            growth = _number(fastest.get("real_growth_pct")) or 0
+            contribution = _number(contribution_leader.get("growth_contribution")) or 0
+            ranking = "cùng đứng đầu ở cả hai chỉ tiêu" if label(fastest) == label(contribution_leader) else "hai chỉ tiêu có đơn vị và thứ hạng riêng"
+            statements.append(
+                f"Ở {period}, tăng trưởng GDP thực cao nhất là {label(fastest)} với {format_vi(growth)}%; "
+                f"đóng góp lớn nhất là {label(contribution_leader)} với "
+                f"{_format_signed_vi(contribution)} điểm phần trăm; {ranking} — "
+                f"{status(fastest)}; {status(contribution_leader)}."
+            )
+
+        negative_contributions = [
+            row for row in contribution_rows if (_number(row.get("growth_contribution")) or 0) < 0
+        ]
+        if negative_contributions:
+            negative = min(negative_contributions, key=lambda row: _number(row.get("growth_contribution")) or 0)
+            statements.append(
+                f"Trong các dòng đang xem ở {period}, đóng góp âm thấp nhất thuộc {label(negative)}: "
+                f"{_format_signed_vi(_number(negative.get('growth_contribution')) or 0)} điểm phần trăm — {status(negative)}."
+            )
+        elif slowest is not None:
+            statements.append(
+                f"Mức tăng trưởng GDP thực thấp nhất trong phạm vi đang xem ở {period} là "
+                f"{label(slowest)} với {format_vi(_number(slowest.get('real_growth_pct')) or 0)}% — {status(slowest)}."
+            )
+
+        prior_rows = data.get("comparison_rows")
+        prior_by_key = {
+            (row.get("sector_key"), row.get("activity")): row
+            for row in prior_rows
+            if isinstance(row, Mapping)
+        } if isinstance(prior_rows, Sequence) and not isinstance(prior_rows, (str, bytes)) else {}
+        changes: list[tuple[float, Mapping[str, Any], Mapping[str, Any]]] = []
+        for row in activity_rows:
+            previous = prior_by_key.get((row.get("sector_key"), row.get("activity")))
+            current_share = _number(row.get("gdp_share_pct"))
+            previous_share = _number(previous.get("gdp_share_pct")) if previous else None
+            if previous is not None and current_share is not None and previous_share is not None:
+                changes.append((current_share - previous_share, row, previous))
+        year = _year(data.get("period"))
+        if changes and year is not None:
+            change, current, previous = max(changes, key=lambda item: abs(item[0]))
+            statements.append(
+                f"Tỷ trọng GDP hiện hành của {label(current)} thay đổi {_format_signed_vi(change)} điểm phần trăm "
+                f"từ năm {year - 5} đến {year}; {_status_pair_clause({'trang_thai': current.get('status')}, {'trang_thai': previous.get('status')}, year, year - 5, source)}."
+            )
+        return statements[:4]
+
+    if fastest is not None and contribution_leader is not None:
+        share_name = "đóng góp vào mức tăng tổng giá trị tăng thêm"
+        share_value = _number(contribution_leader.get("growth_contribution")) or 0
+        statements.append(
+            f"Trong {period}, tăng trưởng GDP thực cao nhất là {label(fastest)} với "
+            f"{format_vi(_number(fastest.get('real_growth_pct')) or 0)}%; {share_name} cao nhất là "
+            f"{label(contribution_leader)} với {format_vi(share_value)}% — "
+            f"{status(fastest)}; {status(contribution_leader)}."
+        )
+    if slowest is not None:
+        statements.append(
+            f"Mức tăng trưởng GDP thực thấp nhất trong phạm vi đang xem ở {period} là "
+            f"{label(slowest)} với {format_vi(_number(slowest.get('real_growth_pct')) or 0)}% — {status(slowest)}."
+        )
+    share_rows = [row for row in activity_rows if _number(row.get("gdp_share_pct")) is not None]
+    if share_rows:
+        largest_share = max(share_rows, key=lambda row: _number(row.get("gdp_share_pct")) or -math.inf)
+        statements.append(
+            f"Tỷ trọng GDP 9 tháng theo bảng nguồn cao nhất trong phạm vi đang xem là "
+            f"{label(largest_share)} với {format_vi(_number(largest_share.get('gdp_share_pct')) or 0)}% — {status(largest_share)}."
+        )
+    return statements[:4]
+
+
 def generate_insights(section_id: str, data: Mapping[str, Any]) -> list[str]:
     """Generate deterministic, non-causal insight sentences from supplied rows."""
     if not isinstance(data, Mapping):
@@ -1135,4 +1253,6 @@ def generate_insights(section_id: str, data: Mapping[str, Any]) -> list[str]:
         return _training_lab(data)
     if section_id == "hp-cycle":
         return _hp_cycle(data)
+    if section_id == "activity-comparison":
+        return _activity_comparison(data)
     raise ValueError(f"Unsupported insight section: {section_id}")

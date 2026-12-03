@@ -20,6 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse, Response
 from data_paths import data_path
+from api.activity_comparison import prepare_activity_comparison
 from api.insights import (
     REAL_GDP_SOURCE,
     SECTOR_SOURCE,
@@ -1094,6 +1095,55 @@ def operations_status() -> dict[str, Any]:
         "write_enabled": False,
         "publish_method": "GitHub commit followed by Render auto-deploy",
     }
+
+
+@app.get(f"{API_PREFIX}/activity-comparison", tags=["Phân tích"])
+def compare_economic_activities(
+    period: str = Query("latest", min_length=1, max_length=24),
+    area: str = Query("all", min_length=1, max_length=24),
+    level: str = Query("activity", min_length=1, max_length=16),
+    limit: int = Query(10, ge=0, le=10, description="Chỉ nhận 5, 10 hoặc 0 để hiển thị toàn bộ."),
+    sort_by: str = Query("nominal", min_length=1, max_length=24),
+    direction: str = Query("desc", min_length=1, max_length=4),
+    search: str | None = Query(None, max_length=100),
+) -> dict[str, Any]:
+    """Return one filter-consistent comparison payload from the source CSVs."""
+    file_names = [
+        "du_lieu_gdp_nganh_chi_tiet.csv",
+        "du_lieu_gdp_thuc_theo_nganh.csv",
+        "du_lieu_gdp_nganh_chi_tiet_2026.csv",
+    ]
+    _, annual_rows = read_csv_rows(csv_path(file_names[0]))
+    _, real_sector_rows = read_csv_rows(csv_path(file_names[1]))
+    _, partial_rows = read_csv_rows(csv_path(file_names[2]))
+    try:
+        result = prepare_activity_comparison(
+            annual_rows,
+            real_sector_rows,
+            partial_rows,
+            period=period,
+            area=area,
+            level=level,
+            limit=limit,
+            sort_by=sort_by,
+            direction=direction,
+            search=search,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    result["insights"] = generate_insights(
+        "activity-comparison",
+        {
+            **result,
+            "source": result["source"],
+        },
+    )
+    manifest = read_manifest(VERSION_FILE)
+    result["data_version"] = manifest.get("version_id")
+    result["data_cutoff"] = manifest.get("data_cutoff", {})
+    result["insight_status"] = "ready" if result["insights"] else "insufficient_data"
+    return result
 
 
 @app.get(f"{API_PREFIX}/operations/datasets", tags=["Vận hành dữ liệu"])
