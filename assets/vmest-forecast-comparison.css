@@ -1,0 +1,17 @@
+.forecast-mode-switch{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:max-content;max-width:100%;margin:0 0 11px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.forecast-mode-switch button{min-height:32px;padding:6px 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:11px;line-height:1.2;font-weight:600;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+.forecast-mode-switch button:hover{color:var(--text);background:var(--surface)}
+.forecast-mode-switch button[aria-pressed="true"]{border-color:var(--line);background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.forecast-mode-switch button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.forecast-view-panel[hidden],.forecast-mode-switch [hidden]{display:none!important}
+.forecast-comparison-subtitle{margin:2px 0 8px;color:var(--muted);font-size:11px}
+.forecast-comparison-legend{display:flex;flex-wrap:wrap;gap:7px 13px;margin-top:7px;color:var(--muted);font-size:10px}
+.forecast-comparison-legend-item{display:inline-flex;align-items:center;gap:6px;min-height:22px}
+.forecast-comparison-dot{width:9px;height:9px;border-radius:50%;background:var(--forecast-model-color);box-shadow:0 0 0 2px color-mix(in srgb,var(--forecast-model-color) 18%,transparent)}
+.forecast-comparison-legend-item.is-rmse-winner{color:var(--text);font-weight:700}
+.forecast-comparison-winner-badge{margin-left:2px;padding:2px 5px;border-radius:5px;background:rgba(37,184,134,.13);color:#14845e;font-size:9px;font-weight:700}
+.dark .forecast-comparison-winner-badge{color:#8ee0bf}
+.forecast-comparison-validation,.forecast-comparison-message{margin:9px 0 0;padding:9px 11px;border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:7px;background:var(--bg);color:var(--text);font-size:11px}
+.forecast-comparison-message{border-left-color:var(--red)}
+@media(max-width:740px){.forecast-mode-switch{width:100%}.forecast-mode-switch button{flex:1 1 42%;padding:6px 7px;font-size:10px}.forecast-comparison-legend{gap:5px 9px}}
+@media(prefers-reduced-motion:reduce){.forecast-mode-switch button{transition:none}}
