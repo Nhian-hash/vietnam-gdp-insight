@@ -22,7 +22,21 @@
   const timestamp = () => new Intl.DateTimeFormat("vi-VN", {hour: "2-digit", minute: "2-digit"}).format(new Date());
   async function request(path, signal) {
     const response = await fetch(`${base}/api/v1/${path}`, {cache: "no-store", signal, headers: {Accept: "application/json"}});
-    if (!response.ok) throw new Error(`Máy chủ phản hồi ${response.status}`);
+    if (!response.ok) {
+      let serverDetail = "";
+      try {
+        const body = await response.json();
+        if (typeof body.detail === "string") serverDetail = body.detail;
+      } catch {}
+      const message = response.status === 400
+        ? "Yêu cầu đồng bộ chưa hợp lệ (HTTP 400)."
+        : response.status === 503 || response.status === 502 || response.status === 504
+          ? "Máy chủ tạm thời chưa sẵn sàng."
+          : `Máy chủ phản hồi HTTP ${response.status}.`;
+      const error = new Error(message);
+      error.serverDetail = serverDetail;
+      throw error;
+    }
     return response.json();
   }
   async function check() {
@@ -56,8 +70,13 @@
     } catch (error) {
       const detail = error?.name === "AbortError"
         ? (slow ? "Máy chủ khởi động quá lâu. Nhấn thử lại." : "Hết thời gian chờ. Nhấn thử lại.")
-        : `Chưa kết nối được máy chủ. ${String(error?.message || "")}`;
+        : error?.message === "Yêu cầu đồng bộ chưa hợp lệ (HTTP 400)."
+          ? "Yêu cầu đồng bộ chưa hợp lệ (400)."
+          : error?.message === "Máy chủ tạm thời chưa sẵn sàng."
+            ? "Máy chủ đang khởi động hoặc tạm thời chưa sẵn sàng."
+            : `Chưa kết nối được máy chủ. ${String(error?.message || "")}`;
       show("error", detail);
+      if (error?.serverDetail && root) root.title = `${detail} · Chi tiết máy chủ: ${error.serverDetail}`;
       retryDelay = Math.min(Math.max(15_000, retryDelay * 1.5), 120_000);
     } finally {
       clearTimeout(slowTimer);
@@ -72,3 +91,4 @@
   });
   check();
 })();
+

@@ -1264,7 +1264,7 @@ document.addEventListener('DOMContentLoaded',()=>{document.body.classList.toggle
 <script src="assets/vmest-motion.js?v=20261201-1" defer></script>
 <script src="assets/chart-depth.js?v=20261130-11" defer></script>
 <script src="assets/chart-interactions.js?v=20261130-9" defer></script>
-<script src="assets/vmest-live.js?v=20261130-9" defer></script>
+<script src="assets/vmest-live.js?v=20261203-10" defer></script>
 </body>
 </html>'''
 
