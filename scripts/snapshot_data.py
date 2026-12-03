@@ -67,9 +67,6 @@ SNAPSHOT_FILES = [
     "du_lieu_gia_hang_hoa_quoc_te.csv",
     "du_lieu_so_sanh_dong_luc_gdp.csv",
     "du_lieu_tuong_quan_dong_luc_gdp.csv",
-    "du_lieu_du_bao_da_bien_rolling_origin.csv",
-    "so_sanh_hieu_qua_du_bao_da_bien_theo_chan_troi.csv",
-    "du_bao_gdp_da_bien_den_2030.csv",
 ]
 
 
