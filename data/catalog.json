@@ -97,10 +97,20 @@
       "source": "Phân tích hệ thống",
       "kind": "derived"
     },
+    "du_bao_gdp_da_bien_den_2030.csv": {
+      "path": "data/derived/forecast/du_bao_gdp_da_bien_den_2030.csv",
+      "source": "Phân tích hệ thống",
+      "kind": "forecast evaluation"
+    },
     "du_lieu_du_bao_nhieu_chan_troi.csv": {
       "path": "data/derived/forecast/du_lieu_du_bao_nhieu_chan_troi.csv",
       "source": "Phân tích hệ thống",
       "kind": "derived"
+    },
+    "du_lieu_du_bao_da_bien_rolling_origin.csv": {
+      "path": "data/derived/forecast/du_lieu_du_bao_da_bien_rolling_origin.csv",
+      "source": "Phân tích hệ thống",
+      "kind": "forecast evaluation"
     },
     "du_lieu_du_bao_rolling_origin.csv": {
       "path": "data/derived/forecast/du_lieu_du_bao_rolling_origin.csv",
@@ -526,6 +536,11 @@
       "path": "data/derived/forecast/so_sanh_hieu_qua_mo_hinh_theo_chan_troi.csv",
       "source": "Phân tích hệ thống",
       "kind": "derived"
+    },
+    "so_sanh_hieu_qua_du_bao_da_bien_theo_chan_troi.csv": {
+      "path": "data/derived/forecast/so_sanh_hieu_qua_du_bao_da_bien_theo_chan_troi.csv",
+      "source": "Phân tích hệ thống",
+      "kind": "forecast evaluation"
     },
     "source_manifest.json": {
       "path": "data/nso/raw/expanded/source_manifest.json",

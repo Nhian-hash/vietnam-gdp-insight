@@ -14,6 +14,7 @@ on:
       - 'requirements-analysis.txt'
       - 'scripts/analyze_observed_data.py'
       - 'scripts/analyze_expanded_data.py'
+      - 'scripts/analyze_multivariate_forecast.py'
       - 'scripts/validate_auto_refresh.py'
       - 'scripts/record_auto_refresh.py'
       - 'data/catalog.json'
@@ -96,6 +97,7 @@ jobs:
         run: |
           python scripts/analyze_observed_data.py
           python scripts/analyze_expanded_data.py
+          python scripts/analyze_multivariate_forecast.py
 
       - name: Kiểm tra, đóng gói snapshot và tạo dashboard
         if: steps.source-change.outputs.changed == 'true'
