@@ -80,7 +80,7 @@
   .dashboard-home-link { width: 36px; min-height: 36px; padding: 0; }
   .dashboard-home-label { display: none; }
   .topbar-leading { gap: 6px; flex: 1 1 0; }
-  .topbar-title-group .top-title { max-width: clamp(84px, 30vw, 190px); }
+  .topbar-title-group .top-title { max-width: 100%; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
   .brand-home-link,
