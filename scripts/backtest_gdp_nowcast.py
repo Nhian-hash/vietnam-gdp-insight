@@ -214,6 +214,30 @@ def available_feature_count(vector: list[float | None]) -> int:
     return sum(value is not None for value in vector)
 
 
+def solve_linear_system(matrix: list[list[float]], vector: list[float]) -> list[float]:
+    """Solve a small dense system with partial pivoting (Ridge has p <= 5)."""
+    size = len(vector)
+    augmented = [row[:] + [vector[i]] for i, row in enumerate(matrix)]
+    for column in range(size):
+        pivot = max(range(column, size), key=lambda row: abs(augmented[row][column]))
+        if abs(augmented[pivot][column]) < 1e-12:
+            raise ArithmeticError("Ridge system is singular after regularization")
+        if pivot != column:
+            augmented[column], augmented[pivot] = augmented[pivot], augmented[column]
+        pivot_value = augmented[column][column]
+        augmented[column] = [value / pivot_value for value in augmented[column]]
+        for row in range(size):
+            if row == column:
+                continue
+            factor = augmented[row][column]
+            if factor:
+                augmented[row] = [
+                    value - factor * pivot_component
+                    for value, pivot_component in zip(augmented[row], augmented[column])
+                ]
+    return [augmented[i][-1] for i in range(size)]
+
+
 def ridge_predict(
     train_x: list[list[float | None]], train_y: list[float], test_x: list[float | None]
 ) -> tuple[float, list[float | None]]:
@@ -234,19 +258,20 @@ def ridge_predict(
     scaled = [[(row[j] - means[j]) / scales[j] for j in range(len(dimensions))] for row in matrix]
     scaled_test = [(test[j] - means[j]) / scales[j] for j in range(len(dimensions))]
 
-    # Solve the small regularized least-squares system with NumPy, already a
-    # required dependency for the system's existing analysis scripts.
-    import numpy as np
-
-    x = np.asarray(scaled, dtype=float)
-    xt = np.asarray(scaled_test, dtype=float)
-    y = np.asarray(train_y, dtype=float)
-    x_mean = x.mean(axis=0)
-    y_mean = float(y.mean())
-    centered = x - x_mean
-    gram = centered.T @ centered + RIDGE_ALPHA * np.eye(centered.shape[1])
-    coefficients = np.linalg.solve(gram, centered.T @ (y - y_mean))
-    prediction = y_mean + float((xt - x_mean) @ coefficients)
+    # Solve the small regularized least-squares system without external
+    # dependencies; workflow source refresh runs before analysis packages install.
+    width = len(dimensions)
+    x_mean = [statistics.fmean(row[j] for row in scaled) for j in range(width)]
+    y_mean = statistics.fmean(train_y)
+    centered = [[row[j] - x_mean[j] for j in range(width)] for row in scaled]
+    gram = [[
+        sum(row[i] * row[j] for row in centered) + (RIDGE_ALPHA if i == j else 0.0)
+        for j in range(width)
+    ] for i in range(width)]
+    rhs = [sum(centered[row][column] * (train_y[row] - y_mean) for row in range(len(train_y)))
+           for column in range(width)]
+    coefficients = solve_linear_system(gram, rhs)
+    prediction = y_mean + sum((scaled_test[j] - x_mean[j]) * coefficients[j] for j in range(width))
     return prediction, [medians.get(i) for i in range(len(FEATURES))]
 
 
