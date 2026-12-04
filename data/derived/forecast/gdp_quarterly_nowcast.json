@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-04T17:16:30Z",
+  "generated_at_utc": "2026-12-04T20:58:34Z",
   "model": "Ridge đa biến",
   "benchmark": "Seasonal Naive",
   "target": "Tăng trưởng GDP thực quý so với cùng kỳ năm trước",

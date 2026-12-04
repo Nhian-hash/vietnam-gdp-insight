@@ -1,5 +1,5 @@
 {
-  "retrieved_at_utc": "2026-12-04T17:15:40.451Z",
+  "retrieved_at_utc": "2026-12-04T20:57:50.528Z",
   "method": "PXWeb CSV download with all table selections; original source responses retained as-is. World Bank Commodity Markets monthly workbook and NSO Q3/9M GDP release page retained as source files.",
   "sources": {
     "gdp_constant_sector": "https://pxweb.nso.gov.vn/pxweb/en/E%2003.%20National%20Accounts%20and%20State%20budget/E%2003.%20National%20Accounts%20and%20State%20budget__Px_E_03/E03.03.px/",
