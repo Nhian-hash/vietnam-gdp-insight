@@ -441,3 +441,14 @@
   .activity-bar-fill { transition: none; }
   .activity-status[data-state="loading"]::before { animation: none; }
 }
+
+
+/* Make the HP insight and its data note comfortable to read. */
+.ts-hp-panel .ts-insight-box h4 { font-size:18px; line-height:1.45; }
+.ts-hp-panel .ts-insight-list { font-size:17px; line-height:1.72; }
+body:not(.vmi-page) .page.active .ts-hp-panel > .footnote { font-size:17px; line-height:1.7; }
+@media (max-width:640px) {
+  .ts-hp-panel .ts-insight-box h4 { font-size:17px; }
+  .ts-hp-panel .ts-insight-list { font-size:16px; line-height:1.68; }
+  body:not(.vmi-page) .page.active .ts-hp-panel > .footnote { font-size:15.5px; }
+}

@@ -616,3 +616,8 @@ body:not(.vmi-page) .page.active .footnote { font-size:15.5px; }
   body:not(.vmi-page) .content { padding:20px 16px 40px; }
 }
 
+
+
+/* More readable latest FX/CPI observations on the macro comparison page. */
+body:not(.vmi-page) #macro-compare .macro-latest-grid .data-box b { font-size:19px; line-height:1.35; }
+body:not(.vmi-page) #macro-compare .macro-latest-grid .data-box span { font-size:15.5px; line-height:1.55; }
