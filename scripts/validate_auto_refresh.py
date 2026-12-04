@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import re
 import sys
 from datetime import date, datetime
@@ -12,6 +13,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from data_paths import data_path
+
+LEGACY_VERSION_ID = re.compile(r"gdp-([0-9a-f]{12})")
+DATED_VERSION_ID = re.compile(r"gdp-(\d{8})-([0-9a-f]{6})")
 
 
 def read_rows(name: str) -> list[dict[str, str]]:
@@ -36,6 +40,26 @@ def month_age(period: str) -> int:
     year, month = map(int, period[:7].split("-"))
     today = date.today()
     return (today.year - year) * 12 + today.month - month
+
+
+def validate_version_id(version_id: str, fingerprint: str) -> None:
+    require(bool(re.fullmatch(r"[0-9a-f]{64}", fingerprint)), "Manifest phiên bản có fingerprint SHA-256 sai định dạng")
+    legacy_match = LEGACY_VERSION_ID.fullmatch(version_id)
+    dated_match = DATED_VERSION_ID.fullmatch(version_id)
+    require(legacy_match is not None or dated_match is not None, "Manifest có mã phiên bản không đúng định dạng")
+
+    if legacy_match:
+        require(legacy_match.group(1) == fingerprint[:12], "Mã phiên bản cũ không khớp fingerprint")
+        return
+
+    require(dated_match is not None, "Manifest có mã phiên bản không đúng định dạng")
+    date_code, hash_prefix = dated_match.groups()
+    try:
+        parsed_date = datetime.strptime(date_code, "%d%m%Y")
+    except ValueError as exc:
+        raise RuntimeError("Mã phiên bản có ngày DDMMYYYY không hợp lệ") from exc
+    require(parsed_date.strftime("%d%m%Y") == date_code, "Mã phiên bản có ngày DDMMYYYY không hợp lệ")
+    require(hash_prefix == fingerprint[:6], "Mã phiên bản không khớp fingerprint")
 
 
 def validate_monthly_source(name: str, period_key: str, label: str) -> tuple[list[dict[str, str]], list[str]]:
@@ -157,6 +181,16 @@ def main() -> None:
         status_column = "ket_qua" if checks and "ket_qua" in checks[0] else "trang_thai"
         failures = [row for row in checks if row.get(status_column, "").strip().lower() not in {"dat", "ok", "pass"}]
         require(not failures, f"{name}: {len(failures)} kiểm tra chưa đạt; dừng phát hành để rà soát")
+
+    version_manifest_path = ROOT / "data_version_manifest.json"
+    try:
+        version_manifest = json.loads(version_manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError("Không đọc được data_version_manifest.json") from exc
+    validate_version_id(
+        str(version_manifest.get("version_id", "")),
+        str(version_manifest.get("fingerprint_sha256", "")),
+    )
 
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")

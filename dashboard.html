@@ -83,16 +83,11 @@ body{color:#43516a}
 .dark .kpi-value,.dark .region-value,.dark .rank,.dark b,.dark strong,.dark .welcome-note b,.dark .model-callout strong{color:#75d69e}
 </style>
 <link rel="stylesheet" href="assets/backtest-arena.css">
-<link rel="stylesheet" href="assets/vmest-motion.css?v=20261203-11">
+<link rel="stylesheet" href="assets/vmest-motion.css?v=20261201-1">
 <link rel="stylesheet" href="assets/vmest-intro-transition.css?v=20261130-2">
 <link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261201-4">
 <link rel="stylesheet" href="assets/vmest-brand.css?v=20261130-1">
 <link rel="stylesheet" href="assets/vmest-time-series.css?v=20261203-2"><link rel="stylesheet" href="assets/vmest-forecast-comparison.css?v=20261203-1">
-<!-- vmest-chart-outline-v1 -->
-<style id="vmest-left-nav-responsive">
-.mobile-nav-toggle{display:none;border:1px solid var(--line,#dbe3ee);background:var(--surface,#fff);border-radius:9px;width:38px;height:38px;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex:0 0 auto}.nav-backdrop{display:none}
-@media(max-width:740px){.app{display:block!important}.sidebar{position:fixed!important;top:0!important;bottom:0!important;left:0!important;width:min(260px,82vw)!important;height:100vh!important;height:100dvh!important;min-height:0!important;z-index:7!important;overflow-y:auto!important;transform:translateX(-105%);transition:transform .2s ease;box-shadow:var(--shadow,0 12px 32px rgba(20,35,60,.18));border-right:1px solid var(--line,#dbe3ee)!important;border-bottom:0!important;padding:18px 14px!important}.dark .sidebar{border-right-color:#3a374e!important}body.nav-open .sidebar{transform:translateX(0)}body.nav-open .nav-backdrop{display:block;position:fixed;inset:0;z-index:6;border:0;background:rgba(15,23,42,.42)}.mobile-nav-toggle{display:inline-flex!important}.nav-label{display:block!important}.nav{display:flex!important;flex-direction:column!important;align-items:stretch;overflow:visible!important;gap:0!important;padding:0!important}.nav .nav-link{display:flex!important;width:100%!important;flex:0 0 auto!important;white-space:normal!important;text-align:left!important;margin:3px 0!important;padding:10px 11px!important}.side-bottom{display:block!important}.topbar{height:58px;padding:0 15px;gap:10px}.top-actions .pill:first-child{display:none}.content{padding:17px 14px 35px}.welcome{align-items:start;flex-direction:column}.welcome-note{width:100%}.kpis{gap:9px}.kpi{padding:12px;min-height:105px}.kpi-value{font-size:21px}.grid-equal{grid-template-columns:1fr}.model-layout{grid-template-columns:1fr}.data-footer{grid-template-columns:1fr}.region-row{grid-template-columns:minmax(115px,1fr) 1.5fr 45px}}
-</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Bỏ qua điều hướng, đến nội dung</a>
@@ -116,23 +111,23 @@ body{color:#43516a}
       <button type="button" class="nav-link" data-page="project-info"><span class="nav-icon">ⓘ</span>Thông tin đề tài</button>
     </nav>
      <div class="side-bottom"><span class="student-name">Bùi Nhĩ Ân</span><span class="student-id">MSSV 2311553345</span></div>
-  </aside><button id="nav-backdrop" class="nav-backdrop" type="button" aria-label="Đóng điều hướng"></button>
+  </aside>
   <main class="main" id="main-content" tabindex="-1">
-    <header class="topbar"><button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-label="Mở điều hướng bên trái" aria-expanded="false">☰</button>
+    <header class="topbar">
       <div class="topbar-leading"><a class="dashboard-home-link" href="/index.html" aria-label="Về trang giới thiệu" title="Về trang giới thiệu"><span class="dashboard-home-arrow" aria-hidden="true">←</span><span class="dashboard-home-label">Trang giới thiệu</span></a><div class="topbar-title-group"><div id="top-title" class="top-title">Tổng quan GDP Việt Nam</div><div id="top-subtitle" class="top-sub">Vietnam · End-to-End Macro Analytics</div></div></div>
-      <div class="top-actions"><span class="pill">Dataset: Việt Nam</span><span class="pill">GDP chi tiết · 25/10/2026</span><span id="data-sync-status" class="data-sync-status" data-state="checking" role="status" aria-live="polite" title="Kiểm tra định kỳ mỗi 5 phút"><span class="sync-dot" aria-hidden="true"></span><span class="sync-label">Đang kiểm tra dữ liệu…</span><span class="sync-time"></span><button class="sync-retry" type="button" aria-label="Thử kết nối lại">↻</button><span class="sync-progress" aria-hidden="true"><i></i></span></span><button id="theme" class="theme-btn" aria-label="Đổi giao diện sáng tối">◐</button></div>
+      <div class="top-actions"><span class="pill">Dataset: Việt Nam</span><span class="pill">GDP chi tiết · 25/10/2026</span><span id="version-pill" class="pill">Version —</span><span id="data-sync-status" class="data-sync-status" data-state="checking" role="status" aria-live="polite" title="Kiểm tra định kỳ mỗi 5 phút"><span class="sync-dot" aria-hidden="true"></span><span class="sync-label">Đang kiểm tra dữ liệu…</span><span class="sync-time"></span><button class="sync-retry" type="button" aria-label="Thử kết nối lại">↻</button><span class="sync-progress" aria-hidden="true"><i></i></span></span><button id="theme" class="theme-btn" aria-label="Đổi giao diện sáng tối">◐</button></div>
     </header>
     <div class="content">
       <section id="overview" class="section page active" style="margin-top:0">
         <div class="welcome">
           <div><h1>Tổng quan kinh tế Việt Nam</h1><p>Theo dõi thực trạng, xu hướng tăng trưởng và triển vọng kinh tế Việt Nam thông qua dữ liệu và kết quả dự báo.</p></div>
-          <div class="welcome-note overview-freshness"><b>Mốc dữ liệu mới nhất</b><span id="overview-freshness">Chưa có dữ liệu</span></div>
+          <div class="welcome-note overview-freshness"><b>Mốc dữ liệu mới nhất</b><span id="overview-freshness">Đang đọc thời điểm dữ liệu…</span></div>
         </div>
         <div class="kpis overview-kpis">
-          <article class="kpi"><div class="kpi-head"><span>GDP danh nghĩa</span><span class="kpi-icon">▤</span></div><div class="kpi-value" id="nominal-kpi">Chưa có dữ liệu</div><div class="kpi-foot" id="nominal-foot">World Bank WDI · USD hiện hành</div><div class="overview-kpi-change" id="nominal-change">Chưa đủ kỳ so sánh</div></article>
-          <article class="kpi"><div class="kpi-head"><span>Tăng trưởng GDP thực</span><span class="kpi-icon">↗</span></div><div class="kpi-value" id="real-kpi">Chưa có dữ liệu</div><div class="kpi-foot" id="real-foot">World Bank WDI · USD cố định 2015</div><div class="overview-kpi-change" id="real-change">Chưa đủ kỳ so sánh</div></article>
-          <article class="kpi"><div class="kpi-head"><span>GDP tăng trưởng theo quý</span><span class="kpi-icon">▥</span></div><div class="kpi-value" id="q3-kpi">Chưa có dữ liệu</div><div class="kpi-foot" id="quarter-foot">So với cùng kỳ · NSO</div><div class="overview-kpi-change" id="quarter-change">Chưa đủ kỳ so sánh</div></article>
-          <article class="kpi"><div class="kpi-head"><span>CPI bình quân 11 tháng</span><span class="kpi-icon">◎</span></div><div class="kpi-value" id="cpi-kpi">Chưa có dữ liệu</div><div class="kpi-foot" id="cpi-foot">NSO · tỷ lệ bình quân lũy kế</div><div class="overview-kpi-change" id="cpi-change">Chưa đủ kỳ so sánh</div></article>
+          <article class="kpi"><div class="kpi-head"><span>GDP danh nghĩa</span><span class="kpi-icon">▤</span></div><div class="kpi-value" id="nominal-kpi">—</div><div class="kpi-foot" id="nominal-foot">World Bank WDI · USD hiện hành</div><div class="overview-kpi-change" id="nominal-change">Đang tổng hợp</div></article>
+          <article class="kpi"><div class="kpi-head"><span>Tăng trưởng GDP thực</span><span class="kpi-icon">↗</span></div><div class="kpi-value" id="real-kpi">—</div><div class="kpi-foot" id="real-foot">World Bank WDI · USD cố định 2015</div><div class="overview-kpi-change" id="real-change">Đang tổng hợp</div></article>
+          <article class="kpi"><div class="kpi-head"><span>GDP tăng trưởng theo quý</span><span class="kpi-icon">▥</span></div><div class="kpi-value" id="q3-kpi">—</div><div class="kpi-foot" id="quarter-foot">So với cùng kỳ · NSO</div><div class="overview-kpi-change" id="quarter-change">Đang tổng hợp</div></article>
+          <article class="kpi"><div class="kpi-head"><span>CPI bình quân 11 tháng</span><span class="kpi-icon">◎</span></div><div class="kpi-value" id="cpi-kpi">—</div><div class="kpi-foot" id="cpi-foot">NSO · tỷ lệ bình quân lũy kế</div><div class="overview-kpi-change" id="cpi-change">Đang tổng hợp</div></article>
         </div>
 
         <article class="panel overview-panel overview-history">
@@ -454,18 +449,7 @@ body{color:#43516a}
 
       </section>
 
-      <section id="data-status" class="section page"><style>
-.vmest-release-center{margin-top:14px}.vmest-release-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.vmest-release-box{border:1px solid var(--line,#dbe3ee);border-radius:12px;padding:14px;background:var(--surface,#fff);min-width:0}.vmest-release-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.vmest-release-controls select,.vmest-release-controls input{max-width:100%;min-height:42px}.vmest-release-status{font-weight:700}.vmest-release-report{margin-top:12px}.vmest-release-table{max-height:300px;overflow:auto}.vmest-release-note{line-height:1.6}.vmest-release-box .panel-title{margin-bottom:6px}@media(max-width:760px){.vmest-release-grid{grid-template-columns:1fr}.vmest-release-controls>*{width:100%}}
-</style>
-<article class="panel vmest-release-center" id="release-center">
-  <div class="section-head"><div><div class="panel-title">Trung tâm vận hành dữ liệu</div><div class="panel-sub">Theo dõi phiên bản đang chạy, kiểm tra CSV cập nhật và chuẩn bị gói thay đổi</div></div><span id="ops-live-status" class="status-tag" role="status" aria-live="polite">Đang kết nối…</span><button id="ops-retry" class="select export-btn" type="button" style="display:none">Thử lại</button></div>
-  <div class="vmest-release-grid">
-    <div class="vmest-release-box"><div class="panel-title">Bản dữ liệu công khai</div><div class="status-row"><span>Phiên bản đang chạy</span><strong id="ops-current-version">—</strong></div><div class="status-row"><span>Số bộ dữ liệu</span><strong id="ops-dataset-count">—</strong></div><div class="status-row"><span>Cập nhật nguồn gần nhất</span><strong id="ops-source-date">—</strong></div><div class="vmest-release-controls"><a id="ops-current-snapshot" class="select export-btn" href="#" download>Tải snapshot hiện hành</a></div></div>
-    <div class="vmest-release-box"><div class="panel-title">Kiểm tra dữ liệu ứng viên</div><div class="panel-sub">Chọn CSV hiện có để thay thế, tải tệp mới và đối chiếu cấu trúc/giá trị trước khi đưa vào repo.</div><div class="vmest-release-controls"><select id="ops-dataset-target" class="select" aria-label="Bộ dữ liệu cần cập nhật"></select><input id="ops-candidate-file" type="file" accept=".csv,text/csv" aria-label="Chọn tệp CSV ứng viên"></div><div class="vmest-release-controls"><button id="ops-validate" class="select export-btn" type="button">Kiểm tra và xem trước</button><button id="ops-package" class="select export-btn" type="button" disabled>Tải gói đề xuất</button></div><div id="ops-release-report" class="vmest-release-report" aria-live="polite"></div></div>
-  </div>
-  <div class="footnote vmest-release-note" style="margin-top:12px">Các chức năng xem, lọc, tải dữ liệu và đổi giao diện vẫn mở cho mọi người. Kiểm tra và đóng gói ứng viên không ghi đè dữ liệu công khai. Để phát hành/khôi phục thật, chủ repo cập nhật hoặc khôi phục tệp trong GitHub; Render tự triển khai theo phiên bản đã duyệt. Tệp CSV được kiểm tra tạm thời trong bộ nhớ, không lưu lên máy chủ.</div>
-  <div class="vmest-release-grid" style="margin-top:12px"><div class="vmest-release-box"><div class="panel-title">Lịch sử snapshot</div><div class="panel-sub">Tải một bản chụp dữ liệu trước đó để đối chiếu hoặc phục hồi qua repo.</div><div class="vmest-release-controls"><select id="ops-history-version" class="select" aria-label="Chọn snapshot dữ liệu"></select><a id="ops-history-download" class="select export-btn" href="#" download>Tải snapshot đã chọn</a></div></div><div class="vmest-release-box"><div class="panel-title">Quy trình phát hành</div><ol class="vmest-release-note" style="padding-left:22px;margin:6px 0"><li>Kiểm tra schema, dòng trùng, ô trống và giá trị số.</li><li>Tải gói đề xuất gồm CSV cùng manifest kiểm tra.</li><li>Đưa tệp vào đúng đường dẫn trong repo, xem lại diff rồi commit.</li><li>Render tự deploy từ GitHub; bản mới xuất hiện sau khi deploy thành công.</li></ol></div></div>
-</article>
+      <section id="data-status" class="section page">
         <div class="section-head"><h2>Quản lý dữ liệu</h2><div class="controls"><span class="sub">Nguồn, phiên bản và chất lượng dữ liệu</span><button id="download-catalog" class="select export-btn" type="button">Tải danh mục</button><button id="download-version" class="select export-btn" type="button">Tải manifest</button></div></div>
         <div class="grid-equal data-management-status">
           <article class="panel"><div class="status-row"><span>GDP quốc gia</span><span>World Bank · năm 2025</span><span class="status-tag">Cập nhật</span></div><div class="status-row"><span>GDP thực quý</span><span>NSDP · 2010-Q1–2025-Q4 · giá 2010</span><span class="status-tag">64 quan sát</span></div><div class="status-row"><span>GDP thực quý mới</span><span>NSDP · 2026-Q1–Q3 · giá 2020</span><span class="status-tag warn">Chuỗi riêng</span></div><div class="status-row"><span>CPI tháng</span><span>NSO · 2026-09</span><span class="status-tag warn">Tái tạo mức</span></div><div class="status-row"><span>Tỷ giá VND/USD</span><span>IMF · 2026-07</span><span class="status-tag">Quan sát</span></div><div class="status-row"><span>Xuất nhập khẩu</span><span>NSO · 2026-09</span><span class="status-tag warn">Sơ bộ</span></div><div class="status-row"><span>IIP tháng</span><span>NSO · 2026-09</span><span class="status-tag warn">Ước tính</span></div><div class="status-row"><span>GRDP địa phương</span><span>NSO · 2018–2025</span><span class="status-tag warn">2025 ước tính</span></div><div class="status-row"><span>Phiên bản dữ liệu</span><span id="data-version-id">—</span><button id="version-download-inline" class="select export-btn" type="button">Manifest</button><a id="version-archive-link" class="select export-btn" href="#" download>Snapshot ZIP</a></div></article>
@@ -515,8 +499,8 @@ const fmt=(v,d=1)=>Number(v).toLocaleString('vi-VN',{minimumFractionDigits:d,max
 const css=(name)=>getComputedStyle(document.body).getPropertyValue(name).trim();
 const colors={blue:'#3288e8',green:'#25b886',orange:'#f4a62a',red:'#e45a65',purple:'#7856d8',muted:'#6b7c91',grid:'#e6edf4',text:'#18324f'};
 function setupCanvas(canvas){const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c,w:r.width,h:r.height}}
-function lineChart(id,labels,series,opts={}){const canvas=$(id);canvas.dataset.chartKind='line';const {c,w,h}=setupCanvas(canvas),p={l:48,r:12,t:12,b:30};let vals=series.flatMap(s=>s.values.filter(v=>v!==null&&Number.isFinite(v)));if(!vals.length)return;let min=opts.min!==undefined?opts.min:Math.min(...vals),max=opts.max!==undefined?opts.max:Math.max(...vals);if(max===min)max=min+1;let span=max-min;if(opts.zero){min=Math.min(0,min);max=Math.max(0,max);span=max-min}const x=i=>p.l+(w-p.l-p.r)*(labels.length===1?.5:i/(labels.length-1)),y=v=>p.t+(h-p.t-p.b)*(1-(v-min)/span);c.font='10px Segoe UI,Arial';c.fillStyle=css('--muted');c.strokeStyle=css('--line');c.lineWidth=1;for(let k=0;k<4;k++){let v=min+(max-min)*k/3,yy=y(v);c.beginPath();c.moveTo(p.l,yy);c.lineTo(w-p.r,yy);c.stroke();c.fillText(opts.tick?opts.tick(v):fmt(v,0),3,yy+3)}let step=Math.max(1,Math.ceil(labels.length/6));labels.forEach((l,i)=>{if(i%step===0||i===labels.length-1){c.fillStyle=css('--muted');c.fillText(l,p.l+(w-p.l-p.r)*i/Math.max(1,labels.length-1)-13,h-8)}});if(opts.band){const valid=labels.map((_,i)=>i).filter(i=>Number.isFinite(opts.band.lower[i])&&Number.isFinite(opts.band.upper[i]));if(valid.length){c.beginPath();valid.forEach((i,j)=>j?c.lineTo(x(i),y(opts.band.lower[i])):c.moveTo(x(i),y(opts.band.lower[i])));valid.slice().reverse().forEach(i=>c.lineTo(x(i),y(opts.band.upper[i])));c.closePath();c.globalAlpha=.15;c.fillStyle=opts.band.color||colors.purple;c.fill();c.globalAlpha=1}}series.forEach(s=>{c.beginPath();let active=false;s.values.forEach((v,i)=>{if(v===null||!Number.isFinite(v)){active=false;return}if(!active){c.moveTo(x(i),y(v));active=true}else c.lineTo(x(i),y(v))});c.lineJoin='round';c.lineCap='round';c.setLineDash(s.dash||[]);c.strokeStyle=css('--surface');c.lineWidth=(s.lineWidth||2.4)+3.2;c.stroke();c.strokeStyle=s.color;c.lineWidth=s.lineWidth||2.4;c.stroke();c.setLineDash([]);if(!s.noPoints)s.values.forEach((v,i)=>{if(v===null||!Number.isFinite(v))return;c.beginPath();c.arc(x(i),y(v),3.2,0,Math.PI*2);c.fillStyle=s.color;c.fill();c.strokeStyle=css('--surface');c.lineWidth=1.4;c.stroke()})});canvasHover($(id),labels,series,x,y)}
-function barChart(id,labels,values,opts={}){const canvas=$(id);canvas.dataset.chartKind='bar';const {c,w,h}=setupCanvas(canvas),p={l:48,r:12,t:12,b:34};const finiteValues=values.filter(v=>v!==null&&v!==undefined&&Number.isFinite(v));if(!finiteValues.length)return;let min=opts.min!==undefined?opts.min:Math.min(0,...finiteValues),max=opts.max!==undefined?opts.max:Math.max(...finiteValues);if(max===min)max=min+1;let span=max-min;const y=v=>p.t+(h-p.t-p.b)*(1-(v-min)/span),step=(w-p.l-p.r)/values.length,bw=Math.max(8,step*.48);c.font='10px Segoe UI,Arial';c.fillStyle=css('--muted');c.strokeStyle=css('--line');for(let k=0;k<4;k++){let v=min+(max-min)*k/3,yy=y(v);c.beginPath();c.moveTo(p.l,yy);c.lineTo(w-p.r,yy);c.stroke();c.fillText(opts.tick?opts.tick(v):fmt(v,0),3,yy+3)}values.forEach((v,i)=>{if(v===null||v===undefined||!Number.isFinite(v))return;let xx=p.l+step*i+(step-bw)/2,yy=y(Math.max(v,0)),base=y(Math.min(v,0));c.fillStyle=opts.colors?opts.colors[i]:v<0?colors.red:colors.blue;const barHeight=Math.max(1,base-yy);c.fillRect(xx,yy,bw,barHeight);c.save();c.globalAlpha=.55;c.strokeStyle=css('--text');c.lineWidth=1;c.strokeRect(xx+.5,yy+.5,Math.max(0,bw-1),Math.max(0,barHeight-1));c.restore();c.fillStyle=css('--muted');let lab=labels[i];c.fillText(lab,xx+bw/2-c.measureText(lab).width/2,h-9);if(opts.labels){c.fillStyle=css('--text');let val=opts.labels[i];c.fillText(val,xx+bw/2-c.measureText(val).width/2, v<0?base+12:yy-5)}});canvasHover($(id),labels,[{name:opts.series||'Giá trị',values,color:colors.blue}],i=>p.l+step*i+step/2,y)}
+function lineChart(id,labels,series,opts={}){const canvas=$(id);canvas.dataset.chartKind='line';const {c,w,h}=setupCanvas(canvas),p={l:48,r:12,t:12,b:30};let vals=series.flatMap(s=>s.values.filter(v=>v!==null&&Number.isFinite(v)));if(!vals.length)return;let min=opts.min!==undefined?opts.min:Math.min(...vals),max=opts.max!==undefined?opts.max:Math.max(...vals);if(max===min)max=min+1;let span=max-min;if(opts.zero){min=Math.min(0,min);max=Math.max(0,max);span=max-min}const x=i=>p.l+(w-p.l-p.r)*(labels.length===1?.5:i/(labels.length-1)),y=v=>p.t+(h-p.t-p.b)*(1-(v-min)/span);c.font='10px Segoe UI,Arial';c.fillStyle=css('--muted');c.strokeStyle=css('--line');c.lineWidth=1;for(let k=0;k<4;k++){let v=min+(max-min)*k/3,yy=y(v);c.beginPath();c.moveTo(p.l,yy);c.lineTo(w-p.r,yy);c.stroke();c.fillText(opts.tick?opts.tick(v):fmt(v,0),3,yy+3)}let step=Math.max(1,Math.ceil(labels.length/6));labels.forEach((l,i)=>{if(i%step===0||i===labels.length-1){c.fillStyle=css('--muted');c.fillText(l,p.l+(w-p.l-p.r)*i/Math.max(1,labels.length-1)-13,h-8)}});if(opts.band){const valid=labels.map((_,i)=>i).filter(i=>Number.isFinite(opts.band.lower[i])&&Number.isFinite(opts.band.upper[i]));if(valid.length){c.beginPath();valid.forEach((i,j)=>j?c.lineTo(x(i),y(opts.band.lower[i])):c.moveTo(x(i),y(opts.band.lower[i])));valid.slice().reverse().forEach(i=>c.lineTo(x(i),y(opts.band.upper[i])));c.closePath();c.globalAlpha=.15;c.fillStyle=opts.band.color||colors.purple;c.fill();c.globalAlpha=1}}series.forEach(s=>{c.beginPath();let active=false;s.values.forEach((v,i)=>{if(v===null||!Number.isFinite(v)){active=false;return}if(!active){c.moveTo(x(i),y(v));active=true}else c.lineTo(x(i),y(v))});c.strokeStyle=s.color;c.lineWidth=s.lineWidth||2.4;c.setLineDash(s.dash||[]);c.stroke();c.setLineDash([]);if(!s.noPoints)s.values.forEach((v,i)=>{if(v===null||!Number.isFinite(v))return;c.beginPath();c.arc(x(i),y(v),2.5,0,Math.PI*2);c.fillStyle=s.color;c.fill()})});canvasHover($(id),labels,series,x,y)}
+function barChart(id,labels,values,opts={}){const canvas=$(id);canvas.dataset.chartKind='bar';const {c,w,h}=setupCanvas(canvas),p={l:48,r:12,t:12,b:34};const finiteValues=values.filter(v=>v!==null&&v!==undefined&&Number.isFinite(v));if(!finiteValues.length)return;let min=opts.min!==undefined?opts.min:Math.min(0,...finiteValues),max=opts.max!==undefined?opts.max:Math.max(...finiteValues);if(max===min)max=min+1;let span=max-min;const y=v=>p.t+(h-p.t-p.b)*(1-(v-min)/span),step=(w-p.l-p.r)/values.length,bw=Math.max(8,step*.48);c.font='10px Segoe UI,Arial';c.fillStyle=css('--muted');c.strokeStyle=css('--line');for(let k=0;k<4;k++){let v=min+(max-min)*k/3,yy=y(v);c.beginPath();c.moveTo(p.l,yy);c.lineTo(w-p.r,yy);c.stroke();c.fillText(opts.tick?opts.tick(v):fmt(v,0),3,yy+3)}values.forEach((v,i)=>{if(v===null||v===undefined||!Number.isFinite(v))return;let xx=p.l+step*i+(step-bw)/2,yy=y(Math.max(v,0)),base=y(Math.min(v,0));c.fillStyle=opts.colors?opts.colors[i]:v<0?colors.red:colors.blue;c.fillRect(xx,yy,bw,Math.max(1,base-yy));c.fillStyle=css('--muted');let lab=labels[i];c.fillText(lab,xx+bw/2-c.measureText(lab).width/2,h-9);if(opts.labels){c.fillStyle=css('--text');let val=opts.labels[i];c.fillText(val,xx+bw/2-c.measureText(val).width/2, v<0?base+12:yy-5)}});canvasHover($(id),labels,[{name:opts.series||'Giá trị',values,color:colors.blue}],i=>p.l+step*i+step/2,y)}
 function showChartEmpty(id,message='Không có dữ liệu phù hợp với lựa chọn này.'){const canvas=$(id),wrap=canvas?.closest('.chart-wrap');if(!wrap)return;canvas.hidden=true;let empty=wrap.querySelector('.chart-empty');if(!empty){empty=document.createElement('div');empty.className='chart-empty';empty.setAttribute('role','status');empty.setAttribute('aria-live','polite');wrap.appendChild(empty)}empty.textContent=message;empty.hidden=false}
 function clearChartEmpty(id){const canvas=$(id),wrap=canvas?.closest('.chart-wrap');if(!canvas||!wrap)return;canvas.hidden=false;const empty=wrap.querySelector('.chart-empty');if(empty)empty.hidden=true}
 const drawLineChart=lineChart,drawBarChart=barChart;
@@ -845,7 +829,7 @@ function renderModels(){const key=$('model-metric').value,horizon=Number($('back
 function renderQuarterlyModels(){const horizon=Number($('quarterly-backtest-horizon').value),metric=$('quarterly-model-metric').value,field={mape:'mape',rmse:'rmseT',mase:'mase'}[metric],rows=D.quarterlyMetrics.filter(x=>x.horizon===horizon).sort((a,b)=>a[field]-b[field]),values=rows.map(x=>x[field]),best=rows[0],metricName={mape:'MAPE (%)',rmse:'RMSE (nghìn tỷ VND)',mase:'MASE mùa vụ'}[metric];$('quarterly-backtest-sub').textContent=`Chân trời ${horizon} quý · ${best?.n||0} origin kiểm thử/mô hình · dữ liệu giá 2010`;barChart('quarterly-model-chart',rows.map(x=>quarterlyModelLabel(x.model)),values,{min:0,max:Math.max(...values)*1.15||1,colors:rows.map((x,i)=>i===0?colors.green:colors.blue),tick:v=>fmt(v,metric==='mape'?0:1),labels:values.map(v=>fmt(v,2)),series:metricName});$('quarterly-model-leaderboard').innerHTML=`<table class="table"><thead><tr><th>Mô hình</th><th>Origin n</th><th>MAPE</th><th>MAE (nghìn tỷ VND)</th><th>RMSE (nghìn tỷ VND)</th><th>MASE mùa vụ</th></tr></thead><tbody>${rows.map((x,i)=>`<tr${i===0?' style="background:#eef8f3"':''}><td>${quarterlyModelLabel(x.model)}</td><td>${x.n}</td><td>${fmt(x.mape,2)}%</td><td>${fmt(x.maeT,2)}</td><td>${fmt(x.rmseT,2)}</td><td>${fmt(x.mase,2)}</td></tr>`).join('')}</tbody></table>`}
 function renderForecast(){const model=$('forecast-model').value,horizon=Number($('backtest-horizon').value),years=Array.from({length:46},(_,i)=>1985+i),actualMap=new Map(D.gdp.map(x=>[x.year,x.realB])),backtestMap=new Map(D.rollingHorizons.filter(x=>x.model===model&&x.horizon===horizon).map(x=>[x.year,x.forecastB])),futureRows=D.forecast2030.filter(x=>x.model===model),futureMap=new Map(futureRows.map(x=>[x.year,x.valueB])),lowerMap=new Map(futureRows.map(x=>[x.year,x.lower80B])),upperMap=new Map(futureRows.map(x=>[x.year,x.upper80B]));const actual=years.map(y=>actualMap.has(y)?actualMap.get(y):null),rolling=years.map(y=>backtestMap.has(y)?backtestMap.get(y):null),future=years.map(y=>futureMap.has(y)?futureMap.get(y):null),lower=years.map(y=>lowerMap.has(y)?lowerMap.get(y):null),upper=years.map(y=>upperMap.has(y)?upperMap.get(y):null);$('backtest-legend').textContent=`Backtest ${horizon} năm`;lineChart('forecast-chart',years.map(String),[{name:'GDP thực quan sát',values:actual,color:colors.blue},{name:`Dự báo backtest ${horizon} năm`,values:rolling,color:colors.orange},{name:'Dự báo 2026–2030',values:future,color:colors.purple},{name:'Cận dưới P80 kinh nghiệm',values:lower,color:'#9a8be0',lineWidth:1.2,dash:[4,3],noPoints:true},{name:'Cận trên P80 kinh nghiệm',values:upper,color:'#9a8be0',lineWidth:1.2,dash:[4,3],noPoints:true}],{min:0,tick:v=>fmt(v,0),band:{lower,upper,color:colors.purple}});const models=[...new Set(D.forecast2030.map(x=>x.model))],fyears=[...new Set(D.forecast2030.map(x=>x.year))].sort((a,b)=>a-b);$('forecast-table').innerHTML=`<table class="table"><thead><tr><th>Mô hình</th>${fyears.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>${models.map(name=>`<tr${name===model?' style="background:#eef6ff"':''}><td>${modelLabel(name)}</td>${fyears.map(y=>{const row=D.forecast2030.find(x=>x.model===name&&x.year===y);return `<td class="interval-cell">${row?`<b>${fmt(row.valueB,1)}</b><small>P80 ${fmt(row.lower80B,1)}–${fmt(row.upper80B,1)}</small>`:'—'}</td>`}).join('')}</tr>`).join('')}</tbody></table>`}
 function renderQuality(){const passed=D.quality.filter(x=>x.status==='dat').length,failed=D.quality.length-passed,missing=D.quality.reduce((sum,row)=>sum+(Number(row.missing)||0),0);$('data-quality-summary').textContent=`Kiểm tra khóa, trùng lặp và số dòng: ${passed}/${D.quality.length} đạt · ${failed} cần xem lại · ${missing.toLocaleString('vi-VN')} ô trống được thống kê riêng; trạng thái Đạt không đồng nghĩa mọi ô đều có giá trị.`;$('data-quality').innerHTML=`<table class="table"><thead><tr><th>Tệp/kiểm tra</th><th>Số dòng</th><th>Trùng khóa</th><th>Ô khóa thiếu</th><th>Tổng ô thiếu</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead><tbody>${D.quality.map(x=>`<tr><td>${x.file}</td><td>${x.rows}</td><td>${x.duplicates}</td><td>${x.missingKey}</td><td>${x.missing}</td><td><span class="status-tag${x.status==='dat'?'':' warn'}">${x.status==='dat'?'Đạt':'Xem lại'}</span></td><td>${x.note}</td></tr>`).join('')}</tbody></table>`}
-function renderCatalog(){$('data-catalog').innerHTML=`<table class="table"><thead><tr><th>Bộ dữ liệu</th><th>Tệp</th><th>Nguồn</th><th>Tần suất</th><th>Giai đoạn</th><th>Trường dữ liệu chính</th><th>Lưu ý</th></tr></thead><tbody>${D.catalog.map(x=>`<tr><td>${x.dataset}</td><td>${x.file}</td><td><a href="${x.url}" target="_blank" rel="noopener">${x.source} ↗</a></td><td>${x.frequency}</td><td>${x.coverage}</td><td>${x.fields}</td><td>${x.note}</td></tr>`).join('')}</tbody></table>`;renderQuality();$('data-version-id').textContent=D.version.id;$('version-archive-link').href=D.version.archive||'#'}
+function renderCatalog(){$('data-catalog').innerHTML=`<table class="table"><thead><tr><th>Bộ dữ liệu</th><th>Tệp</th><th>Nguồn</th><th>Tần suất</th><th>Giai đoạn</th><th>Trường dữ liệu chính</th><th>Lưu ý</th></tr></thead><tbody>${D.catalog.map(x=>`<tr><td>${x.dataset}</td><td>${x.file}</td><td><a href="${x.url}" target="_blank" rel="noopener">${x.source} ↗</a></td><td>${x.frequency}</td><td>${x.coverage}</td><td>${x.fields}</td><td>${x.note}</td></tr>`).join('')}</tbody></table>`;renderQuality();$('data-version-id').textContent=D.version.id;$('version-pill').textContent=`Version ${D.version.id}`;$('version-archive-link').href=D.version.archive||'#'}
 function renderProjectInfo(){const p=D.projectInfo;$('project-file-count').textContent=Number(p.dataFileCount).toLocaleString('vi-VN');$('project-url-count').textContent=Number(p.sourceUrls.length).toLocaleString('vi-VN');$('project-source-count').textContent=Number(p.sourceGroups.length).toLocaleString('vi-VN');$('project-source-groups').textContent=`Nguồn ngoài: ${p.sourceGroups.join(' · ')}`;const models=$('project-models');models.replaceChildren();for(const [i,item] of p.models.entries()){const li=document.createElement('li');li.textContent=item.label;models.appendChild(li)}const quarterlyModels=$('project-quarterly-models');quarterlyModels.replaceChildren();for(const item of p.quarterlyModels){const li=document.createElement('li');li.textContent=item.label;quarterlyModels.appendChild(li)}const links=$('project-source-links');links.replaceChildren();for(const url of p.sourceUrls){const li=document.createElement('li');const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=url;li.appendChild(a);links.appendChild(li)}}
 function renderCurrentPage(pageOverride){const page=typeof pageOverride==='string'?pageOverride:document.querySelector('.page.active')?.id;if(!page)return;if(page==='overview'){renderOverview()}else if(page==='macro'){renderGdp();renderSectors();renderQuarterlyGDP();renderHpDiagnostics();renderActivityComparisonPage()}else if(page==='macro-compare'){renderMacro()}else if(page==='growth-drivers'){renderGrowthDrivers()}else if(page.startsWith('sector-')){renderDetailedSectorByPage(page)}else if(page==='trade'){renderTrade();renderIip()}else if(page==='retail-fdi'){renderRetail()}else if(page==='regional'){renderRegions();renderProvinces()}else if(page==='models'){renderModels();renderQuarterlyModels();renderForecast()}else if(page==='data-status'){renderCatalog()}else if(page==='project-info'){renderProjectInfo()}}
 function activatePage(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav-link').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('page-footer').classList.toggle('active',page==='overview');const meta={overview:['Tổng quan kinh tế Việt Nam','Vietnam · End-to-End Macro Analytics'],macro:['EDA & Phân tích','GDP thực, tăng trưởng và cơ cấu ngành'],'macro-compare':['So sánh vĩ mô','CPI, tỷ giá, thương mại và tăng trưởng · tương quan mô tả'],'growth-drivers':['Động lực GDP','Chi tiêu · ngành · lao động · đầu tư · tài khóa · đối ngoại'],'sector-agriculture':['Nông, lâm, thủy sản','GDP danh nghĩa · tăng trưởng thực · cơ cấu · 9 tháng 2026'],'sector-industry':['Công nghiệp, xây dựng','So sánh các hoạt động và tăng trưởng GDP thực'],'sector-services':['Dịch vụ','So sánh 14 hoạt động dịch vụ bằng GDP và tăng trưởng thực'],trade:['Thương mại & sản xuất','Ngoại thương và IIP · giữ nguyên tần suất tháng'],'retail-fdi':['Bán lẻ & FDI','Tiêu dùng trong nước, vốn đăng ký và vốn thực hiện'],regional:['GRDP địa phương','So sánh sáu vùng và 63 tỉnh truyền thống'],models:['Training Lab','Backtest cuốn chiếu và dự báo GDP thực đến 2030'],'data-status':['Quản lý dữ liệu','Danh mục cấu trúc, nguồn và chất lượng dữ liệu'],'project-info':['Thông tin đề tài','Sinh viên · giảng viên hướng dẫn · dữ liệu · thuật toán']}[page];$('top-title').textContent=meta[0];$('top-subtitle').textContent=meta[1];window.scrollTo({top:0,behavior:'smooth'});renderCurrentPage(page)}
@@ -889,269 +873,14 @@ for(const key of Object.keys(ACTIVITY_SECTORS)){
 const saveManifest=()=>downloadJson('data_version_manifest.json',D.versionManifest);$('download-version').addEventListener('click',saveManifest);$('version-download-inline').addEventListener('click',saveManifest);
 }
 function fillOptions(id,values,selected){$(id).innerHTML=values.map(v=>`<option value="${v}"${Number(v)===Number(selected)?' selected':''}>${v}</option>`).join('')}
-fillOptions('sector-year',D.sectors.map(x=>x.year),2025);fillOptions('grdp-year',D.grdpYears,D.grdpYears[D.grdpYears.length-1]);fillOptions('driver-year',D.growthDrivers.contributions.filter(x=>Number.isFinite(x.tong_dong_gop_phan_ra_diem_pct)).map(x=>x.nam),2025);$('scatter-select').innerHTML=D.scatterComparisons.map((x,i)=>`<option value="${i}">${x.title}</option>`).join('');$('forecast-model').innerHTML=[...new Set(D.forecast2030.map(x=>x.model))].map(name=>`<option value="${name}"${name==='Drift_mean_log_change'?' selected':''}>${modelLabel(name)}</option>`).join('');$('data-version-id').textContent=D.version.id;$('version-archive-link').href=D.version.archive||'#';
+fillOptions('sector-year',D.sectors.map(x=>x.year),2025);fillOptions('grdp-year',D.grdpYears,D.grdpYears[D.grdpYears.length-1]);fillOptions('driver-year',D.growthDrivers.contributions.filter(x=>Number.isFinite(x.tong_dong_gop_phan_ra_diem_pct)).map(x=>x.nam),2025);$('scatter-select').innerHTML=D.scatterComparisons.map((x,i)=>`<option value="${i}">${x.title}</option>`).join('');$('forecast-model').innerHTML=[...new Set(D.forecast2030.map(x=>x.model))].map(name=>`<option value="${name}"${name==='Drift_mean_log_change'?' selected':''}>${modelLabel(name)}</option>`).join('');$('version-pill').textContent=`Version ${D.version.id}`;$('data-version-id').textContent=D.version.id;$('version-archive-link').href=D.version.archive||'#';
 bindDownloads();for(const id of ['activity-period','activity-area','activity-level','activity-limit','activity-sort','activity-direction'])$(id).addEventListener('change',()=>loadActivityComparison(true));$('activity-search').addEventListener('input',()=>{window.clearTimeout(activitySearchTimer);activitySearchTimer=window.setTimeout(()=>loadActivityComparison(true),220)});$('activity-retry').addEventListener('click',()=>loadActivityComparison(true));$('activity-download').addEventListener('click',downloadActivityComparison);$('download-adf').addEventListener('click',()=>downloadCsv(adfDatasetFile,tsAdfColumns,tsAdfRows||[]));$('download-hp-cycle').addEventListener('click',()=>downloadCsv(hpDatasetFile,tsHpColumns,selectedHpRows()));$('hp-period').addEventListener('change',renderHpDiagnosticsView);$('adf-retry').addEventListener('click',()=>loadTimeSeriesDiagnostics(true));$('hp-data-retry').addEventListener('click',()=>loadTimeSeriesDiagnostics(true));$('hp-insight-retry').addEventListener('click',retryHpInsight);$('overview-gdp-range').addEventListener('change',renderOverview);$('overview-forecast-model').addEventListener('change',()=>{const source=$('forecast-model');if(source)source.value=$('overview-forecast-model').value;renderOverview()});$('quarterly-backtest-horizon').addEventListener('change',renderQuarterlyModels);$('quarterly-model-metric').addEventListener('change',renderQuarterlyModels);$('backtest-horizon').addEventListener('change',()=>{renderModels();renderForecast()});$('start-year').addEventListener('change',renderGdp);$('gdp-metric').addEventListener('change',renderGdp);$('sector-year').addEventListener('change',renderSectors);$('grdp-year').addEventListener('change',()=>{renderRegions();renderProvinces()});$('province-metric').addEventListener('change',renderProvinces);$('province-direction').addEventListener('change',renderProvinces);$('model-metric').addEventListener('change',renderModels);$('forecast-model').addEventListener('change',renderForecast);$('scatter-select').addEventListener('change',renderScatter);$('macro-years').addEventListener('change',renderAnnualMacro);$('driver-year').addEventListener('change',renderGrowthDrivers);$('driver-table-years').addEventListener('change',renderGrowthDrivers);$('theme').addEventListener('click',()=>{document.body.classList.toggle('dark');renderCurrentPage()});let resizeRenderTimer=0;window.addEventListener('resize',()=>{window.clearTimeout(resizeRenderTimer);resizeRenderTimer=window.setTimeout(()=>{renderCurrentPage(document.querySelector('.page.active')?.id);window.VmestPageMotion?.updateSidebar()},120)},{passive:true});document.querySelectorAll('.nav-link[data-page]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.page)));
 document.addEventListener('DOMContentLoaded',()=>{document.body.classList.toggle('dark',window.VmestTheme?.get()==='dark');let initialPage='';try{initialPage=decodeURIComponent(location.hash.slice(1))}catch{}activatePage(PAGE_ROUTE_IDS.has(initialPage)?initialPage:'overview');window.VmestPageMotion?.updateSidebar()},{once:true});
 </script>
-<script src="assets/backtest-arena.js?v=20261126-2" defer></script><script src="assets/vmest-forecast-comparison.js?v=20261203-1" defer></script><script src="assets/vmest-nowcast.js?v=20261204-1" defer></script>
+<script src="assets/backtest-arena.js" defer></script><script src="assets/vmest-forecast-comparison.js?v=20261203-1" defer></script><script src="assets/vmest-nowcast.js?v=20261204-1" defer></script>
 <script src="assets/vmest-motion.js?v=20261201-1" defer></script>
 <script src="assets/chart-depth.js?v=20261130-11" defer></script>
-<script src="assets/chart-interactions.js?v=20261130-10" defer></script>
-<script src="assets/vmest-live.js?v=20261203-11" defer></script>
-<script id="vmest-left-nav-behavior">(() => {const toggle=document.getElementById("mobile-nav-toggle"),backdrop=document.getElementById("nav-backdrop");if(!toggle||!backdrop)return;const setOpen=open=>{document.body.classList.toggle("nav-open",open);toggle.setAttribute("aria-expanded",String(open));};toggle.addEventListener("click",()=>setOpen(!document.body.classList.contains("nav-open")));backdrop.addEventListener("click",()=>setOpen(false));document.querySelectorAll(".nav-link").forEach(link=>link.addEventListener("click",()=>setOpen(false)));})();</script>
-<script>
-(() => {
-  const endpoint = '/api/v1/exports';
-  const csvCell = value => `"${String(value ?? '').replaceAll('"', '""')}"`;
-  function submitExport(fileName, contentType, content) {
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = endpoint;
-    form.enctype = 'application/x-www-form-urlencoded';
-    form.acceptCharset = 'UTF-8';
-    form.style.display = 'none';
-    for (const [name, value] of Object.entries({file_name: fileName, content_type: contentType, content})) {
-      const field = document.createElement('textarea');
-      field.name = name;
-      field.value = value;
-      form.appendChild(field);
-    }
-    document.body.appendChild(form);
-    form.submit();
-    window.setTimeout(() => form.remove(), 1000);
-  }
-  window.downloadCsv = (fileName, headers, rows) => {
-    const csv = '\ufeff' + [headers.map(csvCell).join(','), ...rows.map(row => headers.map(key => csvCell(row[key])).join(','))].join('\r\n');
-    submitExport(fileName, 'text/csv; charset=utf-8', csv);
-  };
-  window.downloadJson = (fileName, value) => submitExport(fileName, 'application/json; charset=utf-8', JSON.stringify(value, null, 2));
-})();
-</script><script>
-(() => {
-  const api = '/api/v1/operations';
-  const el = id => document.getElementById(id);
-  const show = (node, value) => { if (node) node.textContent = value ?? ''; };
-  let candidateReport = null;
-  async function jsonRequest(url, options = {}, timeoutMs = 0) {
-    const controller = timeoutMs ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-    try {
-      const response = await fetch(url, {
-        ...options,
-        ...(controller ? { signal: controller.signal } : {}),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.detail || `Lỗi máy chủ (${response.status})`);
-      return payload;
-    } catch (error) {
-      if (controller?.signal.aborted) throw new Error("Hết thời gian chờ kết nối API.");
-      throw error;
-    } finally {
-      if (timer) clearTimeout(timer);
-    }
-  }
-  function renderPreview(report) {
-    const root = el('ops-release-report');
-    root.replaceChildren();
-    const summary = document.createElement('div');
-    summary.className = report.ok ? 'status-tag' : 'status-tag warn';
-    summary.textContent = report.ok ? `Đạt kiểm tra cấu trúc · ${Number(report.candidate_rows).toLocaleString('vi-VN')} dòng · ${Number(report.columns.length).toLocaleString('vi-VN')} cột` : `Chưa đạt · ${report.errors.length} lỗi cần xử lý`;
-    root.appendChild(summary);
-    const metrics = document.createElement('p');
-    metrics.className = 'panel-sub';
-    metrics.textContent = `Dữ liệu hiện hành: ${Number(report.current_rows).toLocaleString('vi-VN')} dòng · Ứng viên: ${Number(report.candidate_rows).toLocaleString('vi-VN')} dòng · Ô trống: ${Number(report.missing_cells).toLocaleString('vi-VN')} · Trùng hoàn toàn: ${Number(report.duplicate_rows).toLocaleString('vi-VN')}`;
-    root.appendChild(metrics);
-    for (const message of [...report.errors, ...report.warnings]) {
-      const line = document.createElement('p'); line.className = 'footnote'; line.textContent = `${report.errors.includes(message) ? 'Lỗi: ' : 'Lưu ý: '}${message}`; root.appendChild(line);
-    }
-    if (report.preview?.length) {
-      const wrap = document.createElement('div'); wrap.className = 'table-wrap vmest-release-table';
-      const table = document.createElement('table'); table.className = 'table';
-      const head = document.createElement('thead'), headRow = document.createElement('tr');
-      for (const key of report.columns) { const th = document.createElement('th'); th.textContent = key; headRow.appendChild(th); }
-      head.appendChild(headRow); table.appendChild(head);
-      const body = document.createElement('tbody');
-      for (const row of report.preview) { const tr = document.createElement('tr'); for (const key of report.columns) { const td = document.createElement('td'); td.textContent = row[key] ?? ''; tr.appendChild(td); } body.appendChild(tr); }
-      table.appendChild(body); wrap.appendChild(table); root.appendChild(wrap);
-    }
-  }
-  let initRunning = false;
-  let retryTimer = null;
-  let slowTimer = null;
-  let retryDelayMs = 5000;
-  async function init() {
-    if (initRunning) return;
-    initRunning = true;
-    clearTimeout(retryTimer);
-    const retryButton = el('ops-retry');
-    if (retryButton) {
-      retryButton.disabled = true;
-      retryButton.style.display = 'none';
-    }
-    show(el('ops-live-status'), 'Đang kết nối API…');
-    slowTimer = setTimeout(() => {
-      if (initRunning) show(el('ops-live-status'), 'Máy chủ đang khởi động, vui lòng chờ…');
-    }, 5000);
-    try {
-      const [status, datasets, versions] = await Promise.all([
-        jsonRequest(`${api}/status`, {}, 60000),
-        jsonRequest(`${api}/datasets`, {}, 60000),
-        jsonRequest(`${api}/versions`, {}, 60000)
-      ]);
-      show(el('ops-live-status'), 'Đang hoạt động');
-      if (retryButton) retryButton.style.display = 'none';
-      retryDelayMs = 5000;
-      show(el('ops-current-version'), status.version_id || 'Chưa có dữ liệu');
-      show(el('ops-dataset-count'), Number(status.dataset_count || 0).toLocaleString('vi-VN'));
-      show(el('ops-source-date'), status.retrieved_at_utc || 'Chưa ghi nhận');
-      el('ops-current-snapshot').href = status.archive_url || '#';
-      const target = el('ops-dataset-target');
-      target.replaceChildren();
-      for (const item of datasets.datasets || []) target.add(new Option(`${item.title} · ${item.path}`, item.path));
-      const history = el('ops-history-version'); history.replaceChildren();
-      for (const item of versions.versions || []) history.add(new Option(`${item.version_id} · ${item.created_utc || 'không rõ ngày'}`, item.archive_url));
-      const setArchive = () => { el('ops-history-download').href = history.value || '#'; };
-      history.addEventListener('change', setArchive); setArchive();
-    } catch (error) {
-      const message = error.message || 'Không rõ lỗi kết nối.';
-      show(el('ops-live-status'), `Không kết nối được API: ${message}`);
-      if (retryButton) {
-        retryButton.disabled = false;
-        retryButton.style.display = 'inline-flex';
-      }
-      retryTimer = setTimeout(init, retryDelayMs);
-      retryDelayMs = Math.min(retryDelayMs * 2, 30000);
-    } finally {
-      clearTimeout(slowTimer);
-      initRunning = false;
-    }
-  }
-  el('ops-retry')?.addEventListener('click', init);
-  el('ops-candidate-file')?.addEventListener('change', () => { candidateReport = null; el('ops-package').disabled = true; el('ops-release-report').replaceChildren(); });
-  el('ops-validate')?.addEventListener('click', async () => {
-    const file = el('ops-candidate-file').files?.[0], datasetPath = el('ops-dataset-target').value;
-    if (!file) { show(el('ops-release-report'), 'Hãy chọn tệp CSV để kiểm tra.'); return; }
-    if (file.size > 8 * 1024 * 1024) { show(el('ops-release-report'), 'Tệp vượt giới hạn 8 MB.'); return; }
-    const button = el('ops-validate'); button.disabled = true; button.textContent = 'Đang kiểm tra…';
-    try {
-      candidateReport = await jsonRequest(`${api}/validate?dataset_path=${encodeURIComponent(datasetPath)}`, {method:'POST',headers:{'Content-Type':'text/csv'},body:file});
-      renderPreview(candidateReport); el('ops-package').disabled = !candidateReport.ok;
-    } catch (error) { candidateReport = null; el('ops-package').disabled = true; show(el('ops-release-report'), error.message); }
-    finally { button.disabled = false; button.textContent = 'Kiểm tra và xem trước'; }
-  });
-  el('ops-package')?.addEventListener('click', async () => {
-    const file = el('ops-candidate-file').files?.[0], datasetPath = el('ops-dataset-target').value;
-    if (!file || !candidateReport?.ok) return;
-    const button = el('ops-package'); button.disabled = true; button.textContent = 'Đang tạo gói…';
-    try {
-      const response = await fetch(`${api}/package?dataset_path=${encodeURIComponent(datasetPath)}`, {method:'POST',headers:{'Content-Type':'text/csv'},body:file});
-      if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.detail || `Lỗi máy chủ (${response.status})`); }
-      const blob = await response.blob(), url = URL.createObjectURL(blob), link = document.createElement('a');
-      link.href = url; link.download = `de_xuat_${file.name.replace(/[^A-Za-z0-9_.-]/g,'_').replace(/\.csv$/i,'')}.zip`; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
-    } catch (error) { show(el('ops-release-report'), error.message); }
-    finally { button.disabled = false; button.textContent = 'Tải gói đề xuất'; }
-  });
-  init();
-})();
-</script><script id="vmest-automated-insights">
-(() => {
-  const pages = {overview:'overview',macro:'gdp-real-structure','macro-compare':'macro','growth-drivers':'growth-drivers','sector-agriculture':'agriculture','sector-industry':'industry','sector-services':'services',trade:'trade','retail-fdi':'retail-fdi',regional:'regional',models:'models'};
-  const state = new WeakMap();
-  let activeInsightPage=null;
-  function mount(id) {
-    const page=document.getElementById(id), heading=page&&page.querySelector('h1,h2');
-    if(!page||!heading) return;
-    const anchor=heading.closest('.section-head')||heading.closest('.welcome')||heading;
-    let summary=page.querySelector('.vmest-page-summary');
-    if(!summary){
-      summary=document.createElement('section');
-      summary.className='vmest-page-summary';
-      summary.setAttribute('aria-label','Tiêu đề và nhận định của trang');
-      anchor.insertAdjacentElement('beforebegin',summary);
-      summary.appendChild(anchor);
-    }else if(anchor.parentNode!==summary){summary.appendChild(anchor)}
-    let card=summary.querySelector('.vmest-insight-card');
-    if(card){
-      const existingContent=card.querySelector('.vmest-insight-content');
-      if(existingContent&&!state.has(page))state.set(page,{content:existingContent,loading:false,loaded:false});
-      return;
-    }
-    const header=document.createElement('div'), icon=document.createElement('span'), title=document.createElement('h3'), content=document.createElement('div');
-    card=document.createElement('section');
-    card.className='vmest-insight-card vmest-page-insight-card';
-    card.setAttribute('aria-labelledby','vmest-insight-title-'+id);
-    header.className='vmest-insight-heading';
-    icon.className='vmest-insight-icon'; icon.textContent='✦'; icon.setAttribute('aria-hidden','true');
-    title.className='vmest-insight-title'; title.id='vmest-insight-title-'+id; title.textContent='Nhận định nhanh';
-    content.className='vmest-insight-content'; content.setAttribute('aria-live','polite'); content.setAttribute('aria-busy','false');
-    header.append(icon,title); card.append(header,content); summary.appendChild(card);
-    state.set(page,{content,loading:false,loaded:false});
-  }
-  function status(content,text,error){
-    content.replaceChildren();
-    const p=document.createElement('p'); p.className='vmest-insight-status'+(error?' vmest-insight-error':''); p.textContent=text; content.appendChild(p);
-  }
-  function appendStatements(content,statements){
-    const list=document.createElement('ul');
-    statements.forEach((value,index)=>{
-      const text=String(value), item=document.createElement('li');
-      item.style.setProperty('--vmest-insight-delay',Math.min(index,4)*55+'ms');
-      const numberPattern=/[+-]?\d+(?:[.,]\d+)*/g;
-      let cursor=0, match;
-      while((match=numberPattern.exec(text))!==null){
-        if(match.index>cursor)item.appendChild(document.createTextNode(text.slice(cursor,match.index)));
-        const strong=document.createElement('strong'); strong.textContent=match[0]; item.appendChild(strong);
-        cursor=numberPattern.lastIndex;
-      }
-      if(cursor<text.length)item.appendChild(document.createTextNode(text.slice(cursor)));
-      if(!text.length)item.appendChild(document.createTextNode(''));
-      list.appendChild(item);
-    });
-    content.appendChild(list);
-  }
-  function appendSources(content,files){
-    if(!Array.isArray(files)||!files.length)return;
-    const source=document.createElement('p'); source.className='vmest-insight-source';
-    const label=document.createElement('strong'); label.textContent='Tệp dữ liệu tham chiếu: ';
-    source.appendChild(label); source.appendChild(document.createTextNode(files.map(String).join(', ')));
-    content.appendChild(source);
-  }
-  function animateCard(page){
-    const card=page&&page.querySelector('.vmest-insight-card');
-    if(!card||typeof card.animate!=='function'||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
-    const motion=[{opacity:0,transform:'translateY(7px)',filter:'blur(2px)'},{opacity:1,transform:'translateY(0)',filter:'blur(0)'}];
-    const options={duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'};
-    const heading=card.querySelector('.vmest-insight-heading'); if(heading)heading.animate(motion,options);
-    card.querySelectorAll('.vmest-insight-content li').forEach((item,index)=>item.animate(motion,{...options,delay:Math.min(index,4)*55}));
-  }
-  async function load(id,force){
-    const page=document.getElementById(id), api=pages[id]; if(!page||!api)return; mount(id);
-    const entry=state.get(page); if(!entry||entry.loading||(entry.loaded&&!force))return;
-    entry.loading=true; entry.content.setAttribute('aria-busy','true'); status(entry.content,'Đang tải nhận định…',false);
-    const controller=new AbortController(), slow=setTimeout(()=>{if(entry.loading)status(entry.content,'Máy chủ đang khởi động, vui lòng chờ…',false);},5000), timeout=setTimeout(()=>controller.abort(),30000);
-    try{
-      const response=await fetch('/api/v1/insights/'+encodeURIComponent(api),{cache:'no-store',signal:controller.signal});
-      if(!response.ok)throw new Error('Máy chủ trả về lỗi '+response.status+'.');
-      const payload=await response.json(); entry.content.replaceChildren();
-      if(payload.insight_status!=='ready'||!Array.isArray(payload.statements)||!payload.statements.length){status(entry.content,'Chưa đủ dữ liệu để tạo nhận định cho mục này.',false);}
-      else{appendStatements(entry.content,payload.statements);appendSources(entry.content,payload.source_files);}
-      entry.loaded=true;
-    }catch(error){
-      status(entry.content,error&&error.name==='AbortError'?'Yêu cầu nhận định quá thời gian chờ.':'Không tải được nhận định. '+String(error&&error.message||'Lỗi kết nối.'),true);
-      const button=document.createElement('button');button.type='button';button.className='vmest-insight-retry';button.textContent='Thử lại';button.addEventListener('click',()=>load(id,true));entry.content.appendChild(button);
-    }finally{clearTimeout(slow);clearTimeout(timeout);entry.loading=false;entry.content.setAttribute('aria-busy','false');if(window.VmestAutomatedInsightEngine&&typeof window.VmestAutomatedInsightEngine.renderPage==='function')window.VmestAutomatedInsightEngine.renderPage(id);}
-  }
-  function loadActive(){
-    let active=null;
-    for(const id of Object.keys(pages)){
-      const page=document.getElementById(id);
-      if(page&&getComputedStyle(page).display!=='none'&&page.getBoundingClientRect().height>0){if(active===null)active=id;load(id,false);}
-    }
-    if(active&&active!==activeInsightPage){activeInsightPage=active;animateCard(document.getElementById(active));}
-  }
-  document.addEventListener('click',event=>{const link=event.target&&event.target.closest?event.target.closest('[data-page]'):null;const id=link&&link.getAttribute('data-page');if(id&&pages[id])setTimeout(()=>load(id,false),80);},true);
-  new MutationObserver(loadActive).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','style']});
-  setTimeout(loadActive,0);
-})();
-</script><script src="/assets/vmest-insight-engine.js?v=20261201-6"></script></body>
+<script src="assets/chart-interactions.js?v=20261130-9" defer></script>
+<script src="assets/vmest-live.js?v=20261130-9" defer></script>
+</body>
 </html>

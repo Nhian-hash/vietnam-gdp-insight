@@ -120,7 +120,7 @@ def main() -> None:
         ) or None
         if latest_lineage_capture and (latest_retrieved is None or latest_lineage_capture > latest_retrieved):
             latest_retrieved = latest_lineage_capture
-    version_id = f"gdp-{fingerprint[:12]}"
+    version_id = f"gdp-{datetime.now().strftime('%d%m%Y')}-{fingerprint[:6]}"
     archive_relative = f"data_versions/{version_id}.zip"
     archive_path = ROOT / archive_relative
     archive_path.parent.mkdir(parents=True, exist_ok=True)
@@ -144,7 +144,7 @@ def main() -> None:
         "files": content_files,
         "vintage_scope": "Snapshot theo thời điểm hệ thống tải nguồn; bản GDP_VNM.xlsx gốc và manifest tải được giữ trong ZIP cùng dữ liệu đã chuẩn hóa.",
         "vintage_note": "Nguồn NSDP hiện cung cấp trạng thái Published nhưng không kèm các bản sửa đổi lịch sử theo ngày công bố. Snapshot hỗ trợ tái lập các lần tải về sau này; không tái dựng được vintage lịch sử trước khi bắt đầu lưu trữ.",
-        "versioning_note": "Một phiên bản mới được tạo khi nội dung tệp đầu vào trong snapshot thay đổi. Tệp ZIP giữ dữ liệu chuẩn hóa và workbook GDP quý gốc để truy vết, tái lập phân tích.",
+        "versioning_note": "Mã phiên bản gồm ngày đóng gói theo DDMMYYYY và sáu ký tự đầu của SHA-256 fingerprint. Fingerprint xác định nội dung dữ liệu; ZIP giữ dữ liệu chuẩn hóa và workbook GDP quý gốc để truy vết, tái lập phân tích.",
     }
     history_manifest_path = ROOT / "data_versions" / f"{version_id}.json"
     if not history_manifest_path.exists():

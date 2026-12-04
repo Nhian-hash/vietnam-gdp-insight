@@ -33,6 +33,7 @@ from api.insight_config import HP_NEAR_TREND_THRESHOLD_PCT
 ROOT = Path(__file__).resolve().parents[1]
 DATA_ROOT = ROOT / "data"
 API_PREFIX = "/api/v1"
+VERSION_ID_PATTERN = re.compile(r"(?:gdp-[0-9a-f]{12}|gdp-\d{8}-[0-9a-f]{6})")
 VERSION_FILE = ROOT / "data_version_manifest.json"
 ANALYSIS_FILE = ROOT / "analysis_manifest.json"
 _DASHBOARD_DATA_CACHE: tuple[tuple[int, int], dict[str, Any]] | None = None
@@ -367,16 +368,17 @@ def validate_candidate_csv(dataset_path: str, candidate: bytes) -> dict[str, Any
 def version_history(limit: int = 12) -> list[dict[str, Any]]:
     history: list[dict[str, Any]] = []
     for path in (ROOT / "data_versions").glob("gdp-*.json"):
-        if not re.fullmatch(r"gdp-[A-Za-z0-9_-]+\.json", path.name):
+        if not path.name.endswith(".json") or not VERSION_ID_PATTERN.fullmatch(path.stem):
             continue
         manifest = read_manifest(path)
-        if not manifest.get("version_id"):
+        version_id = manifest.get("version_id")
+        if not isinstance(version_id, str) or not VERSION_ID_PATTERN.fullmatch(version_id):
             continue
         history.append({
-            "version_id": manifest["version_id"],
+            "version_id": version_id,
             "created_utc": manifest.get("created_utc"),
             "retrieved_at_utc": manifest.get("retrieved_at_utc"),
-            "archive": f"/data_versions/{manifest['version_id']}.zip",
+            "archive": f"/data_versions/{version_id}.zip",
             "file_count": len(manifest.get("files", [])),
         })
     history.sort(key=lambda item: str(item.get("created_utc") or ""), reverse=True)
@@ -943,7 +945,7 @@ def dashboard() -> Response:
       target.replaceChildren();
       for (const item of datasets.datasets || []) target.add(new Option(`${item.title} · ${item.path}`, item.path));
       const history = el('ops-history-version'); history.replaceChildren();
-      for (const item of versions.versions || []) history.add(new Option(`${item.version_id} · ${item.created_utc || 'không rõ ngày'}`, item.archive_url));
+      for (const item of versions.versions || []) history.add(new Option(`${item.version_id} · ${item.created_utc || 'không rõ ngày'}`, item.archive_url || item.archive || ''));
       const setArchive = () => { el('ops-history-download').href = history.value || '#'; };
       history.addEventListener('change', setArchive); setArchive();
     } catch (error) {
@@ -1103,7 +1105,7 @@ def dashboard() -> Response:
 @app.get("/data_versions/{archive_name}", include_in_schema=False)
 def download_version_archive(archive_name: str) -> FileResponse:
     """Serve snapshot ZIPs referenced by the public data version manifest."""
-    if not re.fullmatch(r"gdp-[A-Za-z0-9_-]+\.zip", archive_name):
+    if not archive_name.endswith(".zip") or not VERSION_ID_PATTERN.fullmatch(Path(archive_name).stem):
         raise HTTPException(status_code=404, detail="Không tìm thấy bản snapshot.")
     archive = ROOT / "data_versions" / archive_name
     if not archive.is_file() or archive.resolve().parent != (ROOT / "data_versions").resolve():
@@ -1178,11 +1180,11 @@ def dashboard_data() -> Response:
             payload = _DASHBOARD_DATA_CACHE[1]
         else:
             html = page.read_text(encoding="utf-8")
-            match = re.search(r"(?:const|let)\s+D\s*=\s*(.*?)\s*;\s*const\s+\$\s*=", html, flags=re.DOTALL)
+            match = re.search(r"(?:const|let)\s+D\s*=\s*", html)
             if not match:
                 raise HTTPException(status_code=503, detail="Dashboard chưa có snapshot dữ liệu hợp lệ.")
             try:
-                payload = json.loads(match.group(1))
+                payload, _ = json.JSONDecoder().raw_decode(html, match.end())
             except json.JSONDecodeError as error:
                 raise HTTPException(status_code=503, detail="Snapshot dữ liệu trên dashboard không hợp lệ.") from error
             if not isinstance(payload, dict) or not isinstance(payload.get("latest"), dict):

@@ -7,36 +7,15 @@ import json
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
-
-import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
 from data_paths import data_path
 
+ROOT = Path(__file__).resolve().parent
 SNAPSHOT_FILES = [
-    "GDP_VNM.xlsx",
-    "quarterly_gdp_download_manifest.json",
-    "quarterly_gdp_source_manifest.json",
-    "du_lieu_gdp_quy_muc_thuc_gia_2010.csv",
-    "du_lieu_gdp_quy_muc_thuc_gia_2020.csv",
-    "doi_chieu_gdp_thuc_quy_va_nam.csv",
-    "du_lieu_du_bao_gdp_quy_backtest.csv",
-    "so_sanh_hieu_qua_mo_hinh_gdp_quy.csv",
-    "nowcast_monthly_inputs.csv",
-    "nowcast_monthly_inputs_manifest.json",
-    "gdp_quarterly_nowcast.json",
-    "manifest_phan_tich_gdp_quy.json",
-    "kiem_tra_chat_luong_du_lieu.csv",
     "GDP_Vietnam_Annual.csv",
     "du_lieu_gdp_tong_hop.csv",
     "du_lieu_gdp_thuc_va_tang_truong.csv",
     "du_lieu_gdp_co_cau_3_nganh.csv",
     "du_lieu_tang_truong_gdp_quy.csv",
-    "du_lieu_lam_phat_cpi.csv",
-    "du_lieu_cpi_cong_bo_thang.csv",
     "du_lieu_cpi_phan_tich_thang.csv",
     "du_lieu_ty_gia_usd_vnd.csv",
     "du_lieu_xuat_nhap_khau_thang.csv",
@@ -105,9 +84,7 @@ def main() -> None:
     refresh = json.loads(refresh_path.read_text(encoding="utf-8")) if refresh_path.exists() else {}
     expanded_manifest_path = ROOT / "data" / "nso" / "raw" / "expanded" / "source_manifest.json"
     expanded_refresh = json.loads(expanded_manifest_path.read_text(encoding="utf-8")) if expanded_manifest_path.exists() else {}
-    quarterly_download_path = data_path("quarterly_gdp_download_manifest.json")
-    quarterly_refresh = json.loads(quarterly_download_path.read_text(encoding="utf-8")) if quarterly_download_path.exists() else {}
-    retrieved_candidates = [value for value in [refresh.get("retrieved_at_utc"), expanded_refresh.get("retrieved_at_utc"), quarterly_refresh.get("retrieved_at_utc")] if value]
+    retrieved_candidates = [value for value in [refresh.get("retrieved_at_utc"), expanded_refresh.get("retrieved_at_utc")] if value]
     latest_retrieved = max(retrieved_candidates) if retrieved_candidates else None
     lineage_path = data_path("auto_refresh_lineage.csv")
     latest_lineage_capture = None
@@ -137,14 +114,11 @@ def main() -> None:
         "retrieved_at_utc": latest_retrieved,
         "base_sources_retrieved_at_utc": refresh.get("retrieved_at_utc"),
         "expanded_sources_retrieved_at_utc": expanded_refresh.get("retrieved_at_utc"),
-        "quarterly_gdp_source_retrieved_at_utc": quarterly_refresh.get("retrieved_at_utc"),
         "nso_release_sources_retrieved_at_utc": latest_lineage_capture,
         "data_cutoff": refresh.get("data_cutoff", {}),
         "archive": archive_relative.replace("\\", "/"),
         "files": content_files,
-        "vintage_scope": "Snapshot theo thời điểm hệ thống tải nguồn; bản GDP_VNM.xlsx gốc và manifest tải được giữ trong ZIP cùng dữ liệu đã chuẩn hóa.",
-        "vintage_note": "Nguồn NSDP hiện cung cấp trạng thái Published nhưng không kèm các bản sửa đổi lịch sử theo ngày công bố. Snapshot hỗ trợ tái lập các lần tải về sau này; không tái dựng được vintage lịch sử trước khi bắt đầu lưu trữ.",
-        "versioning_note": "Mã phiên bản gồm ngày đóng gói theo DDMMYYYY và sáu ký tự đầu của SHA-256 fingerprint. Fingerprint xác định nội dung dữ liệu; ZIP giữ dữ liệu chuẩn hóa và workbook GDP quý gốc để truy vết, tái lập phân tích.",
+        "versioning_note": "Mã phiên bản gồm ngày đóng gói theo DDMMYYYY và sáu ký tự đầu của SHA-256 fingerprint. Fingerprint xác định nội dung dữ liệu; ZIP giữ ảnh chụp bất biến để truy vết và tái lập phân tích.",
     }
     history_manifest_path = ROOT / "data_versions" / f"{version_id}.json"
     if not history_manifest_path.exists():
