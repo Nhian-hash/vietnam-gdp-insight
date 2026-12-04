@@ -23,6 +23,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from data_paths import data_path
+from source_vintages import capture_source_vintage
 
 MONTHLY_ARCHIVE = "https://www.nso.gov.vn/bao-cao-tinh-hinh-kinh-te-xa-hoi-hang-thang/"
 QUARTERLY_ARCHIVE = "https://www.nso.gov.vn/tai-khoan-quoc-gia/thong-cao-bao-chi/"
@@ -79,8 +80,28 @@ def fetch(url: str) -> bytes:
     return content
 
 
-def page(url: str) -> tuple[str, PageParser]:
+def page(
+    url: str,
+    *,
+    vintage_dataset: str = "",
+    vintage_period: str = "",
+    vintage_title: str = "",
+    capture_type: str = "scheduled_retrieval",
+) -> tuple[str, PageParser]:
     raw = fetch(url)
+    if vintage_dataset and vintage_period:
+        publication = re.search(r"ngay dang\s*:?\s*(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(20\d{2})", norm(vintage_title))
+        published_on = ""
+        if publication:
+            published_on = f"{int(publication.group(3)):04d}-{int(publication.group(2)):02d}-{int(publication.group(1)):02d}"
+        capture_source_vintage(
+            dataset=vintage_dataset,
+            period=vintage_period,
+            source_url=url,
+            raw=raw,
+            published_on=published_on,
+            capture_type=capture_type,
+        )
     parser = PageParser()
     parser.feed(raw.decode("utf-8", errors="replace"))
     if not parser.paragraphs:
@@ -321,8 +342,13 @@ def main() -> None:
     # revise the previous month as well as publish a new observation.
     selected_releases = releases[-2:]
     monthly_lineage: list[dict[str, str]] = []
-    for monthly_period, monthly_url, _ in selected_releases:
-        monthly_hash, monthly_page = page(monthly_url)
+    for monthly_period, monthly_url, monthly_title in selected_releases:
+        monthly_hash, monthly_page = page(
+            monthly_url,
+            vintage_dataset="nso_monthly_economic_release",
+            vintage_period=monthly_period,
+            vintage_title=monthly_title,
+        )
         monthly_values = parse_monthly(monthly_page.paragraphs, monthly_period)
         year, month = int(monthly_values["year"]), int(monthly_values["month"])
         stamp = f"{year:04d}-{month:02d}-01"
@@ -368,7 +394,15 @@ def main() -> None:
             monthly_lineage.append({"dataset": dataset, "period": monthly_period, "source_url": monthly_url, "source_sha256": monthly_hash})
 
     quarterly_year, quarterly_url, quarterly_title = latest_quarterly_release()
-    quarterly_hash, quarterly_page = page(quarterly_url)
+    quarter_name = re.search(r"quy\s*(iv|iii|ii|i)\b", norm(quarterly_title))
+    quarter_number = {"i": 1, "ii": 2, "iii": 3, "iv": 4}.get(quarter_name.group(1)) if quarter_name else None
+    quarter_period = f"{quarterly_year}-Q{quarter_number}" if quarter_number else f"{quarterly_year}-latest"
+    quarterly_hash, quarterly_page = page(
+        quarterly_url,
+        vintage_dataset="nso_quarterly_gdp_release",
+        vintage_period=quarter_period,
+        vintage_title=quarterly_title,
+    )
     quarterly_rates = parse_quarterly(quarterly_page.paragraphs, quarterly_year)
 
     lineage: list[dict[str, str]] = list(monthly_lineage)

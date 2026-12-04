@@ -82,6 +82,7 @@ def recent_releases(base_url: str, source_type: str, lower_bound: str) -> list[d
             releases.append({
                 "year": year, "month": month, "period": period, "published_on": published_on,
                 "source_url": url, "source_type": source_type, "source_title": " ".join(title.split()),
+                "capture_type": "scheduled_retrieval",
             })
     return releases
 

@@ -25,6 +25,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from data_paths import data_path
+from source_vintages import capture_source_vintage
 from refresh_nso_official import (
     MONTHLY_ARCHIVE,
     QUARTERLY_ARCHIVE,
@@ -228,9 +229,25 @@ def monthly_trade_value(paragraphs: list[str], month: int, direction: str) -> fl
 def extract_monthly_features(release: dict[str, str | int]) -> tuple[dict[str, float | None], str]:
     source_url = str(release["source_url"])
     raw = fetch(source_url)
+    source_type = str(release.get("source_type", "monthly"))
+    year, month = int(release["year"]), int(release["month"])
+    if source_type == "quarterly":
+        quarter = (month - 1) // 3 + 1
+        dataset = "nso_quarterly_gdp_release"
+        source_period = f"{year:04d}-Q{quarter}"
+    else:
+        dataset = "nso_monthly_economic_release"
+        source_period = str(release.get("period", f"{year:04d}-{month:02d}"))
+    capture_source_vintage(
+        dataset=dataset,
+        period=source_period,
+        source_url=source_url,
+        raw=raw,
+        published_on=str(release.get("published_on", "")),
+        capture_type=str(release.get("capture_type", "current_state_backfill")),
+    )
     parser = PageParser()
     parser.feed(raw.decode("utf-8", errors="replace"))
-    year, month = int(release["year"]), int(release["month"])
     month_matcher = re.compile(
         rf"\bthang\s+{MONTH_PATTERN[month]}(?:\s*/\s*{year}|\s+nam\s+{year})?"
     )
