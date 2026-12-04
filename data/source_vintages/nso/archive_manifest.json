@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "archive_started_at_utc": "2026-12-04T08:39:18Z",
+  "scope": "Exact NSO monthly and quarterly release-page response bytes captured by V-MEST.",
+  "capture_policy": "Content-addressed, write-once storage; a new source hash creates a new vintage entry.",
+  "historical_limit": "Backfilled documents represent their current retrieved state, not the original publication state. No vintage before archive start is inferred.",
+  "legacy_hash_evidence": "A prior retrieved_at_utc is used as first_observed_at_utc only when the current raw response exactly matches a previously recorded source SHA-256.",
+  "historical_backfill_completed_at_utc": "2026-12-04T08:42:07Z",
+  "historical_backfill_source_versions": 259,
+  "historical_backfill_hash_matched_prior_observations": 0
+}
