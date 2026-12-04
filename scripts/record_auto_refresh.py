@@ -39,24 +39,6 @@ def main() -> None:
     fdi = latest_record("du_lieu_fdi_luy_ke.csv")
     iip_growth = latest_record("du_lieu_san_xuat_iip_tang_truong_thang.csv")
     quarterly = latest_record("du_lieu_tang_truong_gdp_quy.csv")
-    vintage_index = ROOT / "data" / "source_vintages" / "nso" / "index.csv"
-    vintage_info_path = vintage_index.with_name("archive_manifest.json")
-    vintage_info = json.loads(vintage_info_path.read_text(encoding="utf-8")) if vintage_info_path.is_file() else {}
-    vintage_rows = []
-    if vintage_index.is_file():
-        with vintage_index.open("r", encoding="utf-8-sig", newline="") as stream:
-            vintage_rows = list(csv.DictReader(stream))
-    vintage_metadata = {
-        "index": "data/source_vintages/nso/index.csv",
-        "manifest": "data/source_vintages/nso/archive_manifest.json",
-        "archive_started_at_utc": vintage_info.get("archive_started_at_utc"),
-        "indexed_source_versions": len(vintage_rows),
-        "historical_backfill_completed_at_utc": vintage_info.get("historical_backfill_completed_at_utc"),
-        "historical_backfill_hash_matched_prior_observations": vintage_info.get("historical_backfill_hash_matched_prior_observations", 0),
-        "capture_policy": "Lưu nguyên byte trang thông cáo NSO theo SHA-256; giữ riêng mọi nội dung khác nhau của cùng kỳ.",
-        "time_semantics": "Thời điểm thu thập thực tế được lưu riêng với ngày công bố; thời điểm quan sát cũ chỉ được dùng khi hash trùng chính xác.",
-        "historical_backfill_policy": "Backfill phản ánh trạng thái hiện tại khi nhập, không phải nội dung gốc tại ngày công bố.",
-    }
     lineage = latest_record("auto_refresh_lineage.csv", "retrieved_at_utc")
     manifest = {
         "status": "ok",
@@ -133,12 +115,8 @@ def main() -> None:
         },
         "not_yet_automated": [
             "Mức chỉ số IIP tháng theo nền 2015=100 vẫn lấy từ workbook NSO; hiện phần tăng trưởng tháng/cùng kỳ/lũy kế được đồng bộ từ thông cáo.",
+            "Không thể tái dựng các vintage hoặc hiệu chỉnh lịch sử trước khi hệ thống bắt đầu lưu lineage; các lần hiệu chỉnh mới được giữ riêng theo hash nguồn.",
         ],
-        "limitations": [
-            "Không thể khôi phục nội dung nguồn đã bị hiệu chỉnh trước khi bắt đầu lưu vintage, trừ trường hợp nội dung hiện tại khớp chính xác SHA-256 đã có trong lineage.",
-            "Các trang lịch sử được backfill mang trạng thái lúc nhập và không được xem là phiên bản đầu tiên tại ngày công bố.",
-        ],
-        "source_vintage_archive": vintage_metadata,
         "deployment": "Khi có thay đổi nguồn hợp lệ, GitHub lưu phiên bản mới và Render tự triển khai theo commit.",
     }
     target = ROOT / "auto_refresh_manifest.json"

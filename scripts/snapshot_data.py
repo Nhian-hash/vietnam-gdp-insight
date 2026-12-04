@@ -93,21 +93,6 @@ def main() -> None:
             "bytes": path.stat().st_size,
             "sha256": sha256_file(path),
         })
-    # Keep the vintage index/metadata inside each data snapshot while the
-    # immutable source payloads remain separately addressable in the repo.
-    vintage_index_path = ROOT / "data" / "source_vintages" / "nso" / "index.csv"
-    vintage_info_path = vintage_index_path.with_name("archive_manifest.json")
-    for display_name, path in (
-        ("nso_source_vintage_index.csv", vintage_index_path),
-        ("nso_source_vintage_archive_manifest.json", vintage_info_path),
-    ):
-        if path.is_file():
-            files.append({
-                "file": display_name,
-                "path": path.relative_to(ROOT).as_posix(),
-                "bytes": path.stat().st_size,
-                "sha256": sha256_file(path),
-            })
     if not files:
         raise RuntimeError("No snapshot input files were found")
 
@@ -126,18 +111,6 @@ def main() -> None:
     latest_retrieved = max(retrieved_candidates) if retrieved_candidates else None
     lineage_path = data_path("auto_refresh_lineage.csv")
     latest_lineage_capture = None
-    vintage_count = 0
-    vintage_started_at = None
-    if vintage_index_path.is_file():
-        with vintage_index_path.open("r", encoding="utf-8-sig", newline="") as stream:
-            vintage_rows = list(csv.DictReader(stream))
-        vintage_count = len(vintage_rows)
-        latest_vintage_capture = max((row.get("captured_at_utc", "") for row in vintage_rows), default="") or None
-        if latest_vintage_capture and (latest_retrieved is None or latest_vintage_capture > latest_retrieved):
-            latest_retrieved = latest_vintage_capture
-        if vintage_info_path.is_file():
-            vintage_info = json.loads(vintage_info_path.read_text(encoding="utf-8"))
-            vintage_started_at = vintage_info.get("archive_started_at_utc")
     if lineage_path.is_file():
         with lineage_path.open("r", encoding="utf-8-sig", newline="") as stream:
             lineage_rows = list(csv.DictReader(stream))
@@ -169,15 +142,8 @@ def main() -> None:
         "data_cutoff": refresh.get("data_cutoff", {}),
         "archive": archive_relative.replace("\\", "/"),
         "files": content_files,
-        "source_vintage_archive": {
-            "index_path": vintage_index_path.relative_to(ROOT).as_posix() if vintage_index_path.is_file() else None,
-            "indexed_source_versions": vintage_count,
-            "archive_started_at_utc": vintage_started_at,
-            "archive_manifest_path": vintage_info_path.relative_to(ROOT).as_posix() if vintage_info_path.is_file() else None,
-            "payloads": "Trang NSO gốc được lưu bất biến theo SHA-256 trong data/source_vintages/nso; chỉ mục và manifest được đóng gói cùng snapshot.",
-        },
-        "vintage_scope": "Snapshot ghi nhận dữ liệu hệ thống đã thu thập; trang NSO gốc được lưu riêng theo hash và liên kết qua chỉ mục vintage.",
-        "vintage_note": "Từ thời điểm bắt đầu lưu trữ, có thể truy xuất phiên bản NSO mà V-MEST đã quan sát trước một mốc thời gian. Các bản backfill phản ánh trạng thái hiện tại lúc nhập, không phải nội dung gốc ngày công bố; không thể khôi phục những phiên bản cũ chưa từng được lưu.",
+        "vintage_scope": "Snapshot theo thời điểm hệ thống tải nguồn; bản GDP_VNM.xlsx gốc và manifest tải được giữ trong ZIP cùng dữ liệu đã chuẩn hóa.",
+        "vintage_note": "Nguồn NSDP hiện cung cấp trạng thái Published nhưng không kèm các bản sửa đổi lịch sử theo ngày công bố. Snapshot hỗ trợ tái lập các lần tải về sau này; không tái dựng được vintage lịch sử trước khi bắt đầu lưu trữ.",
         "versioning_note": "Một phiên bản mới được tạo khi nội dung tệp đầu vào trong snapshot thay đổi. Tệp ZIP giữ dữ liệu chuẩn hóa và workbook GDP quý gốc để truy vết, tái lập phân tích.",
     }
     history_manifest_path = ROOT / "data_versions" / f"{version_id}.json"

@@ -10,11 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-if str(ROOT / "scripts") not in sys.path:
-    sys.path.insert(0, str(ROOT / "scripts"))
 
 from data_paths import data_path
-from source_vintages import validate_archive
 
 
 def read_rows(name: str) -> list[dict[str, str]]:
@@ -151,9 +148,6 @@ def main() -> None:
             datetime.fromisoformat(row["retrieved_at_utc"].replace("Z", "+00:00"))
         except ValueError as exc:
             raise RuntimeError("Lineage có thời điểm tải không đúng ISO-8601") from exc
-
-    vintage_errors = validate_archive()
-    require(not vintage_errors, "Kho vintage nguồn không hợp lệ: " + "; ".join(vintage_errors[:10]))
 
     for name in ("kiem_tra_chat_luong_du_lieu.csv", "kiem_tra_du_lieu_mo_rong.csv"):
         try:

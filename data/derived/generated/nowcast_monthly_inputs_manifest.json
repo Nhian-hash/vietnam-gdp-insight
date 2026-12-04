@@ -39,9 +39,9 @@
   "method": "Parse only explicitly reported month-specific values from NSO report text. Cumulative/YTD figures are not stored as monthly observations. Missing values remain blank; no interpolation is performed.",
   "caveats": [
     "The release date is taken from the NSO archive listing; the page hash identifies the exact page retrieved during this build.",
+    "Historical report pages may have been edited after their first publication. This archive therefore supports a release-date simulation, but is not a complete official historical-vintage database.",
     "GDP monthly spline values are not included and must not be used as observed targets.",
-    "The GDP target and its backtest remain separate from this indicator-source file.",
-    "Historical NSO pages were backfilled at 2026-12-04T08:42:07Z; 0 content hashes matched an earlier recorded retrieval. Other backfilled pages represent current retrieved state, not first publication."
+    "The GDP target and its backtest remain separate from this indicator-source file."
   ],
   "last_incremental_refresh_utc": "2026-12-04T08:03:00Z",
   "last_changed_periods": [
@@ -52,14 +52,5 @@
     "2026-10",
     "2026-11"
   ],
-  "last_refresh_parse_failures": [],
-  "source_vintage_archive": {
-    "index_path": "data/source_vintages/nso/index.csv",
-    "archive_started_at_utc": "2026-12-04T08:39:18Z",
-    "historical_backfill_completed_at_utc": "2026-12-04T08:42:07Z",
-    "indexed_source_versions": 259,
-    "hash_matches_to_prior_retrievals": 0,
-    "backfill_capture_type": "current_state_backfill",
-    "as_of_lookup": "scripts/source_vintages.py:source_payload_as_of(dataset, period, as_of_utc)"
-  }
+  "last_refresh_parse_failures": []
 }

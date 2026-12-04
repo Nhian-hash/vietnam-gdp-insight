@@ -169,20 +169,12 @@ Pipeline `refresh_system.ps1` nay tải thêm PXWeb và World Bank Pink Sheet b�
 - Dashboard kiểm tra phiên bản dữ liệu trên API Render mỗi 5 phút khi trang đang mở. Khi API công bố phiên bản mới, trang tải snapshot và vẽ lại phần đang xem mà không tải lại toàn bộ trang. Việc này phản ánh dữ liệu sau khi quy trình cập nhật nguồn hoàn tất và phát hành snapshot; không có nghĩa nguồn bên ngoài được đồng bộ tức thời ngay khi vừa thay đổi.
 - Nếu API đang khởi động hoặc mất kết nối, trạng thái sẽ hiện trên thanh đầu trang và có nút **Thử lại**; dữ liệu đang xem vẫn được giữ cho đến khi snapshot mới tải thành công.
 
-## Lưu trữ phiên bản nguồn theo thời điểm
-
-- Pipeline lưu nguyên byte các trang thông cáo NSO tháng/quý trước khi phân tích. Mỗi nội dung được định danh bằng SHA-256 tại `data/source_vintages/nso/`; chỉ mục lưu kỳ, URL, ngày đăng nếu có, thời điểm V-MEST thực sự thu thập và loại lần ghi.
-- Khi nội dung của cùng trang thay đổi, hệ thống giữ phiên bản mới thành tệp riêng, không ghi đè bản cũ. API `GET /api/v1/source-vintages` liệt kê kho; tham số `dataset`, `period` và `as_of_utc` dùng để lọc/tra cứu phiên bản đã được hệ thống quan sát trước một thời điểm. Trường `content_url` tải đúng nội dung thô đã lưu.
-- Thời điểm ngày đăng của NSO không được xem là bằng chứng rằng V-MEST đã có dữ liệu vào ngày đó. Thời điểm quan sát cũ chỉ được suy ra khi SHA-256 trang tải lại khớp chính xác hash trong lineage đã ghi.
-- Các trang lịch sử được nhập nền hiện có là **trạng thái đọc tại ngày backfill**, không phải bản gốc tại ngày công bố. Backfill ghi nhận 259 phiên bản trang và không có hash nào khớp lần tải cũ trong lineage hiện có. Vì vậy, các bản đã bị chỉnh sửa trước khi kho bắt đầu hoạt động không thể khôi phục; archive hỗ trợ kiểm chứng các lần thu thập mới từ ngày bắt đầu lưu trữ.
-- Chỉ mục và manifest vintage được đóng gói cùng snapshot dữ liệu; tệp trang gốc được giữ riêng trong kho mã theo hash. Cơ chế này không tính lại hay thay đổi artifact dự báo/backtest hiện hành.
-
 ## API FastAPI
 
 - `api/main.py` phục vụ toàn bộ dashboard tại một địa chỉ gốc `/`; các mục Tổng quan, EDA, ba khu vực, dữ liệu và dự báo là điều hướng bên trong cùng dashboard. REST API dùng `/api/v1/...`; Swagger UI dùng `/docs`.
 - Cài dependencies một lần bằng `python -m pip install -r requirements.txt`, sau đó chạy `./run_fastapi.ps1` trong PowerShell hoặc dùng lệnh `python -m uvicorn api.main:app --host 127.0.0.1 --port 8000`.
 - Mở `http://127.0.0.1:8000/` để dùng toàn bộ hệ thống; `http://127.0.0.1:8000/docs` dành cho xem/thử API.
-- API có danh mục/đọc dữ liệu, phiên bản trang NSO theo thời điểm, tổng quan vĩ mô, dự báo 2030, so sánh mô hình, GRDP và truy vấn chuyên sâu ba khu vực kinh tế. Hướng dẫn chạy: `docs/guides/FASTAPI_LOCAL.md`.
+- API có danh mục/đọc dữ liệu, tổng quan vĩ mô, dự báo 2030, so sánh mô hình, GRDP và truy vấn chuyên sâu ba khu vực kinh tế. Hướng dẫn chạy: `docs/guides/FASTAPI_LOCAL.md`.
 
 ## Kiểm định theo mốc lịch sử trong Training Lab
 

@@ -8,10 +8,7 @@ on:
       - 'refresh_data.mjs'
       - 'build_extended_data.mjs'
       - 'refresh_expanded_data.mjs'
-      - 'api/main.py'
       - 'scripts/refresh_nso_official.py'
-      - 'scripts/source_vintages.py'
-      - 'scripts/archive_nso_vintages.py'
       - 'scripts/build_nowcast_inputs.py'
       - 'scripts/update_nowcast_inputs.py'
       - 'scripts/backtest_gdp_nowcast.py'
@@ -58,8 +55,6 @@ jobs:
           node-version: '20'
 
       - name: Tải lại các nguồn máy đọc được
-        id: source-refresh
-        continue-on-error: true
         env:
           VMEST_AUTO_REFRESH: '1'
         run: |
@@ -70,41 +65,8 @@ jobs:
           python scripts/update_nowcast_inputs.py
           python scripts/backtest_gdp_nowcast.py
 
-      - name: Backfill kho phiên bản nguồn NSO lần đầu
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          import subprocess
-
-          manifest = Path("data/source_vintages/nso/archive_manifest.json")
-          info = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
-          if not info.get("historical_backfill_completed_at_utc"):
-              subprocess.run(["python", "-m", "pip", "install", "-r", "requirements-analysis.txt"], check=True)
-              subprocess.run(
-                  ["python", "scripts/archive_nso_vintages.py", "--backfill-current-state"],
-                  check=True,
-              )
-          else:
-              print("Kho phiên bản nguồn đã backfill; bỏ qua tải lại các trang lịch sử.")
-          PY
-
-      - name: Lưu riêng kho nguồn nếu nguồn khác đang lỗi
-        if: steps.source-refresh.outcome == 'failure'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/source_vintages/nso data/derived/generated/nowcast_monthly_inputs_manifest.json
-          if git diff --cached --quiet; then
-            echo "Không có dữ liệu lưu trữ nguồn mới."
-            exit 0
-          fi
-          git commit -m "Lưu trữ phiên bản nguồn NSO [skip ci]"
-          git push
-
       - name: Kiểm tra có dữ liệu nguồn thay đổi không
         id: source-change
-        if: steps.source-refresh.outcome == 'success'
         shell: bash
         run: |
           change_state="$(python - <<'PY'
@@ -113,11 +75,9 @@ jobs:
           rows = subprocess.check_output(["git", "status", "--porcelain", "--", "data"], text=True).splitlines()
           paths = [row[3:].strip() for row in rows]
           data_changed = any(path.endswith((".csv", ".xlsx", ".xls")) for path in paths)
-          vintage_changed = any(path.startswith("data/source_vintages/") for path in paths)
           commit_paths = subprocess.check_output(["git", "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"], text=True).splitlines()
           code_paths = {
               ".github/workflows/auto-refresh-data.yml",
-              "api/main.py",
               "assets/vmest-nowcast.js",
               "assets/vmest-nowcast.css",
               "data/catalog.json",
@@ -127,13 +87,9 @@ jobs:
               "scripts/build_nowcast_inputs.py",
               "scripts/update_nowcast_inputs.py",
               "scripts/backtest_gdp_nowcast.py",
-              "scripts/record_auto_refresh.py",
-              "scripts/source_vintages.py",
-              "scripts/archive_nso_vintages.py",
-              "scripts/validate_auto_refresh.py",
           }
           code_changed = os.environ.get("GITHUB_EVENT_NAME") == "push" and bool(code_paths.intersection(commit_paths))
-          changed = data_changed or vintage_changed or code_changed
+          changed = data_changed or code_changed
           nso_release_paths = {
               "data/derived/quality/auto_refresh_lineage.csv",
               "data/derived/quality/trang_thai_du_lieu.csv",
@@ -146,8 +102,7 @@ jobs:
               "data/derived/generated/nowcast_monthly_inputs_manifest.json",
               "data/derived/forecast/gdp_quarterly_nowcast.json",
           }
-          low_cost_source_paths = set(nso_release_paths) | {path for path in paths if path.startswith("data/source_vintages/")}
-          analysis_required = data_changed and not (paths and set(paths) <= low_cost_source_paths)
+          analysis_required = data_changed and not (paths and set(paths) <= nso_release_paths)
           print(f"{str(changed).lower()} {str(analysis_required).lower()}")
           PY
           )"
