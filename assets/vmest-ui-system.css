@@ -565,3 +565,52 @@ body.vmi-page.dark #vmest-intro .vmi-final-cta[data-category="forecast"]>div>p:l
   #macro-compare .macro-latest-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
+
+
+/* Dashboard readability and balanced sidebar scale. */
+body:not(.vmi-page) .app { grid-template-columns:288px minmax(0,1fr); }
+body:not(.vmi-page) .sidebar { padding:24px 16px 20px; }
+body:not(.vmi-page) .brand { gap:13px; padding:4px 8px 20px; }
+body:not(.vmi-page) .sidebar .brand img.vmest-shared-logo { width:46px; height:46px; flex-basis:46px; }
+body:not(.vmi-page) .brand-name { font-size:20px; line-height:1.2; }
+body:not(.vmi-page) .brand-subtitle { max-width:190px; font-size:11.5px; line-height:1.45; }
+body:not(.vmi-page) .nav-label,
+body:not(.vmi-page) .nav-group-label { font-size:10px; letter-spacing:.13em; }
+body:not(.vmi-page) .nav .nav-link { min-height:46px; padding:11px 14px; gap:12px; border-radius:12px; font-size:14px; line-height:1.45; }
+body:not(.vmi-page) .nav-icon { width:22px; font-size:17px; }
+body:not(.vmi-page) .side-bottom { padding:13px 14px; font-size:12px; }
+body:not(.vmi-page) .side-bottom .student-id { font-size:11px; }
+body:not(.vmi-page) .content { padding:clamp(24px,2.3vw,36px) clamp(24px,2.2vw,38px) 56px; }
+body:not(.vmi-page) .page.active { font-size:15.5px; line-height:1.6; }
+body:not(.vmi-page) .page.active > .vmest-page-summary { padding:22px 24px; }
+body:not(.vmi-page) .page.active > .vmest-page-summary .section-head .sub,
+body:not(.vmi-page) .page.active > .vmest-page-summary .welcome p { max-width:880px; font-size:15px; line-height:1.6; }
+body:not(.vmi-page) .vmest-insight-title { font-size:16px; line-height:1.4; }
+body:not(.vmi-page) .vmest-insight-content { font-size:16px; line-height:1.65; }
+body:not(.vmi-page) .vmest-insight-content ul { gap:8px; }
+body:not(.vmi-page) .vmest-insight-source { font-size:13px; line-height:1.55; }
+body:not(.vmi-page) .page.active .panel-title { font-size:18px; line-height:1.4; }
+body:not(.vmi-page) .page.active .panel-sub,
+body:not(.vmi-page) .page.active .section-head .sub { font-size:14px; line-height:1.55; }
+body:not(.vmi-page) .page.active .table { font-size:13px; }
+body:not(.vmi-page) .page.active .table th,
+body:not(.vmi-page) .page.active .table td { padding:10px 9px; }
+body:not(.vmi-page) .page.active .kpi-head { font-size:13px; }
+body:not(.vmi-page) .page.active .kpi-foot { font-size:12px; line-height:1.5; }
+body:not(.vmi-page) .page.active .legend,
+body:not(.vmi-page) .page.active .region-row,
+body:not(.vmi-page) .page.active .status-row { font-size:13px; }
+body:not(.vmi-page) .page.active .select,
+body:not(.vmi-page) .page.active .export-btn,
+body:not(.vmi-page) .page.active .footnote { font-size:13px; }
+@media (min-width:741px) and (max-width:1120px) {
+  body:not(.vmi-page) .app { grid-template-columns:252px minmax(0,1fr); }
+  body:not(.vmi-page) .content { padding-inline:24px; }
+}
+@media (max-width:740px) {
+  body:not(.vmi-page) .sidebar { width:min(300px,88vw)!important; padding:18px 14px 16px; }
+  body:not(.vmi-page) .nav .nav-link { min-height:44px; padding:10px 13px; font-size:14px; }
+  body:not(.vmi-page) .page.active > .vmest-page-summary { padding:18px 16px; }
+  body:not(.vmi-page) .vmest-insight-content { font-size:15px; }
+  body:not(.vmi-page) .content { padding:18px 15px 38px; }
+}

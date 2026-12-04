@@ -605,7 +605,7 @@ body{color:#43516a}
 <link rel="stylesheet" href="assets/backtest-arena.css">
 <link rel="stylesheet" href="assets/vmest-motion.css?v=20261204-topbar-1">
 <link rel="stylesheet" href="assets/vmest-intro-transition.css?v=20261130-2">
-<link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261201-4">
+<link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261204-readable-1">
 <link rel="stylesheet" href="assets/vmest-brand.css?v=20261130-1">
 <link rel="stylesheet" href="assets/vmest-time-series.css?v=20261203-2"><link rel="stylesheet" href="assets/vmest-forecast-comparison.css?v=20261203-1">
 </head>

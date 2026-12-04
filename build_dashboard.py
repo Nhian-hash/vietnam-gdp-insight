@@ -486,7 +486,7 @@ body{color:#43516a}
 .dark .kpi-value,.dark .region-value,.dark .rank,.dark b,.dark strong,.dark .welcome-note b,.dark .model-callout strong{color:#75d69e}
 </style>
 <link rel="stylesheet" href="assets/vmest-intro-transition.css?v=20261130-1">
-<link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261130-7">
+<link rel="stylesheet" href="assets/vmest-ui-system.css?v=20261204-readable-1">
 <link rel="stylesheet" href="assets/vmest-brand.css?v=20261130-1">
 </head>
 <body>
