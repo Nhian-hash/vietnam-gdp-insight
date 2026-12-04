@@ -9,6 +9,11 @@ on:
       - 'build_extended_data.mjs'
       - 'refresh_expanded_data.mjs'
       - 'scripts/refresh_nso_official.py'
+      - 'scripts/build_nowcast_inputs.py'
+      - 'scripts/update_nowcast_inputs.py'
+      - 'scripts/backtest_gdp_nowcast.py'
+      - 'assets/vmest-nowcast.js'
+      - 'assets/vmest-nowcast.css'
       - 'data_paths.py'
       - 'data_paths.mjs'
       - 'requirements-analysis.txt'
@@ -20,6 +25,9 @@ on:
       - 'scripts/snapshot_data.py'
       - 'scripts/build_dashboard.py'
       - 'scripts/update_dashboard_cpi.py'
+      - 'data/derived/generated/nowcast_monthly_inputs.csv'
+      - 'data/derived/generated/nowcast_monthly_inputs_manifest.json'
+      - 'data/derived/forecast/gdp_quarterly_nowcast.json'
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
@@ -54,16 +62,34 @@ jobs:
           node build_extended_data.mjs
           node refresh_expanded_data.mjs
           python scripts/refresh_nso_official.py
+          python scripts/update_nowcast_inputs.py
+          python scripts/backtest_gdp_nowcast.py
 
       - name: Kiểm tra có dữ liệu nguồn thay đổi không
         id: source-change
         shell: bash
         run: |
           change_state="$(python - <<'PY'
+          import os
           import subprocess
           rows = subprocess.check_output(["git", "status", "--porcelain", "--", "data"], text=True).splitlines()
           paths = [row[3:].strip() for row in rows]
-          changed = any(path.endswith((".csv", ".xlsx", ".xls")) for path in paths)
+          data_changed = any(path.endswith((".csv", ".xlsx", ".xls")) for path in paths)
+          commit_paths = subprocess.check_output(["git", "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"], text=True).splitlines()
+          code_paths = {
+              ".github/workflows/auto-refresh-data.yml",
+              "assets/vmest-nowcast.js",
+              "assets/vmest-nowcast.css",
+              "data/catalog.json",
+              "scripts/build_dashboard.py",
+              "scripts/snapshot_data.py",
+              "scripts/update_dashboard_cpi.py",
+              "scripts/build_nowcast_inputs.py",
+              "scripts/update_nowcast_inputs.py",
+              "scripts/backtest_gdp_nowcast.py",
+          }
+          code_changed = os.environ.get("GITHUB_EVENT_NAME") == "push" and bool(code_paths.intersection(commit_paths))
+          changed = data_changed or code_changed
           nso_release_paths = {
               "data/derived/quality/auto_refresh_lineage.csv",
               "data/derived/quality/trang_thai_du_lieu.csv",
@@ -72,8 +98,11 @@ jobs:
               "data/nso/processed/du_lieu_ban_le_tieu_dung_thang.csv",
               "data/nso/processed/du_lieu_fdi_luy_ke.csv",
               "data/nso/processed/du_lieu_san_xuat_iip_tang_truong_thang.csv",
+              "data/derived/generated/nowcast_monthly_inputs.csv",
+              "data/derived/generated/nowcast_monthly_inputs_manifest.json",
+              "data/derived/forecast/gdp_quarterly_nowcast.json",
           }
-          analysis_required = changed and not (paths and set(paths) <= nso_release_paths)
+          analysis_required = data_changed and not (paths and set(paths) <= nso_release_paths)
           print(f"{str(changed).lower()} {str(analysis_required).lower()}")
           PY
           )"

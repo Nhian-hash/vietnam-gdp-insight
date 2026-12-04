@@ -1,0 +1,56 @@
+{
+  "dataset": "nowcast_monthly_inputs.csv",
+  "target_period": {
+    "start_year": 2010,
+    "end_year": 2026
+  },
+  "observations": 203,
+  "months_with_source_release": 191,
+  "months_missing_archive_release": [
+    "2010-06",
+    "2011-09",
+    "2013-06",
+    "2013-09",
+    "2014-06",
+    "2014-09",
+    "2015-06",
+    "2015-09",
+    "2016-09",
+    "2020-06",
+    "2020-09",
+    "2024-09"
+  ],
+  "period_start": "2010-01",
+  "period_end": "2026-11",
+  "coverage_by_variable": {
+    "iip_yoy_pct": 114,
+    "cpi_yoy_pct": 155,
+    "retail_yoy_pct": 131,
+    "retail_current_vnd": 105,
+    "exports_usd": 64,
+    "imports_usd": 64
+  },
+  "release_dates_available": 191,
+  "download_failures": [],
+  "sources": {
+    "monthly_archive": "https://www.nso.gov.vn/bao-cao-tinh-hinh-kinh-te-xa-hoi-hang-thang/",
+    "quarterly_archive": "https://www.nso.gov.vn/tai-khoan-quoc-gia/thong-cao-bao-chi/"
+  },
+  "method": "Parse only explicitly reported month-specific values from NSO report text. Cumulative/YTD figures are not stored as monthly observations. Missing values remain blank; no interpolation is performed.",
+  "caveats": [
+    "The release date is taken from the NSO archive listing; the page hash identifies the exact page retrieved during this build.",
+    "Historical report pages may have been edited after their first publication. This archive therefore supports a release-date simulation, but is not a complete official historical-vintage database.",
+    "GDP monthly spline values are not included and must not be used as observed targets.",
+    "The GDP target and its backtest remain separate from this indicator-source file."
+  ],
+  "last_incremental_refresh_utc": "2026-12-04T04:02:24Z",
+  "last_changed_periods": [
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10",
+    "2026-11"
+  ],
+  "last_refresh_parse_failures": []
+}

@@ -61,7 +61,13 @@ def main() -> None:
     html = dashboard_path.read_text(encoding="utf-8")
     # The current dashboard declares mutable `let D` so snapshot swaps can
     # replace it; accept older generated pages that used `const D` as well.
-    match = re.search(r"(?:const|let)\s+D\s*=\s*(.*?);\s*const \$=id=>", html, flags=re.DOTALL)
+    # Keep the dashboard data object separate from auxiliary inline datasets
+    # (such as VMEST_NOWCAST) that may be declared before the shared helpers.
+    match = re.search(
+        r"(?:const|let)\s+D\s*=\s*(.*?);\s*(?:window\.VMEST_NOWCAST\s*=\s*.*?;\s*)?const \$=id=>",
+        html,
+        flags=re.DOTALL,
+    )
     if not match:
         raise RuntimeError("Could not locate embedded dashboard data object")
     data = json.loads(match.group(1))

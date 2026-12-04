@@ -502,6 +502,21 @@
       "source": "NSO/GSO",
       "kind": "raw source"
     },
+    "nowcast_monthly_inputs.csv": {
+      "path": "data/derived/generated/nowcast_monthly_inputs.csv",
+      "source": "NSO monthly and quarterly releases",
+      "kind": "processed nowcast inputs"
+    },
+    "nowcast_monthly_inputs_manifest.json": {
+      "path": "data/derived/generated/nowcast_monthly_inputs_manifest.json",
+      "source": "NSO release metadata",
+      "kind": "nowcast dataset manifest"
+    },
+    "gdp_quarterly_nowcast.json": {
+      "path": "data/derived/forecast/gdp_quarterly_nowcast.json",
+      "source": "Derived from NSO GDP and monthly indicators",
+      "kind": "nowcast and backtest result"
+    },
     "quarterly_gdp_download_manifest.json": {
       "path": "data/nso/raw/quarterly/quarterly_gdp_download_manifest.json",
       "source": "NSDP / Cục Thống kê",
