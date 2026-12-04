@@ -1,5 +1,5 @@
 {
-  "version_id": "gdp-ca7d7d82cc5c",
+  "version_id": "gdp-04122026-ca7d7d",
   "fingerprint_sha256": "ca7d7d82cc5cd2aa84e98e1a656a88843532bea161fc6fdb381365743ed62018",
   "created_utc": "2026-12-04T08:49:53Z",
   "retrieved_at_utc": "2026-12-04T08:47:42Z",
@@ -25,7 +25,7 @@
     "cpi_annual_wdi": 2025,
     "iip_growth_monthly": "2026-11"
   },
-  "archive": "data_versions/gdp-ca7d7d82cc5c.zip",
+  "archive": "data_versions/gdp-04122026-ca7d7d.zip",
   "files": [
     {
       "file": "GDP_VNM.xlsx",
@@ -348,5 +348,5 @@
   ],
   "vintage_scope": "Snapshot theo thời điểm hệ thống tải nguồn; bản GDP_VNM.xlsx gốc và manifest tải được giữ trong ZIP cùng dữ liệu đã chuẩn hóa.",
   "vintage_note": "Nguồn NSDP hiện cung cấp trạng thái Published nhưng không kèm các bản sửa đổi lịch sử theo ngày công bố. Snapshot hỗ trợ tái lập các lần tải về sau này; không tái dựng được vintage lịch sử trước khi bắt đầu lưu trữ.",
-  "versioning_note": "Một phiên bản mới được tạo khi nội dung tệp đầu vào trong snapshot thay đổi. Tệp ZIP giữ dữ liệu chuẩn hóa và workbook GDP quý gốc để truy vết, tái lập phân tích."
+  "versioning_note": "M? phi?n b?n g?m ng?y ??ng g?i theo DDMMYYYY v? s?u k? t? ??u c?a SHA-256 fingerprint; snapshot gi? nguy?n d? li?u production ?? x?c th?c."
 }
