@@ -1,5 +1,5 @@
 {
-  "analysis_date": "2026-12-03",
+  "analysis_date": "2026-12-04",
   "forecast_target": "World Bank annual real GDP, constant 2015 USD, 1985-2025",
   "forecast_evaluation": {
     "method": "expanding-window rolling-origin one-step-ahead",
