@@ -43,7 +43,7 @@
     "GDP monthly spline values are not included and must not be used as observed targets.",
     "The GDP target and its backtest remain separate from this indicator-source file."
   ],
-  "last_incremental_refresh_utc": "2026-12-11T15:21:00Z",
+  "last_incremental_refresh_utc": "2026-12-12T09:43:58Z",
   "last_changed_periods": [
     "2026-06",
     "2026-07",
