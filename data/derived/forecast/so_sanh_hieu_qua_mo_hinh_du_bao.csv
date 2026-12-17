@@ -1,6 +1,6 @@
 ﻿mo_hinh,so_diem_kiem_thu,nam_dau,nam_cuoi,MAE_usd_2015,RMSE_usd_2015,MAPE_pct,sMAPE_pct,MASE_vs_naive_train,ghi_chu
-Drift_mean_log_change,21,2005,2025,3031448712.89307022,4679977856.31018162,1.03035745,1.02432872,0.39784914,Mốc so sánh; dùng chung các năm kiểm thử với GRU/LSTM.
-Linear_log_trend,21,2005,2025,10699443992.37413979,13792840230.66471291,3.65635558,3.56688560,1.42186954,Mốc so sánh; dùng chung các năm kiểm thử với GRU/LSTM.
-Naive_last_value,21,2005,2025,15062836382.97095871,16626339747.62121964,5.91560081,6.10526779,2.17537146,Mốc so sánh; dùng chung các năm kiểm thử với GRU/LSTM.
-GRU_logGDP,21,2005,2025,19398484878.42089462,22353702785.14260483,7.17241459,7.46122154,2.70053478,"Expanding-window 21 dự báo ngoài mẫu, giai đoạn 2005–2025; vẫn cần kiểm tra theo giai đoạn và cập nhật dữ liệu."
-LSTM_logGDP,21,2005,2025,25905254714.94987106,29462688098.14030838,9.66033762,10.17871430,3.62262400,"Expanding-window 21 dự báo ngoài mẫu, giai đoạn 2005–2025; vẫn cần kiểm tra theo giai đoạn và cập nhật dữ liệu."
+Drift_mean_log_change,21,2005,2025,3031448712.89307737,4679977856.31018639,1.03035745,1.02432872,0.39784914,Mốc so sánh; dùng chung các năm kiểm thử với GRU/LSTM.
+Linear_log_trend,21,2005,2025,10699443992.37390709,13792840230.66440010,3.65635558,3.56688560,1.42186954,Mốc so sánh; dùng chung các năm kiểm thử với GRU/LSTM.
+Naive_last_value,21,2005,2025,15062836382.97095871,16626339747.62122154,5.91560081,6.10526779,2.17537146,Mốc so sánh; dùng chung các năm kiểm thử với GRU/LSTM.
+GRU_logGDP,21,2005,2025,19398488704.07844162,22353708929.62755585,7.17241563,7.46122270,2.70053522,"Expanding-window 21 dự báo ngoài mẫu, giai đoạn 2005–2025; vẫn cần kiểm tra theo giai đoạn và cập nhật dữ liệu."
+LSTM_logGDP,21,2005,2025,25905254001.39964676,29462688593.83611679,9.66033749,10.17871415,3.62262392,"Expanding-window 21 dự báo ngoài mẫu, giai đoạn 2005–2025; vẫn cần kiểm tra theo giai đoạn và cập nhật dữ liệu."
