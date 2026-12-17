@@ -1,10 +1,10 @@
 nam,gdp_danh_nghia_usd,gdp_danh_nghia_vnd_ty,gdp_thuc_usd_2015,tang_truong_gdp_thuc_pct,trang_thai_usd,trang_thai_vnd,ghi_chu
-1985,14094687820.74,,35671286575.78,3.8059,World Bank,,
-1986,26336616250.44,599,36666262766.86,2.7893,World Bank,chinh_thuc_theo_bang_nguon,
-1987,36658108850.31,2870,37980187158.04,3.5835,World Bank,chinh_thuc_theo_bang_nguon,
-1988,25423812648.59,15420,39930474201.5,5.135,World Bank,chinh_thuc_theo_bang_nguon,
-1989,6293304974.59,28093,42871159122.68,7.3645,World Bank,chinh_thuc_theo_bang_nguon,
-1990,6471740805.57,41955,45057981854.81,5.1009,World Bank,chinh_thuc_theo_bang_nguon,
+1985,14094687820.74,,35671286575.46,3.8059,World Bank,,
+1986,26336616250.44,599,36666262767.09,2.7893,World Bank,chinh_thuc_theo_bang_nguon,
+1987,36658108850.31,2870,37980187158.25,3.5835,World Bank,chinh_thuc_theo_bang_nguon,
+1988,25423812648.59,15420,39930474201.82,5.135,World Bank,chinh_thuc_theo_bang_nguon,
+1989,6293304974.59,28093,42871159122.75,7.3645,World Bank,chinh_thuc_theo_bang_nguon,
+1990,6471740805.57,41955,45057981855.08,5.1009,World Bank,chinh_thuc_theo_bang_nguon,
 1991,9613369520.42,76707,47743817832.17,5.9608,World Bank,chinh_thuc_theo_bang_nguon,
 1992,9866990236.44,110532,51871770980.84,8.646,World Bank,chinh_thuc_theo_bang_nguon,
 1993,13180953598.17,140258,56059239339.34,8.0727,World Bank,chinh_thuc_theo_bang_nguon,
@@ -39,4 +39,4 @@ nam,gdp_danh_nghia_usd,gdp_danh_nghia_vnd_ty,gdp_thuc_usd_2015,tang_truong_gdp_t
 2022,413445230668.58,9621371.82,360611028653.68,8.5375,World Bank,chinh_thuc_theo_bang_nguon,
 2023,433805036898.47,10319058.87,378564624231.77,4.9787,World Bank,chinh_thuc_theo_bang_nguon,
 2024,476324572783.81,11510328.92,405213877699.26,7.0396,World Bank,so_bo,
-2025,514697215165.07,12847571.22,437707289646.96,8.0188,"World Bank, mới nhất",uoc_tinh,GDP danh nghĩa USD và GDP thực constant 2015; GDP VND theo GSO current prices
+2025,514697215171.94,12847571.22,437707289646.96,8.0188,"World Bank, mới nhất",uoc_tinh,GDP danh nghĩa USD và GDP thực constant 2015; GDP VND theo GSO current prices
