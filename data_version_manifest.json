@@ -1,12 +1,12 @@
 {
-  "version_id": "gdp-23122026-721e4e",
-  "fingerprint_sha256": "721e4eaa1d0eed067657ceffd18ccf8507272d877b915f335c3fc90f0852645f",
-  "created_utc": "2026-12-23T14:01:51Z",
-  "retrieved_at_utc": "2026-12-23T13:59:25Z",
-  "base_sources_retrieved_at_utc": "2026-12-23T13:59:25Z",
-  "expanded_sources_retrieved_at_utc": "2026-12-23T13:59:06.997Z",
+  "version_id": "gdp-23122026-18ebae",
+  "fingerprint_sha256": "18ebae1a662d0f3646e19d1abe42d1b2f9e6bbdc4f55c33fa853208bc0a18c31",
+  "created_utc": "2026-12-23T23:14:04Z",
+  "retrieved_at_utc": "2026-12-23T23:11:30Z",
+  "base_sources_retrieved_at_utc": "2026-12-23T23:11:30Z",
+  "expanded_sources_retrieved_at_utc": "2026-12-23T23:11:12.670Z",
   "quarterly_gdp_source_retrieved_at_utc": "2026-11-10T16:07:20Z",
-  "nso_release_sources_retrieved_at_utc": "2026-12-23T13:59:25Z",
+  "nso_release_sources_retrieved_at_utc": "2026-12-23T23:11:30Z",
   "data_cutoff": {
     "annual_gdp": 2025,
     "quarterly_gdp_growth": "2026-Q3",
@@ -25,7 +25,7 @@
     "cpi_annual_wdi": 2025,
     "iip_growth_monthly": "2026-11"
   },
-  "archive": "data_versions/gdp-23122026-721e4e.zip",
+  "archive": "data_versions/gdp-23122026-18ebae.zip",
   "files": [
     {
       "file": "GDP_VNM.xlsx",
@@ -79,19 +79,19 @@
       "file": "nowcast_monthly_inputs.csv",
       "path": "data/derived/generated/nowcast_monthly_inputs.csv",
       "bytes": 97861,
-      "sha256": "2c9108c972f306fe6913762ed7b5cd91c514ed803a4c47c04c78e0a2799ef7f5"
+      "sha256": "5f8941e3dcda764143db281c49fbac117dbbc1aedcfa71660c05c98cfe14e70e"
     },
     {
       "file": "nowcast_monthly_inputs_manifest.json",
       "path": "data/derived/generated/nowcast_monthly_inputs_manifest.json",
       "bytes": 1865,
-      "sha256": "c58d134e7f341400827ac23045d4688b1baa488000f8cd7a3b69091611ad715c"
+      "sha256": "4b329f2652da57f33714b2314b3c530e4726dfed560ed24c9c9166475a52ae9f"
     },
     {
       "file": "gdp_quarterly_nowcast.json",
       "path": "data/derived/forecast/gdp_quarterly_nowcast.json",
       "bytes": 42288,
-      "sha256": "6b9fb32bab9def0ca8331f1ae315beb26f30573986590fdf4f39d4e1bc83e9ba"
+      "sha256": "41e263b2a2c6751c61ab13d8e0a8de471a4864288ace3ad86378da130bcec706"
     },
     {
       "file": "manifest_phan_tich_gdp_quy.json",
@@ -222,8 +222,8 @@
     {
       "file": "auto_refresh_lineage.csv",
       "path": "data/derived/quality/auto_refresh_lineage.csv",
-      "bytes": 105447,
-      "sha256": "02a2e8432afde386cc4024c7693b5c4b286c484e1a823e57da1015b31ee8fcee"
+      "bytes": 108105,
+      "sha256": "4a1c4bd3bb27e28a40d01a94940997b09796adfaf45bb03496560cc410553428"
     },
     {
       "file": "du_lieu_chi_so_kinh_te_hang_nam.csv",
